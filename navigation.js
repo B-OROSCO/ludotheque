@@ -23,6 +23,9 @@
     backgammon:{kw:'dés plateau course stratégie jacquet trictrac contre l’ordinateur'},
     bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur'},
     lemmings:{alias:'Pioupious',kw:'réflexion casse-tête poussins niveaux solo creuser construire'},
+    awale:{kw:'awélé oware wari mancala semailles graines afrique calcul réflexion contre l’ordinateur'},
+    echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur'},
+    puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'},
     quiestce:{alias:'Trombines',kw:'déduction questions visages personnages devinette enfants guess who contre l’ordinateur à deux'},
     navale:{kw:'bataille navale déduction grille navires touché coulé battleship contre l’ordinateur à deux'},
     poker:{max:10,kw:'texas hold’em holdem poker fermé bluff mises jetons cartes contre l’ordinateur'}
