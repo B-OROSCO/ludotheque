@@ -146,3 +146,35 @@
 .f-pad button:active{background:#ffd23f;color:#1e1630}
 .f-wrap select{background:#1f1730;color:#fff;border-color:#3a2c4d}
 @media(max-width:760px),(pointer:coarse){.f-pad{display:grid}}
+
+/* ---------- 8 américain / scopa (tables communes) ---------- */
+.h-table,.s-table{background:radial-gradient(ellipse at 50% 40%,#8e2d68,#6a1b4d 65%,#4f1239);border-radius:28px;padding:16px;color:#fff;display:grid;gap:12px;box-shadow:inset 0 0 0 10px #4a1236,0 16px 30px -16px #0008}
+.s-table{background:radial-gradient(ellipse at 50% 40%,#16767c,#0f5257 65%,#0a3d41);box-shadow:inset 0 0 0 10px #0a3a3e,0 16px 30px -16px #0008}
+.h-opps{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px}
+.h-opp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.h-opp .nm{background:#0007;border-radius:999px;padding:2px 10px;font-size:14px}
+.h-opp.turn .nm{background:#ffb400;color:#1a1a22}
+.h-mid{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap}
+.h-draw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.h-suit{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;background:#0005;border-radius:14px;padding:8px 14px}
+.h-suit b{font-size:34px;line-height:1}
+.b-msg-line{text-align:center;font-weight:800;min-height:2.5em}
+.h-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;min-height:44px}
+.h-actions .btn.alt{color:#fff}
+.card.joker{background:#ffd23f}
+.card.ok{cursor:pointer;transform:translateY(-8px);box-shadow:0 6px 10px #0006}
+.card.no{filter:brightness(.72)}
+.s-opp{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.s-opp .nm{background:#0007;border-radius:999px;padding:2px 10px;font-size:14px}
+.s-board{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:100px;align-items:center;background:#0003;border-radius:16px;padding:10px}
+.s-empty{opacity:.7;font-weight:700}
+.s-me{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:700}
+.card.it .it-ic{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
+.card.it .it-f{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px;color:#555}
+.card.sel{box-shadow:0 0 0 3px #ffd23f}
+/* ---------- Rebond ---------- */
+.r-screen{position:relative;border-radius:12px;padding:6px;background:#06110f;box-shadow:0 0 0 4px #1d4a47,0 18px 30px -14px #000;max-width:100%}
+.r-screen canvas{display:block;outline:none;touch-action:none}
+.r-screen .t-over h3{color:#ffd23f}
+.r-screen .t-over .btn{background:#ffd23f;color:#0d2b2a}
+@media(max-width:520px){.card.it .it-ic svg{width:22px;height:22px}}

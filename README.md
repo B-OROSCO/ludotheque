@@ -2,13 +2,16 @@
 
 Site statique de jeux de société : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur.
 
-- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`)
+- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`)
 - `games.css` : styles des versions jouables
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
 - `blocs.js` : « Empilo », jeu original de blocs qui tombent
 - `crapette.js` : crapette rapide (52 cartes) contre l'ordinateur, en temps réel
 - `filon.js` : « Filon », jeu original de plateformes et de creusage dans l'esprit de Lode Runner (5 niveaux originaux)
+- `huit.js` : 8 américain contre 1 à 3 joueurs virtuels
+- `scopa.js` : scopa contre l'ordinateur (40 cartes italiennes)
+- `rebond.js` : « Rebond », jeu original de raquettes dans l'esprit de Pong
 - `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
