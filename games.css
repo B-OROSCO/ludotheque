@@ -65,6 +65,24 @@
 .b-log table td{padding:4px 6px}
 @media(max-width:860px){.b-wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.b-table{grid-template-columns:44px minmax(0,1fr) 44px;padding:8px;border-radius:18px}.card{width:44px;height:64px;border-radius:6px}.card .r{font-size:14px;left:4px}.card .s1{font-size:11px;top:18px;left:5px}.card .s2{font-size:22px;right:4px}.b-center{min-height:170px}.b-hand{gap:2px}.b-seat{font-size:12px}}
+/* belote : choix de la variante avant la partie */
+.b-setup{background:radial-gradient(ellipse at 50% 40%,#178a63,#11694c 60%,#0c513a);border-radius:28px;padding:clamp(16px,3vw,28px);color:#fff;box-shadow:inset 0 0 0 10px #0b4d37,0 16px 30px -16px #0008;display:flex;flex-direction:column;gap:14px}
+.b-setup .big{font:800 24px/1.2 "Baloo 2",sans-serif}
+.b-vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.b-var{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;background:#0004;border:2px solid #fff3;border-radius:14px;padding:10px 12px;cursor:pointer}
+.b-var input{grid-row:1/3;margin-top:5px;accent-color:#ffb400;width:18px;height:18px}
+.b-var span{font-size:14px;opacity:.9}
+.b-var:has(input:checked){border-color:#ffb400;background:#0006}
+.b-opts{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-weight:700}
+.b-opts select{margin-left:6px;padding:4px 8px;border-radius:8px}
+.b-opts .chk input{accent-color:#ffb400;margin-right:6px}
+.b-go{display:flex;flex-wrap:wrap;gap:10px}
+.b-go .btn{background:#ffb400;color:#1a1a22}
+.b-go .btn.alt{background:transparent;color:#fff}
+.b-setup[hidden],.b-table[hidden]{display:none}
+.b-mode{font-weight:800;font-size:14px;color:var(--mut)}
+.b-bid select{padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+.b-hist{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
 
 /* ---------- Empilo ---------- */
 .t-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:start;justify-items:center}
@@ -236,21 +254,3 @@
 .mi-pick{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:860px){.d-wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.mi-w{font-size:12px;padding:3px 7px}.mi-c{font-size:18px}.g-tray{grid-template-columns:repeat(4,minmax(0,1fr))}.d-hand{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* belote : choix de la variante avant la partie */
-.b-setup{background:radial-gradient(ellipse at 50% 40%,#178a63,#11694c 60%,#0c513a);border-radius:28px;padding:clamp(16px,3vw,28px);color:#fff;box-shadow:inset 0 0 0 10px #0b4d37,0 16px 30px -16px #0008;display:flex;flex-direction:column;gap:14px}
-.b-setup .big{font:800 24px/1.2 "Baloo 2",sans-serif}
-.b-vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.b-var{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;background:#0004;border:2px solid #fff3;border-radius:14px;padding:10px 12px;cursor:pointer}
-.b-var input{grid-row:1/3;margin-top:5px;accent-color:#ffb400;width:18px;height:18px}
-.b-var span{font-size:14px;opacity:.9}
-.b-var:has(input:checked){border-color:#ffb400;background:#0006}
-.b-opts{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-weight:700}
-.b-opts select{margin-left:6px;padding:4px 8px;border-radius:8px}
-.b-opts .chk input{accent-color:#ffb400;margin-right:6px}
-.b-go{display:flex;flex-wrap:wrap;gap:10px}
-.b-go .btn{background:#ffb400;color:#1a1a22}
-.b-go .btn.alt{background:transparent;color:#fff}
-.b-setup[hidden],.b-table[hidden]{display:none}
-.b-mode{font-weight:800;font-size:14px;color:var(--mut)}
-.b-bid select{padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
-.b-hist{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
