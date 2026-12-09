@@ -109,6 +109,26 @@
 .p-row i.on{border:0}
 @media(max-width:760px){.p-wrap{grid-template-columns:minmax(0,1fr)}}
 
+/* ---------- Transhumance (Battle Sheep) ---------- */
+.bs-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.bs-board{width:100%}
+.bs-board svg{display:block;width:100%;height:auto;max-height:72svh;cursor:pointer;border-radius:16px;box-shadow:0 14px 24px -12px #0006;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bs-pulse{animation:bs-p 1.4s ease-in-out infinite}
+@keyframes bs-p{50%{opacity:.35}}
+.bs-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:2px solid #ffb400;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:700}
+.bs-pick[hidden],.bs-rotc[hidden]{display:none}
+.bs-pick span{margin-right:auto}
+.bs-pick .btn{min-width:44px;padding:6px 10px;font-size:20px;line-height:1}
+.bs-pick b{font:800 26px/1 "Baloo 2",sans-serif;min-width:2ch;text-align:center}
+.bs-rotc{margin-bottom:10px}
+.bs-players{display:grid;gap:8px;margin-bottom:6px}
+.bs-pl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.bs-pl.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.bs-pl.win{box-shadow:inset 0 0 0 3px #ffb400}
+.bs-dot{width:20px;height:20px;border-radius:50%;border:2px solid;display:inline-block}
+.bs-sc{font-size:14px;color:var(--mut);text-align:right}
+@media(max-width:760px){.bs-wrap{grid-template-columns:minmax(0,1fr)}.bs-board svg{max-height:62svh}}
+
 /* ---------- Crapette rapide ---------- */
 .c-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(14px,2.5vw,28px);align-items:start}
 .c-table{background:radial-gradient(ellipse at 50% 50%,#2a77ad,#1f5f8b 65%,#174a6d);border-radius:28px;padding:16px;color:#fff;display:grid;gap:14px;box-shadow:inset 0 0 0 10px #163f5c,0 16px 30px -16px #0008}
