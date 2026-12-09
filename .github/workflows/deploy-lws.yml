@@ -17,19 +17,19 @@ jobs:
 
       - name: Vérifier la configuration
         env:
-          SERVER: ${{ secrets.LWS_FTP_SERVER }}
+          SERVER: ${{ secrets.FTP_SERVER }}
         run: |
           if [ -z "$SERVER" ]; then
-            echo "::error::Secret LWS_FTP_SERVER manquant (Settings > Secrets and variables > Actions)."
+            echo "::error::Secret FTP_SERVER manquant (Settings > Secrets and variables > Actions)."
             exit 1
           fi
 
       - name: Envoi FTP vers LWS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.LWS_FTP_SERVER }}
-          username: ${{ secrets.LWS_FTP_USERNAME }}
-          password: ${{ secrets.LWS_FTP_PASSWORD }}
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
           protocol: ${{ vars.LWS_FTP_PROTOCOL || 'ftps' }}
           server-dir: ${{ vars.LWS_FTP_DIR || './htdocs/' }}
           exclude: |

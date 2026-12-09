@@ -16,9 +16,9 @@ Chaque push sur `main` envoie le site par FTP sur l'hébergement LWS (workflow `
 Les identifiants ne sont jamais dans le dépôt : ils se règlent dans **Settings > Secrets and variables > Actions**.
 
 Secrets (obligatoires) :
-- `LWS_FTP_SERVER` : serveur FTP indiqué dans le panel LWS (ex. `ftp.mondomaine.fr`)
-- `LWS_FTP_USERNAME` : identifiant FTP
-- `LWS_FTP_PASSWORD` : mot de passe FTP
+- `FTP_SERVER` : serveur FTP indiqué dans le panel LWS (ex. `ftp.mondomaine.fr`)
+- `FTP_USERNAME` : identifiant FTP
+- `FTP_PASSWORD` : mot de passe FTP
 
 Variables (facultatives, onglet *Variables*) :
 - `LWS_FTP_DIR` : dossier de destination, `./htdocs/` par défaut
