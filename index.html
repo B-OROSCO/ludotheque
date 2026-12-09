@@ -104,6 +104,13 @@ button,.btn,select,a,label{touch-action:manipulation}
 .band.play.fs{position:fixed;inset:0;z-index:100;overflow:auto;min-height:0!important;padding:10px max(2vw,10px) 16px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .band.play:fullscreen{overflow:auto}
 body.x-lock{overflow:hidden}
+/* le jeu tient dans l'écran : bande de la hauteur de l'écran, zone de jeu réduite (zoom) si elle dépasse */
+.view.jeu .band.play{height:100vh;height:100svh;min-height:0!important;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.band.play.fs,.band.play:fullscreen{height:100%;overflow:hidden}
+.view.jeu .band.play>.wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column}
+.view.jeu .band.play>.wrap>.x-bar{flex:none}
+.view.jeu .band.play>.wrap>[id$="-app"]{flex:none;max-width:100%;margin-left:auto;margin-right:auto;width:100%}
+.view.jeu .band.play>.wrap>.note{display:none}
 .view.jeu .q-board{max-width:min(760px,calc(100svh - 120px))}
 .view.jeu .p-board{max-width:min(940px,calc(100svh - 110px))}
 .view.jeu .bs-board svg{max-height:calc(100svh - 110px)}
@@ -1771,7 +1778,70 @@ body.x-lock{overflow:hidden}
   document.addEventListener('webkitfullscreenchange',()=>{offFs();nudge();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.querySelector('.band.play.fs');if(p&&!fsEl())setFs(p.closest('.view'),false);}});
   window.addEventListener('view',()=>{for(const v of document.querySelectorAll('.view.jeu'))if(v!==cur()){const p=v.querySelector('.band.play.fs');if(p)setFs(v,false);v.classList.remove('jeu');delete v.dataset.auto;}sync();});
-  window.__xmode={setBig,setFs};
+  /* ajustement : en mode partie, la zone de jeu est réduite (zoom) tant qu'elle dépasse de l'écran */
+  const appOf=v=>v&&v.querySelector('.band.play>.wrap>[id$="-app"]');
+  let fitQ=0;
+  function fit(){
+    fitQ=0;
+    for(const v of document.querySelectorAll('.view')){
+      const a=appOf(v);if(!a)continue;
+      if(v.hidden||!v.classList.contains('jeu')){if(a.style.zoom){a.style.zoom='';a.style.width='';}continue;}
+      const band=a.closest('.band.play'),cs=getComputedStyle(band);
+      a.style.zoom='';a.style.width='';
+      const top=a.getBoundingClientRect().top-band.getBoundingClientRect().top;
+      const availH=band.clientHeight-parseFloat(cs.paddingBottom)-top-2;
+      const availW=a.parentElement.clientWidth;
+      const natH=Math.max(a.scrollHeight,a.offsetHeight),natW=Math.max(a.scrollWidth,a.offsetWidth);
+      let z=Math.min(1,availH/natH,availW/natW);
+      if(!(z>0)||z>.995)continue;
+      /* largeur figée : le contenu garde sa mise en page et rétrécit d'un bloc */
+      a.style.width=availW+'px';
+      for(let i=0;i<3;i++){
+        z=Math.max(.3,Math.floor(z*1000)/1000);a.style.zoom=z;
+        const h=Math.max(a.scrollHeight,a.offsetHeight)*z,w=a.scrollWidth*z;
+        const k=Math.min(availH/h,(availW+1)/w);if(k>=.998)break;z*=k;
+      }
+    }
+  }
+  /* hauteur libre pour le canevas d'un jeu en mode partie (les jeux canvas s'en servent dans size()) */
+  window.hauteurJeu=(cv,def)=>{
+    const v=cv&&cv.closest('.view'),a=appOf(v);if(!a||v.hidden||!v.classList.contains('jeu'))return def;
+    const band=a.closest('.band.play'),z=a.style.zoom,w=a.style.width;a.style.zoom='';a.style.width='';
+    const br=band.getBoundingClientRect(),cr=cv.getBoundingClientRect();
+    const bottom=br.top+band.clientHeight-parseFloat(getComputedStyle(band).paddingBottom)-4;
+    /* sous le canevas : bords de ses cadres, puis tout ce qui est dessous dans la même colonne (manette, réglages) */
+    let low=cr.bottom;
+    for(let e=cv.parentElement;e&&e!==a;e=e.parentElement){const c=getComputedStyle(e);low+=parseFloat(c.paddingBottom)+parseFloat(c.borderBottomWidth);}
+    for(const e of a.querySelectorAll('*')){
+      if(e.contains(cv)||cv.contains(e)||e.closest('[hidden]'))continue;
+      const r=e.getBoundingClientRect();if(!r.height||r.top<cr.bottom-1||r.right<=cr.left||r.left>=cr.right)continue;
+      low=Math.max(low,r.bottom+parseFloat(getComputedStyle(e).marginBottom||0));
+    }
+    a.style.zoom=z;a.style.width=w;
+    return Math.max(120,Math.floor(bottom-cr.top-(low-cr.bottom)));
+  };
+  /* largeur libre pour le canevas : ce qui est posé à côté de lui (téléphone couché) n'est pas à recouvrir */
+  window.largeurJeu=(cv,def)=>{
+    const v=cv&&cv.closest('.view'),a=appOf(v);if(!a||v.hidden||!v.classList.contains('jeu'))return def;
+    const z=a.style.zoom,w=a.style.width;a.style.zoom='';a.style.width='';
+    const ar=a.getBoundingClientRect(),cr=cv.getBoundingClientRect();let right=ar.right,pad=0;
+    for(let e=cv.parentElement;e&&e!==a;e=e.parentElement){const c=getComputedStyle(e);if(c.display==='grid'||c.display==='flex')break;pad+=parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+parseFloat(c.borderLeftWidth)+parseFloat(c.borderRightWidth);}
+    for(const e of a.querySelectorAll('*')){
+      if(e.contains(cv)||cv.contains(e)||e.closest('[hidden]'))continue;
+      const r=e.getBoundingClientRect();if(!r.width||r.bottom<=cr.top||r.top>=cr.bottom||r.left<cr.right-1)continue;
+      right=Math.min(right,r.left-12);
+    }
+    a.style.zoom=z;a.style.width=w;
+    return Math.max(120,Math.min(def,Math.floor(right-ar.left-pad-4)));
+  };
+  const refit=()=>{if(!fitQ)fitQ=requestAnimationFrame(fit);};
+  window.addEventListener('resize',refit);
+  window.addEventListener('orientationchange',()=>setTimeout(refit,300));
+  window.addEventListener('view',refit);
+  document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);
+  if(window.ResizeObserver){const ro=new ResizeObserver(refit);for(const v of document.querySelectorAll('.view')){const a=appOf(v);if(a)ro.observe(a);}}
+  if(window.MutationObserver){const mo=new MutationObserver(refit);for(const v of document.querySelectorAll('.view')){const a=appOf(v);if(a)mo.observe(a,{childList:true,subtree:true,characterData:true});}}
+  window.__xmode={setBig,setFs,fit:refit};
 }
 </script>
 </body>

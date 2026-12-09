@@ -260,9 +260,9 @@ function hud(){
 
 /* ---------- dessin ---------- */
 function size(){
-  const box=cv.parentElement.parentElement.clientWidth||700;
+  let box=cv.parentElement.parentElement.clientWidth||700;if(window.largeurJeu)box=largeurJeu(cv,box-16)+16;
   const big=document.getElementById('v-'+VUE).classList.contains('jeu'),mob=window.innerWidth<=760||matchMedia('(pointer:coarse)').matches;
-  T=big?Math.max(14,Math.min(64,Math.floor((box-16)/W),Math.floor((window.innerHeight-(mob?280:170))/H))):Math.max(16,Math.min(44,Math.floor(Math.min(box-16,700)/W)));
+  T=big?Math.max(14,Math.min(64,Math.floor((box-16)/W),Math.floor((window.hauteurJeu?hauteurJeu(cv,window.innerHeight-(mob?280:170)):window.innerHeight-(mob?280:170))/H))):Math.max(16,Math.min(44,Math.floor(Math.min(box-16,700)/W)));
   const d=window.devicePixelRatio||1;cv.width=W*T*d;cv.height=H*T*d;cv.style.width=W*T+'px';cv.style.height=H*T+'px';ctx.setTransform(d,0,0,d,0,0);draw();
 }
 const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
