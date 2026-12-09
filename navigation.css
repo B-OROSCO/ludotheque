@@ -1,0 +1,66 @@
+/* bandeau : menus par catégorie, recherche, bandeau réductible (voir navigation.js) */
+nav.top .wrap{flex-wrap:nowrap;gap:6px;padding:8px max(5vw,16px)}
+.logo{margin-right:auto;white-space:nowrap}
+.n-btn,.dd-b{border:0;background:transparent;color:inherit;font-weight:800;padding:8px 12px;min-height:42px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.n-btn:hover,.dd-b:hover{background:var(--panel)}
+.n-btn svg,.dd-b svg,.n-pill svg:last-child,.x-menu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dd-b svg{width:14px;height:14px;transition:transform .2s}
+.dd.open .dd-b svg{transform:rotate(180deg)}
+.n-btn[aria-expanded=true],.dd.open .dd-b{background:var(--panel)}
+.dd.on .dd-b{box-shadow:inset 0 -3px 0 var(--b)}
+.n-menu{display:none}
+.menus{display:flex;gap:2px}
+.dd{position:relative}
+.dd-p{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:40;min-width:310px;max-height:calc(100svh - 90px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -12px #0005;padding:8px}
+.dd:nth-last-child(-n+2) .dd-p{left:auto;right:0}
+.dd.open .dd-p{display:block}
+.dd-g{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:10px 10px 4px}
+.dd-a,.f-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+.dd-a:hover,.dd-a[aria-current=page],.f-item:hover{background:var(--panel)}
+.dd-a[aria-current=page] b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.dd-a i,.f-item i{width:30px;height:30px;border-radius:8px 8px 3px 3px;flex:none}
+.dd-a b,.f-item b{display:block;font-weight:800;line-height:1.2}
+.dd-a small,.f-item small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+/* recherche */
+.n-find{position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 40px -16px #0005;max-height:calc(100svh - 64px);overflow:auto;overscroll-behavior:contain}
+.n-find[hidden]{display:none}
+.n-find>.wrap{display:block!important;padding:16px max(5vw,16px) 22px!important}
+.f-form{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px 12px}
+.f-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--mut)}
+.f-form input,.f-form select{width:100%;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px}
+.f-form input:focus-visible{outline:3px solid var(--t2);outline-offset:1px}
+.f-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.f-chip{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:4px 12px;min-height:34px;font-weight:700;font-size:14px;cursor:pointer}
+.f-chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.f-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}
+.f-reset{border:0;background:none;color:var(--mut);font-weight:800;text-decoration:underline;cursor:pointer;min-height:36px}
+.f-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.f-item{border:1px solid var(--line);align-items:flex-start}
+.f-item em{display:block;font-style:normal;font-size:13px;font-weight:700}
+.f-none{color:var(--mut);margin:0}
+/* bandeau réduit */
+.n-pill{display:none;position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));align-items:center;gap:4px;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);box-shadow:0 6px 16px -6px #0004;cursor:pointer;min-height:40px}
+.n-pill svg:first-child{width:30px;height:30px}
+body.n-mini nav.top:not(.force){display:none}
+body.n-mini .n-pill{display:flex}
+/* en partie : le bandeau se cache, le bouton Menu de la barre de jeu le rappelle par-dessus */
+body:has(.view.jeu:not([hidden])) nav.top:not(.force){display:none}
+body:has(.view.jeu:not([hidden])) .n-pill{display:none}
+nav.top.force{position:fixed;left:0;right:0;top:0;z-index:60;box-shadow:0 10px 30px -10px #0006}
+.view:not(.jeu) .x-bar .x-menu{display:none}
+@media(max-width:1000px){.n-find-b span{display:none}}
+@media(max-width:760px){
+ nav.top .wrap{padding:6px 10px;gap:4px}
+ .n-menu{display:inline-flex}
+ .menus{display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 40px -16px #0005;max-height:calc(100svh - 58px);overflow:auto;overscroll-behavior:contain;padding:6px 10px 14px;flex-direction:column}
+ .menus.open{display:flex}
+ .dd{position:static;border-bottom:1px solid var(--line)}
+ .dd:last-child{border-bottom:0}
+ .dd-b{width:100%;justify-content:space-between;font-size:18px;min-height:50px;border-radius:12px}
+ .dd.on .dd-b{box-shadow:none;color:var(--b)}
+ .dd-p,.dd:nth-last-child(-n+2) .dd-p{position:static;min-width:0;max-height:none;border:0;box-shadow:none;padding:0 0 8px;background:none}
+ .f-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .f-q{grid-column:1/-1}
+ .f-res{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){.logo{font-size:0;gap:0}.logo svg{width:30px;height:30px}}

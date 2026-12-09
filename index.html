@@ -35,13 +35,8 @@ button,select{font:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 nav.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(5vw,16px)}
-.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;max-width:100%}
 .logo{font:800 24px "Baloo 2",sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
 .logo svg{width:30px;height:30px}
-nav.top a.l{text-decoration:none;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap}
-nav.top a.l[aria-current=page]{background:var(--ink);color:var(--bg)}
-nav.top a.l:hover{background:var(--panel)}
-nav.top a.l[aria-current=page]:hover{background:var(--ink)}
 .view[hidden]{display:none}
 /* accueil */
 .shelf{background:light-dark(#f3ede2,#1c1a17);border-bottom:14px solid light-dark(#b98a55,#5a4129)}
@@ -103,7 +98,6 @@ button,.btn,select,a,label{touch-action:manipulation}
 .band.play.fs{position:fixed;inset:0;z-index:100;overflow:auto;min-height:0!important;padding:10px max(2vw,10px) 16px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .band.play:fullscreen{overflow:auto}
 body.x-lock{overflow:hidden}
-body:has(.view.jeu:not([hidden])) nav.top{position:static}
 .view.jeu .q-board{max-width:min(760px,calc(100svh - 120px))}
 .view.jeu .p-board{max-width:min(940px,calc(100svh - 110px))}
 .view.jeu .bs-board svg{max-height:calc(100svh - 110px)}
@@ -124,11 +118,6 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 @media(max-width:600px){
  .band{padding:20px 14px}
  .band.play{padding:12px 8px 18px}
- nav.top .wrap{padding:6px 10px;gap:4px 10px;flex-wrap:nowrap}
- .logo{font-size:0;margin-right:0;gap:0}.logo svg{width:28px;height:28px}
- .links{flex:1;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 88%,transparent)}
- .links::-webkit-scrollbar{display:none}
- nav.top a.l{padding:8px 10px;font-size:15px;flex:none}
  .view.jeu .band.play{padding:8px 6px 16px}
  .x-bar{margin-bottom:8px}.x-bar .x-t{font-size:17px}.x-bar button{padding:6px 10px;min-height:40px}.x-bar .x-lb{display:none}
  .q-status{font-size:19px;min-height:0}
@@ -140,27 +129,11 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="navigation.css">
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <a class="logo" href="#accueil"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="6" fill="#c8102e"/><circle cx="9" cy="9" r="2.6" fill="#fff"/><circle cx="21" cy="21" r="2.6" fill="#fff"/><circle cx="15" cy="15" r="2.6" fill="#fff"/></svg>La Ludothèque</a>
-  <div class="links">
-  <a class="l" href="#accueil">Accueil</a>
-  <a class="l" href="#quarto">Quarto</a>
-  <a class="l" href="#pente">Pente</a>
-  <a class="l" href="#trigon">Trigon</a>
-  <a class="l" href="#sheep">Battle Sheep</a>
-  <a class="l" href="#belote">Belote</a>
-  <a class="l" href="#crapette">Crapette</a>
-  <a class="l" href="#huit">8 américain</a>
-  <a class="l" href="#scopa">Scopa</a>
-  <a class="l" href="#dixit">Dixit</a>
-  <a class="l" href="#pigeon">Pigeon Pigeon</a>
-  <a class="l" href="#treize">13 mots</a>
-  <a class="l" href="#blocs">Blocs</a>
-  <a class="l" href="#filon">Lode Runner</a>
-  <a class="l" href="#pong">Pong</a>
-  </div>
 </div></nav>
 
 <main>
@@ -1124,6 +1097,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 
 <footer class="band"><div class="wrap">La Ludothèque · Les règles sont rédigées pour ce site. Les noms de jeux cités appartiennent à leurs auteurs et éditeurs.</div></footer>
 
+<script src="navigation.js"></script>
 <script src="reseau.js"></script>
 <script src="quarto.js"></script>
 <script src="belote.js"></script>
@@ -1149,8 +1123,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
     for(const a of document.querySelectorAll('nav.top a.l'))a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
     window.dispatchEvent(new CustomEvent('view',{detail:h}));
     window.scrollTo(0,0);
-    const cl=document.querySelector('nav.top a.l[aria-current]'),lk=document.querySelector('.links');if(cl&&lk)lk.scrollLeft=cl.offsetLeft-lk.offsetLeft-lk.clientWidth/2+cl.offsetWidth/2;
-  };
+      };
   window.addEventListener('hashchange',show);
   show();
 }

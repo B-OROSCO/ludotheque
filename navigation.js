@@ -1,0 +1,194 @@
+/* Bandeau de navigation : menus par catégorie, recherche par critères, bandeau réductible.
+   Le catalogue se lit sur l'étagère de l'accueil (chaque .box et sa légende « 2 à 4 joueurs · 15 min · dès 7 ans »),
+   et sur le tableau « Sur l'étagère » pour le type de jeu. Un nouveau jeu posé sur l'étagère apparaît donc
+   tout seul dans les menus et la recherche ; EXTRA ne fait qu'ajouter des mots-clés ou corriger une valeur. */
+(function(){
+  const EXTRA={
+    quarto:{alias:'Les Seize',kw:'abstrait logique réflexion pièces alignement contre l’ordinateur à distance en ligne'},
+    pente:{alias:'Galets',kw:'alignement captures gomoku réflexion pierres contre l’ordinateur à distance en ligne'},
+    trigon:{alias:'Triangula',kw:'placement territoire triangles pièces réflexion contre l’ordinateur'},
+    sheep:{alias:'Transhumance',kw:'tuiles territoire moutons hexagones réflexion contre l’ordinateur'},
+    belote:{min:3,kw:'levées atout équipes contrée coinche annonces belote à 3 contre l’ordinateur'},
+    crapette:{kw:'rapidité réflexes solitaire contre l’ordinateur'},
+    huit:{kw:'défausse famille uno joker contre l’ordinateur'},
+    scopa:{kw:'prises calcul italie italiennes contre l’ordinateur'},
+    dixit:{alias:'Rêveries',kw:'imagination images illustrations devinettes créativité'},
+    pigeon:{alias:'Vrai ou Bobard',kw:'bluff culture générale équipes mensonge quiz'},
+    treize:{alias:'Même idée',kw:'coopératif mots association idées'},
+    blocs:{alias:'Empilo',kw:'tetris adresse réflexes solo arcade'},
+    filon:{alias:'Filon',kw:'plateformes aventure solo arcade niveaux'},
+    pong:{alias:'Rebond',kw:'raquettes adresse réflexes arcade contre l’ordinateur'}
+  };
+  const CHIPS=['réflexion','coopératif','bluff','rapidité','équipes','contre l’ordinateur','à distance'];
+  const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ');
+  const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+
+  /* ---------- catalogue ---------- */
+  const types={};
+  for(const a of document.querySelectorAll('#v-accueil table a[href^="#"]')){
+    const td=a.closest('tr')&&a.closest('tr').children[1];if(td)types[a.getAttribute('href').slice(1)]=td.textContent.trim();
+  }
+  const catOf=t=>{const n=norm(t);
+    if(n.includes('plateau'))return {id:'plateau',label:'Plateau'};
+    if(n.includes('carte'))return {id:'cartes',label:'Cartes',group:t.replace(/^Jeux de cartes\s*/i,'').replace(/^à\s*/,'').replace(/^./,c=>c.toUpperCase())};
+    if(n.includes('ambiance'))return {id:'ambiance',label:'Ambiance'};
+    if(n.includes('video'))return {id:'video',label:'Jeux vidéo'};
+    return {id:n.replace(/[^a-z0-9]+/g,'-'),label:t.replace(/^Jeux (de |d’|d')?/i,'').replace(/^./,c=>c.toUpperCase())};
+  };
+  const games=[],cats=[];
+  for(const sec of document.querySelectorAll('#v-accueil .cat')){
+    const h=sec.querySelector('h2');const c=catOf(h?h.textContent.trim():'Autres');
+    let cat=cats.find(x=>x.id===c.id);if(!cat){cat={id:c.id,label:c.label,groups:[]};cats.push(cat);}
+    for(const b of sec.querySelectorAll('a.box[href^="#"]')){
+      const id=b.getAttribute('href').slice(1),x=EXTRA[id]||{};
+      const name=(b.querySelector('.cap b')||b).textContent.trim(),sub=(b.querySelector('.cap span')||{textContent:''}).textContent.trim();
+      const p=sub.match(/(\d+)(?:\s*(?:à|ou|-)\s*(\d+))?\s*joueur/i),d=sub.match(/(\d+)(?:\s*(?:à|-)\s*(\d+))?\s*min/i),g=sub.match(/dès\s*(\d+)/i);
+      const gm={id,name,sub,cat:cat.id,group:c.group||'',color:[...b.classList].filter(k=>k!=='box').join(' '),
+        type:x.type||types[id]||'',alias:x.alias||'',kw:x.kw||'',
+        min:x.min??(p?+p[1]:1),max:x.max??(p?+(p[2]||p[1]):99),
+        dmin:x.dmin??(d?+d[1]:0),dmax:x.dmax??(d?+(d[2]||d[1]):999),age:x.age??(g?+g[1]:0)};
+      gm.hay=norm([name,gm.alias,gm.type,gm.kw,cat.label,c.group||'',sub].join(' '));
+      games.push(gm);
+      let grp=cat.groups.find(x=>x.label===(c.group||''));if(!grp){grp={label:c.group||'',items:[]};cat.groups.push(grp);}
+      grp.items.push(gm);
+    }
+  }
+  window.LUDO_CATALOGUE=games;
+
+  /* ---------- bandeau ---------- */
+  const nav=document.querySelector('nav.top');if(!nav)return;
+  const wrap=nav.querySelector('.wrap');
+  const ICO={
+    menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    find:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+    up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+    down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  const oldLinks=wrap.querySelector('.links');if(oldLinks)oldLinks.remove();
+  const bMenu=el('button','n-btn n-menu',ICO.menu+'<span>Jeux</span>');bMenu.type='button';bMenu.setAttribute('aria-expanded','false');bMenu.setAttribute('aria-controls','n-menus');
+  const menus=el('div','menus');menus.id='n-menus';
+  for(const cat of cats){
+    const dd=el('div','dd');dd.dataset.cat=cat.id;
+    const b=el('button','dd-b','<span>'+esc(cat.label)+'</span>'+ICO.down);b.type='button';b.setAttribute('aria-expanded','false');
+    const p=el('div','dd-p');p.id='dd-'+cat.id;b.setAttribute('aria-controls',p.id);
+    for(const grp of cat.groups){
+      if(grp.label)p.append(el('div','dd-g',esc(grp.label)));
+      for(const g of grp.items){
+        const a=el('a','l dd-a','<i class="'+esc(g.color)+'"></i><span><b>'+esc(g.name)+'</b><small>'+esc(g.sub)+'</small></span>');a.href='#'+g.id;p.append(a);
+      }
+    }
+    dd.append(b,p);menus.append(dd);
+  }
+  const bFind=el('button','n-btn n-find-b',ICO.find+'<span>Rechercher</span>');bFind.type='button';bFind.setAttribute('aria-expanded','false');bFind.setAttribute('aria-controls','n-find');
+  const bMin=el('button','n-btn n-min',ICO.up);bMin.type='button';bMin.title='Réduire le bandeau';bMin.setAttribute('aria-label','Réduire le bandeau');
+  wrap.append(bMenu,menus,bFind,bMin);
+
+  /* recherche */
+  const find=el('div','n-find');find.id='n-find';find.hidden=true;find.setAttribute('role','search');
+  const opt=(v,t)=>'<option value="'+v+'">'+t+'</option>';
+  find.innerHTML='<div class="wrap"><form class="f-form" autocomplete="off">'
+    +'<label class="f-q"><span>Mots-clés</span><input type="search" name="q" placeholder="Nom, type, thème… ex. bluff, cartes, coopératif" enterkeyhint="search"></label>'
+    +'<label><span>Joueurs</span><select name="n">'+opt('','Peu importe')+[1,2,3,4,5,6].map(n=>opt(n,n===1?'Seul':n+' joueurs')).join('')+opt('7','7 ou plus')+'</select></label>'
+    +'<label><span>Durée</span><select name="d">'+opt('','Peu importe')+opt('10','10 min ou moins')+opt('20','20 min ou moins')+opt('30','30 min ou moins')+opt('45','45 min ou moins')+opt('long','Partie longue (45 min et plus)')+'</select></label>'
+    +'<label><span>Âge du plus jeune</span><select name="a">'+opt('','Peu importe')+[6,7,8,10,12].map(n=>opt(n,n+' ans')).join('')+'</select></label>'
+    +'</form><div class="f-chips"></div><div class="f-head"><b class="f-count" aria-live="polite"></b><button type="button" class="f-reset">Tout effacer</button></div><div class="f-res"></div></div>';
+  nav.append(find);
+  const form=find.querySelector('form'),res=find.querySelector('.f-res'),count=find.querySelector('.f-count'),chips=find.querySelector('.f-chips');
+  for(const c of CHIPS){const b=el('button','f-chip',esc(c));b.type='button';b.dataset.q=c;chips.append(b);}
+  function run(){
+    const f=new FormData(form),words=norm(f.get('q')).split(/\s+/).filter(Boolean),n=f.get('n'),d=f.get('d'),a=f.get('a');
+    const hit=games.filter(g=>{
+      if(n){const k=+n;if(k>=7?g.max<7:(g.min>k||g.max<k))return false;}
+      if(d){if(d==='long'?g.dmax<45:g.dmin>+d)return false;}
+      if(a&&g.age>+a)return false;
+      return words.every(w=>g.hay.includes(w));
+    });
+    for(const b of chips.children)b.setAttribute('aria-pressed',words.join(' ')===norm(b.dataset.q).trim().split(/\s+/).join(' '));
+    count.textContent=hit.length===0?'Aucun jeu ne correspond':hit.length===1?'1 jeu':hit.length+' jeux';
+    res.innerHTML=hit.length?'':'<p class="f-none">Essayez d’enlever un critère.</p>';
+    for(const g of hit){
+      const catL=cats.find(c=>c.id===g.cat).label+(g.group?' · '+g.group:'');
+      const a=el('a','f-item','<i class="'+esc(g.color)+'"></i><span><b>'+esc(g.name)+'</b>'+(g.alias&&g.alias!==g.name?'<em>version jouable « '+esc(g.alias)+' »</em>':'')+'<small>'+esc(g.sub)+'</small><small>'+esc(catL)+(g.type?' · '+esc(g.type):'')+'</small></span>');
+      a.href='#'+g.id;res.append(a);
+    }
+  }
+  form.addEventListener('input',run);form.addEventListener('submit',e=>{e.preventDefault();const a=res.querySelector('a');if(a)a.click();});
+  chips.addEventListener('click',e=>{const b=e.target.closest('.f-chip');if(!b)return;const q=form.elements.q;q.value=b.getAttribute('aria-pressed')==='true'?'':b.dataset.q;run();});
+  find.querySelector('.f-reset').addEventListener('click',()=>{form.reset();run();form.elements.q.focus();});
+  run();
+
+  /* ouverture et fermeture */
+  const mq=matchMedia('(max-width:760px)');
+  function closeAll(except){
+    for(const dd of menus.querySelectorAll('.dd.open'))if(dd!==except){dd.classList.remove('open');dd.querySelector('.dd-b').setAttribute('aria-expanded','false');}
+  }
+  function setMenus(on){menus.classList.toggle('open',on);bMenu.setAttribute('aria-expanded',on);
+    if(on&&!menus.querySelector('.dd.open')){const cur=menus.querySelector('.dd.on')||menus.querySelector('.dd');if(cur){cur.classList.add('open');cur.querySelector('.dd-b').setAttribute('aria-expanded','true');}}
+    if(on)setFind(false);
+  }
+  function setFind(on){find.hidden=!on;bFind.setAttribute('aria-expanded',on);
+    if(on){closeAll();setMenus(false);setTimeout(()=>{if(!mq.matches)form.elements.q.focus();},0);}
+  }
+  menus.addEventListener('click',e=>{
+    const b=e.target.closest('.dd-b');if(!b)return;
+    const dd=b.parentElement,on=!dd.classList.contains('open');
+    if(!mq.matches)closeAll(dd);
+    dd.classList.toggle('open',on);b.setAttribute('aria-expanded',on);if(on)setFind(false);
+  });
+  bMenu.addEventListener('click',()=>setMenus(!menus.classList.contains('open')));
+  bFind.addEventListener('click',()=>setFind(find.hidden));
+  document.addEventListener('click',e=>{
+    if(nav.contains(e.target)||e.target.closest('.n-pill,.x-menu'))return;
+    closeAll();setMenus(false);setFind(false);
+    if(nav.classList.contains('force'))setForce(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(menus.querySelector('.dd.open')||menus.classList.contains('open')||!find.hidden)){
+      const back=!find.hidden?bFind:(menus.querySelector('.dd.open .dd-b')||bMenu);
+      closeAll();setMenus(false);setFind(false);back.focus();
+    }else if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('.view.jeu:not([hidden])')){
+      e.preventDefault();setMini(false);setFind(true);form.elements.q.focus();
+    }
+  });
+
+  /* bandeau réduit : préférence mémorisée ; en partie (.view.jeu) il se cache tout seul */
+  const pill=el('button','n-pill','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="6" fill="#c8102e"/><circle cx="9" cy="9" r="2.6" fill="#fff"/><circle cx="21" cy="21" r="2.6" fill="#fff"/><circle cx="15" cy="15" r="2.6" fill="#fff"/></svg>'+ICO.down);
+  pill.type='button';pill.title='Afficher le bandeau';pill.setAttribute('aria-label','Afficher le bandeau');
+  nav.after(pill);
+  let saved=null;try{saved=localStorage.getItem('ludo-bandeau');}catch(e){}
+  function setMini(on,keep){
+    document.body.classList.toggle('n-mini',on);
+    if(on){closeAll();setMenus(false);setFind(false);}
+    if(keep!==false)try{localStorage.setItem('ludo-bandeau',on?'mini':'');}catch(e){}
+  }
+  function setForce(on){nav.classList.toggle('force',on);if(!on){closeAll();setMenus(false);setFind(false);}}
+  setMini(saved==='mini',false);
+  bMin.addEventListener('click',()=>{if(nav.classList.contains('force'))setForce(false);else setMini(true);});
+  pill.addEventListener('click',()=>setMini(false));
+
+  /* bouton « Menu » dans la barre de partie, pour rouvrir le bandeau sans quitter le jeu */
+  function addBarButtons(){
+    for(const bar of document.querySelectorAll('.x-bar')){
+      if(bar.querySelector('.x-menu'))continue;
+      const b=el('button','x-menu',ICO.menu+'<span class="x-lb">Menu</span>');b.type='button';b.title='Afficher le menu du site';
+      b.addEventListener('click',e=>{e.stopPropagation();
+        /* en plein écran, le plateau couvre tout : on en sort avant d'afficher le bandeau */
+        const v=bar.closest('.view');if(v&&v.querySelector('.band.play.fs')&&window.__xmode)window.__xmode.setFs(v,false);
+        setForce(!nav.classList.contains('force'));});
+      const big=bar.querySelector('[data-x=big]');bar.insertBefore(b,big||null);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',addBarButtons);
+
+  /* page courante */
+  function onView(){
+    const h=location.hash.slice(1).split('/')[0];
+    for(const dd of menus.querySelectorAll('.dd'))dd.classList.toggle('on',!!dd.querySelector('a[href="#'+h+'"]'));
+    closeAll();setMenus(false);setFind(false);setForce(false);
+  }
+  window.addEventListener('hashchange',onView);onView();
+  nav.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))setTimeout(onView,0);});
+  mq.addEventListener('change',()=>{closeAll();setMenus(false);});
+})();
