@@ -173,7 +173,10 @@
     for(const bar of document.querySelectorAll('.x-bar')){
       if(bar.querySelector('.x-menu'))continue;
       const b=el('button','x-menu',ICO.menu+'<span class="x-lb">Menu</span>');b.type='button';b.title='Afficher le menu du site';
-      b.addEventListener('click',e=>{e.stopPropagation();setForce(!nav.classList.contains('force'));});
+      b.addEventListener('click',e=>{e.stopPropagation();
+        /* en plein écran, le plateau couvre tout : on en sort avant d'afficher le bandeau */
+        const v=bar.closest('.view');if(v&&v.querySelector('.band.play.fs')&&window.__xmode)window.__xmode.setFs(v,false);
+        setForce(!nav.classList.contains('force'));});
       const big=bar.querySelector('[data-x=big]');bar.insertBefore(b,big||null);
     }
   }
