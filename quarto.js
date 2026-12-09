@@ -81,26 +81,32 @@ root.innerHTML=`<div class="q-wrap">
     <h3>Réserve</h3>
     <div class="q-res" id="q-res"></div>
     <div class="ctl">
-      <select id="q-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option></select>
+      <select id="q-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option><option value="net">À distance, chacun son appareil</option></select>
       <label class="chk"><input type="checkbox" id="q-sqv"> Variante carrés</label>
       <button class="btn" id="q-new">Nouvelle partie</button>
     </div>
+    <div id="q-net" hidden></div>
     <p class="q-legend">Chaque pièce est haute ou basse, sable ou indigo, ronde ou carrée, creuse ou pleine.</p>
   </div></div>`;
 const $=id=>document.getElementById(id);
-let S,starter=0,thinking=false;
-const names=()=>S.mode==='ia'?['Vous','L’ordinateur']:['Joueur 1','Joueur 2'];
-function fresh(){S={board:Array(16).fill(-1),avail:[...Array(16).keys()],sel:-1,turn:starter,phase:'give',mode:$('q-mode').value,sqv:$('q-sqv').checked,over:false,win:null,last:-1};}
+let S,starter=0,thinking=false,net=null;
+const salle=()=>S.mode==='net'&&net&&net.salle;
+const names=()=>{const s=salle();if(s)return [0,1].map(p=>p===s.place?'Vous':s.nom(p));return S.mode==='ia'?['Vous','L’ordinateur']:['Joueur 1','Joueur 2'];};
+function fresh(o){o=o||{};S={board:Array(16).fill(-1),avail:[...Array(16).keys()],sel:-1,turn:starter,phase:'give',mode:$('q-mode').value,sqv:'sqv' in o?!!o.sqv:$('q-sqv').checked,over:false,win:null,last:-1,attente:false};}
 const isAI=()=>S.mode==='ia'&&S.turn===1;
+/* à distance : on ne joue que pendant son tour, une fois l'adversaire arrivé */
+const bloque=()=>{if(S.mode!=='net')return false;const s=salle();return !s||!s.pret||S.turn!==s.place;};
 function render(){
   const n=names();
-  $('q-grid').innerHTML=S.board.map((p,i)=>`<button class="q-cell${S.win&&S.win.includes(i)?' win':''}${S.last===i?' last':''}" data-i="${i}" ${p>=0||S.phase!=='place'||S.over||isAI()?'disabled':''} aria-label="${p>=0?'Case occupée : '+describe(p):'Case libre'}">${p>=0?pieceSVG(p):''}</button>`).join('');
-  $('q-res').innerHTML=[...Array(16).keys()].map(p=>`<button class="q-pc${S.avail.includes(p)?'':' used'}" data-p="${p}" ${!S.avail.includes(p)||S.phase!=='give'||S.over||isAI()?'disabled':''} aria-label="Donner la pièce ${describe(p)}" title="${describe(p)}">${pieceSVG(p)}</button>`).join('');
+  $('q-grid').innerHTML=S.board.map((p,i)=>`<button class="q-cell${S.win&&S.win.includes(i)?' win':''}${S.last===i?' last':''}" data-i="${i}" ${p>=0||S.phase!=='place'||S.over||isAI()||bloque()?'disabled':''} aria-label="${p>=0?'Case occupée : '+describe(p):'Case libre'}">${p>=0?pieceSVG(p):''}</button>`).join('');
+  $('q-res').innerHTML=[...Array(16).keys()].map(p=>`<button class="q-pc${S.avail.includes(p)?'':' used'}" data-p="${p}" ${!S.avail.includes(p)||S.phase!=='give'||S.over||isAI()||bloque()?'disabled':''} aria-label="Donner la pièce ${describe(p)}" title="${describe(p)}">${pieceSVG(p)}</button>`).join('');
   $('q-sel').innerHTML=S.sel>=0?pieceSVG(S.sel):'<div class="ph"></div>';
   $('q-desc').textContent=S.sel>=0?describe(S.sel):'aucune pour l’instant';
   let msg;
-  if(S.over)msg=S.win?`Quarto ! ${n[S.turn]} ${S.mode==='ia'&&S.turn===0?'gagnez':'gagne'}.`:'Partie nulle : plateau plein.';
+  if(S.mode==='net'&&!(salle()&&salle().pret))msg=salle()?'En attente de votre adversaire…':'Créez une partie ou rejoignez-en une avec son code.';
+  else if(S.over)msg=S.win?`Quarto ! ${n[S.turn]} ${n[S.turn]==='Vous'?'gagnez':'gagne'}.`:'Partie nulle : plateau plein.';
   else if(isAI())msg='L’ordinateur réfléchit…';
+  else if(bloque())msg=`Au tour de ${n[S.turn]} : ${S.phase==='give'?'choix de la pièce à vous donner':'pose de la pièce'}…`;
   else if(S.phase==='give')msg=`${n[S.turn]} : choisissez la pièce à donner.`;
   else msg=`${n[S.turn]} : posez la pièce sur une case libre.`;
   $('q-status').textContent=msg;
@@ -124,16 +130,37 @@ function aiTurn(){
     setTimeout(()=>{const g=r.give>=0&&S.avail.includes(r.give)?r.give:aiGive(S.board,S.avail,S.sqv);thinking=false;give(g);},450);
   },550);
 }
-$('q-grid').addEventListener('click',e=>{const b=e.target.closest('.q-cell');if(!b||b.disabled)return;place(+b.dataset.i);});
-$('q-res').addEventListener('click',e=>{const b=e.target.closest('.q-pc');if(!b||b.disabled)return;give(+b.dataset.p);});
-function newGame(){fresh();render();if(isAI())setTimeout(()=>{give(aiGive(S.board,S.avail,S.sqv));},500);}
-$('q-new').addEventListener('click',()=>{starter=1-starter;newGame();});
+$('q-grid').addEventListener('click',e=>{const b=e.target.closest('.q-cell');if(!b||b.disabled)return;const i=+b.dataset.i;place(i);if(salle())salle().envoyer({t:'place',i});});
+$('q-res').addEventListener('click',e=>{const b=e.target.closest('.q-pc');if(!b||b.disabled)return;const p=+b.dataset.p;give(p);if(salle())salle().envoyer({t:'give',p});});
+function newGame(){
+  if(S&&S.mode==='net'&&$('q-mode').value==='net'){const s=salle();if(s&&s.pret){const d={t:'new',starter:1-starter,sqv:$('q-sqv').checked};netCoup(d);s.envoyer(d);}return;}
+  fresh();render();if(isAI())setTimeout(()=>{give(aiGive(S.board,S.avail,S.sqv));},500);
+}
+$('q-new').addEventListener('click',()=>{if($('q-mode').value!=='net')starter=1-starter;newGame();});
 $('q-mode').addEventListener('change',newGame);
-$('q-sqv').addEventListener('change',newGame);
+$('q-sqv').addEventListener('change',()=>{if($('q-mode').value!=='net')newGame();});
+
+/* ---------- À distance ---------- */
+function netCoup(d){
+  if(d.t==='new'){starter=d.starter?1:0;fresh({sqv:d.sqv});render();return;}
+  if(S.over)return;
+  if(d.t==='place'&&S.phase==='place'&&S.board[d.i]===-1)place(d.i);
+  else if(d.t==='give'&&S.phase==='give'&&S.avail.includes(d.p))give(d.p);
+}
+$('q-mode').addEventListener('change',()=>{if($('q-mode').value==='net'){starter=0;fresh();render();}});
+net=Reseau.brancher($('q-mode'),$('q-net'),{vue:'quarto',places:2,
+  opts:()=>({sqv:$('q-sqv').checked}),
+  entree:()=>{starter=0;fresh();render();},
+  debut:s=>{starter=0;$('q-sqv').checked=!!s.opts.sqv;fresh({sqv:s.opts.sqv});render();},
+  coup:d=>netCoup(d),
+  fin:()=>{starter=0;fresh();render();}
+});
 
 /* Position de départ : une partie déjà entamée, pour montrer le jeu en action */
 fresh();
-[[5,0b0101],[6,0b1011],[9,0b0110],[0,0b1100],[15,0b0011]].forEach(([i,p])=>{S.board[i]=p;S.avail=S.avail.filter(x=>x!==p);});
-S.last=15;
+if(S.mode!=='net'){
+  [[5,0b0101],[6,0b1011],[9,0b0110],[0,0b1100],[15,0b0011]].forEach(([i,p])=>{S.board[i]=p;S.avail=S.avail.filter(x=>x!==p);});
+  S.last=15;
+}
 render();
 }

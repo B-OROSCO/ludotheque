@@ -18,6 +18,10 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `memeidee.js` : « Même idée », jeu coopératif original dans l'esprit de 13 mots
 - `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
 
+- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize et Galets
+- `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
+- `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
+
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
 
 ## Déploiement sur LWS
@@ -35,3 +39,19 @@ Réglages facultatifs (en secret ou en variable) :
 - `FTP_PROTOCOL` : `ftps` par défaut, mettre `ftp` si la connexion chiffrée est refusée
 
 Pour relancer un déploiement à la main : onglet **Actions > Déploiement sur LWS > Run workflow**.
+
+## Jouer à distance
+
+Dans Les Seize et Galets, choisir **« À distance, chacun son appareil »**, puis **Créer une partie** : un code de 4 lettres et un lien s'affichent. L'adversaire ouvre le lien (ou tape le code) sur son téléphone ou son ordinateur. Recharger la page remet la partie en l'état.
+
+Sur le site publié, les coups passent par `api/salle.php` (PHP, déjà fourni par l'hébergement LWS). Le dossier `api/salles/` est créé automatiquement et fermé à la lecture directe.
+
+### Mode réseau local (sans internet)
+
+Sur un ordinateur du Wi-Fi qui a Python 3 :
+
+```
+python3 serveur-local.py
+```
+
+(sous Windows : double-clic sur `serveur-local.bat`). Le programme affiche une adresse du type `http://192.168.1.20:8000` : l'ouvrir sur les autres appareils du même Wi-Fi, puis créer et rejoindre la partie comme en ligne. Aucune donnée ne sort du réseau local. Si le pare-feu demande l'autorisation, l'accepter pour les réseaux privés.
