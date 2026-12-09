@@ -36,7 +36,7 @@ let CS=28;
 function size(){
   const vw=Math.min(window.innerWidth,document.documentElement.clientWidth||9999);
   const big=document.getElementById('v-blocs').classList.contains('jeu'),mob=vw<=760;
-  const wl=big?(mob?vw-28:vw-560):Math.min(vw-56,420),hl=window.innerHeight-(big?(mob?210:90):200);
+  const port=window.innerHeight>vw,wl=big?(mob?(port?vw-150:vw-28):vw-560):Math.min(vw-56,420),hl=big?(window.hauteurJeu?hauteurJeu(cv,window.innerHeight-(mob?210:90)):window.innerHeight-(mob?210:90)):window.innerHeight-200;
   CS=Math.max(14,Math.min(big?46:30,Math.floor(wl/W),Math.floor(hl/H)));
   const dpr=window.devicePixelRatio||1;
   cv.width=W*CS*dpr;cv.height=H*CS*dpr;cv.style.width=W*CS+'px';cv.style.height=H*CS+'px';

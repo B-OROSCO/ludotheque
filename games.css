@@ -391,6 +391,68 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
  .view.jeu .x-bar button{min-height:34px;padding:4px 10px}.view.jeu .x-bar .x-lb{display:none}
  .view.jeu .band.play .note{display:none}
 }
+/* Écran agrandi / plein écran : chaque jeu tient dans l'écran (le reste est réduit par le script du mode partie).
+   Téléphone couché : plateau à gauche, panneau à droite, comme sur ordinateur, plateau calé sur la hauteur. */
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu .b-wrap,.view.jeu .c-wrap,.view.jeu .d-wrap{grid-template-columns:minmax(0,1fr) minmax(170px,30%);gap:12px}
+ .view.jeu .p-wrap,.view.jeu .sd-wrap,.view.jeu .bg-wrap{grid-template-columns:auto minmax(200px,1fr);gap:14px}
+ .view.jeu .bs-wrap,.view.jeu .yz-wrap{grid-template-columns:minmax(0,1.2fr) minmax(220px,1fr);gap:14px}
+ .view.jeu .yz-dice{max-width:calc((100svh - 64px)*1.4);margin:0 auto}
+ .view.jeu .g-tray{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+ .view.jeu .g-scores{grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}.view.jeu .g-scores div{padding:3px 8px;font-size:13px}.view.jeu .g-scores span{display:none}
+ .view.jeu .p-side h3{margin:6px 0 4px!important}
+ .view.jeu .mi-ring{width:min(100%,calc(100svh - 150px));margin:6px auto}
+ .view.jeu .sd-c{font-size:calc((100svh - 64px)/16)}
+ .view.jeu .t-wrap{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+ .view.jeu .t-wrap>div:nth-child(2){order:0}
+ .view.jeu .t-left,.view.jeu .t-right{flex-direction:column;flex-wrap:nowrap;max-width:200px}
+ .view.jeu .t-left>*,.view.jeu .t-right>*{flex:none}
+ .view.jeu .t-stats{grid-template-columns:minmax(0,1fr);gap:5px}
+ .view.jeu .t-stats div{padding:3px 10px}.view.jeu .t-stats b{font-size:18px}
+ .view.jeu .t-left,.view.jeu .t-right{gap:6px}.view.jeu .t-panel{padding:6px 10px}
+ .view.jeu .t-panel canvas{max-height:24svh;width:auto;max-width:100%;margin:0 auto}
+ .view.jeu .p-board,.view.jeu .sd-wrap .sd-board{width:calc(100svh - 64px);max-width:none}
+ .view.jeu .g-board{width:calc((100svh - 64px)*1.15);max-width:none}
+ .view.jeu .bs-board svg{max-height:calc(100svh - 64px)}
+ .view.jeu .bg-board{width:calc((100svh - 64px)*760/560)}
+ .view.jeu .bg-board svg{max-height:none}
+ .view.jeu .yz-sheet tbody th small{display:none}
+ .view.jeu .yz-sheet th,.view.jeu .yz-sheet td{padding:1px 6px}
+ .view.jeu .yz-opt{min-height:22px;min-width:36px}.view.jeu .yz-sheet table{font-size:13px}.view.jeu .yz-sheet tr.tot{font-size:15px}
+ .view.jeu .card,.view.jeu .c-slot,.view.jeu .c-back{width:46px;height:66px;border-radius:6px}
+ .view.jeu .card .r{font-size:14px;left:4px}.view.jeu .card .s1{font-size:11px;top:18px;left:5px}.view.jeu .card .s2{font-size:22px;right:4px}
+ .view.jeu .b-center{min-height:0}
+}
+/* téléphone couché : jeux vidéo avec l'écran à gauche, compteurs et commandes à droite */
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu .f-wrap:has(.f-hud),.view.jeu .f-wrap:has(.f-pad),.view.jeu .pt-wrap,.view.jeu .pp-wrap{display:grid;grid-template-columns:auto minmax(170px,1fr);gap:6px 12px;align-items:start;justify-items:center}
+ .view.jeu .f-wrap>.f-screen,.view.jeu .f-wrap>.pt-screen,.view.jeu .f-wrap>.pp-screen{grid-column:1;grid-row:1/span 5}
+ .view.jeu .f-wrap>:not(.f-screen){grid-column:2;margin-top:0}
+ .view.jeu .f-hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+ .view.jeu .f-hud div{padding:3px 8px}.view.jeu .f-hud b{font-size:17px}.view.jeu .f-hud span{font-size:11px}
+ .view.jeu .f-pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+ .view.jeu .f-pad button{min-height:44px}
+ .view.jeu .pt-pad{gap:10px;margin:0}
+ .view.jeu .pt-dir{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,40px)}
+ .view.jeu .pt-bomb{width:76px;height:76px}
+ .view.jeu .pp-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+ .view.jeu .pp-skills button{min-height:44px}
+ .view.jeu .f-wrap .ctl{margin-top:0!important}
+ .view.jeu .f-wrap .ctl select{max-width:100%}
+}
+/* téléphone debout : Empilo avec le puits à gauche et les panneaux en colonne étroite à droite */
+@media(max-width:760px) and (orientation:portrait){
+ .view.jeu .t-wrap{grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+ .view.jeu .t-wrap>div:nth-child(2){grid-column:1;grid-row:1/3}
+ .view.jeu .t-left{grid-column:2;grid-row:1}.view.jeu .t-right{grid-column:2;grid-row:2}
+ .view.jeu .t-left,.view.jeu .t-right{flex-direction:column;flex-wrap:nowrap;gap:6px}
+ .view.jeu .t-left>*,.view.jeu .t-right>*{flex:none}
+ .view.jeu .t-panel{padding:6px 8px;border-radius:10px}.view.jeu .t-panel h3{font-size:12px;margin-bottom:2px}
+ .view.jeu .t-stats{grid-template-columns:minmax(0,1fr);gap:6px}
+ .view.jeu .t-stats div{padding:4px 8px}.view.jeu .t-stats b{font-size:18px}.view.jeu .t-stats span{font-size:11px}
+ .view.jeu .t-right select{min-height:36px;font-size:13px;padding:4px}
+ .view.jeu .t-right .btn{padding:8px 6px;font-size:14px}
+}
 
 /* Sudoku */
 .sd-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
