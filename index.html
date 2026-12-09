@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#c8102e">
 <title>La Ludothèque</title>
-<meta name="claude:search" content="Ludothèque en ligne en français : treize jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, la belote, la scopa, le 8 américain, Dixit et 13 mots. L’accueil ressemble à une étagère de boîtes de jeux colorées, rangées par catégorie.">
+<meta name="claude:search" content="Ludothèque en ligne en français : quatorze jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, la belote, la scopa, le 8 américain, Dixit et 13 mots. L’accueil ressemble à une étagère de boîtes de jeux colorées, rangées par catégorie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -53,7 +53,7 @@ nav.top a.l[aria-current=page]:hover{background:var(--ink)}
 .box .cap{padding:14px 16px 16px;flex:1}
 .box .cap b{font:800 24px/1 "Baloo 2",sans-serif;display:block}
 .box .cap span{font-size:14px;opacity:.9}
-.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}
+.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}.bsh{background:#24463a}
 .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
@@ -69,7 +69,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lid h1{margin:0}
 .lid p{margin:6px 0 0;max-width:60ch;opacity:.95}
 .lid .tags li{background:#ffffff22;border-color:#ffffff44;color:#fff}
-.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}
+.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}.lsh{background:#2e5d47}
 .play{background:var(--panel);border-bottom:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
 .cols section{margin-bottom:18px}
@@ -103,6 +103,7 @@ body.x-lock{overflow:hidden}
 body:has(.view.jeu:not([hidden])) nav.top{position:static}
 .view.jeu .q-board{max-width:min(760px,calc(100svh - 120px))}
 .view.jeu .p-board{max-width:min(940px,calc(100svh - 110px))}
+.view.jeu .bs-board svg{max-height:calc(100svh - 110px)}
 .view.jeu .g-board{max-width:min(1000px,calc((100svh - 110px)*1.15))}
 .view.jeu .mi-ring{width:min(100%,620px)}
 .view.jeu .d-hand{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -145,6 +146,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
   <a class="l" href="#quarto">Quarto</a>
   <a class="l" href="#pente">Pente</a>
   <a class="l" href="#trigon">Trigon</a>
+  <a class="l" href="#sheep">Battle Sheep</a>
   <a class="l" href="#belote">Belote</a>
   <a class="l" href="#crapette">Crapette</a>
   <a class="l" href="#huit">8 américain</a>
@@ -184,6 +186,12 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
     <a class="box bt2" href="#trigon">
       <svg viewBox="0 0 300 190" role="img" aria-label="Pièces triangulaires de quatre couleurs"><rect width="300" height="190" fill="#3d2c8d"/><polygon points="60,180 100,80 200,80 240,180" fill="#4b3aa3"/><polygon points="105,146 135,146 120,120" fill="#ff8a3d" stroke="#0003"/><polygon points="120,120 150,120 135,146" fill="#ff8a3d" stroke="#0003"/><polygon points="135,146 165,146 150,120" fill="#3a86ff" stroke="#0003"/><polygon points="150,94 180,94 165,120" fill="#2ec4b6" stroke="#0003"/><polygon points="165,120 195,120 180,94" fill="#2ec4b6" stroke="#0003"/><polygon points="135,120 165,120 150,94" fill="#ff8a3d" stroke="#0003"/><polygon points="180,120 210,120 195,146" fill="#b5179e" stroke="#0003"/><polygon points="90,146 120,146 105,172" fill="#3a86ff" stroke="#0003"/><polygon points="105,172 135,172 120,146" fill="#3a86ff" stroke="#0003"/><polygon points="195,172 225,172 210,146" fill="#b5179e" stroke="#0003"/><text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Triangula</text></svg>
       <div class="cap"><b>Blokus Trigon</b><span>2 à 4 joueurs · 25 min · dès 7 ans</span></div>
+    </a>
+    <a class="box bsh" href="#sheep">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Troupeaux de moutons sur un pâturage de cases hexagonales"><rect width="300" height="190" fill="#24463a"/>
+        <g transform="translate(0 30)"><polygon points="90.2,77.5 90.2,93.5 76.4,101.5 62.5,93.5 62.5,77.5 76.4,69.5" fill="#7cb04a" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="119.7,77.5 119.7,93.5 105.8,101.5 92.0,93.5 92.0,77.5 105.8,69.5" fill="#7cb04a" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="105.0,103.0 105.0,119.0 91.1,127.0 77.3,119.0 77.3,103.0 91.1,95.0" fill="#7cb04a" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="134.4,103.0 134.4,119.0 120.6,127.0 106.7,119.0 106.7,103.0 120.6,95.0" fill="#7cb04a" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="134.4,52.0 134.4,68.0 120.6,76.0 106.7,68.0 106.7,52.0 120.6,44.0" fill="#8abb56" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="163.9,52.0 163.9,68.0 150.0,76.0 136.1,68.0 136.1,52.0 150.0,44.0" fill="#8abb56" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="149.1,77.5 149.1,93.5 135.3,101.5 121.4,93.5 121.4,77.5 135.3,69.5" fill="#8abb56" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="178.6,77.5 178.6,93.5 164.7,101.5 150.9,93.5 150.9,77.5 164.7,69.5" fill="#8abb56" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="208.0,77.5 208.0,93.5 194.2,101.5 180.3,93.5 180.3,77.5 194.2,69.5" fill="#73a542" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="237.5,77.5 237.5,93.5 223.6,101.5 209.8,93.5 209.8,77.5 223.6,69.5" fill="#73a542" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="222.7,103.0 222.7,119.0 208.9,127.0 195.0,119.0 195.0,103.0 208.9,95.0" fill="#73a542" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="252.2,103.0 252.2,119.0 238.3,127.0 224.5,119.0 224.5,103.0 238.3,95.0" fill="#73a542" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="252.2,52.0 252.2,68.0 238.3,76.0 224.5,68.0 224.5,52.0 238.3,44.0" fill="#94c562" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="281.6,52.0 281.6,68.0 267.8,76.0 253.9,68.0 253.9,52.0 267.8,44.0" fill="#94c562" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="266.9,77.5 266.9,93.5 253.1,101.5 239.2,93.5 239.2,77.5 253.1,69.5" fill="#94c562" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="296.4,77.5 296.4,93.5 282.5,101.5 268.6,93.5 268.6,77.5 282.5,69.5" fill="#94c562" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="163.9,103.0 163.9,119.0 150.0,127.0 136.1,119.0 136.1,103.0 150.0,95.0" fill="#82b54f" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="193.3,103.0 193.3,119.0 179.4,127.0 165.6,119.0 165.6,103.0 179.4,95.0" fill="#82b54f" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="149.1,128.5 149.1,144.5 135.3,152.5 121.4,144.5 121.4,128.5 135.3,120.5" fill="#82b54f" stroke="#1d3a2f" stroke-width="1.5"/><polygon points="178.6,128.5 178.6,144.5 164.7,152.5 150.9,144.5 150.9,128.5 164.7,120.5" fill="#82b54f" stroke="#1d3a2f" stroke-width="1.5"/><ellipse cx="91.11027254265818" cy="114.0" rx="11" ry="10" fill="#b9ab92"/><circle cx="99.6" cy="111.0" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="97.1" cy="116.5" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="91.1" cy="118.8" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="85.1" cy="116.5" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="82.6" cy="111.0" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="85.1" cy="105.5" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="91.1" cy="103.2" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="97.1" cy="105.5" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><ellipse cx="91.1" cy="111.0" rx="8.5" ry="7.8" fill="#f4ede0"/><text x="91.1" y="115.0" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#3a3226">7</text><ellipse cx="164.72243186433545" cy="88.5" rx="11" ry="10" fill="#b9ab92"/><circle cx="173.2" cy="85.5" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="170.7" cy="91.0" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="164.7" cy="93.3" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="158.7" cy="91.0" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="156.2" cy="85.5" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="158.7" cy="80.0" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="164.7" cy="77.7" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><circle cx="170.7" cy="80.0" r="3.2" fill="#f4ede0" stroke="#b9ab92"/><ellipse cx="164.7" cy="85.5" rx="8.5" ry="7.8" fill="#f4ede0"/><text x="164.7" y="89.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#3a3226">5</text><ellipse cx="267.77945491468364" cy="63.0" rx="11" ry="10" fill="#16171d"/><circle cx="276.3" cy="60.0" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="273.8" cy="65.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="267.8" cy="67.8" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="261.8" cy="65.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="259.3" cy="60.0" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="261.8" cy="54.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="267.8" cy="52.2" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="273.8" cy="54.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><ellipse cx="267.8" cy="60.0" rx="8.5" ry="7.8" fill="#3b3d4a"/><text x="267.8" y="64.0" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff">9</text><ellipse cx="208.88972745734182" cy="114.0" rx="11" ry="10" fill="#16171d"/><circle cx="217.4" cy="111.0" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="214.9" cy="116.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="208.9" cy="118.8" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="202.9" cy="116.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="200.4" cy="111.0" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="202.9" cy="105.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="208.9" cy="103.2" r="3.2" fill="#3b3d4a" stroke="#16171d"/><circle cx="214.9" cy="105.5" r="3.2" fill="#3b3d4a" stroke="#16171d"/><ellipse cx="208.9" cy="111.0" rx="8.5" ry="7.8" fill="#3b3d4a"/><text x="208.9" y="115.0" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff">3</text><ellipse cx="164.72243186433545" cy="139.5" rx="11" ry="10" fill="#8a3d14"/><circle cx="173.2" cy="136.5" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="170.7" cy="142.0" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="164.7" cy="144.3" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="158.7" cy="142.0" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="156.2" cy="136.5" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="158.7" cy="131.0" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="164.7" cy="128.7" r="3.2" fill="#d0662b" stroke="#8a3d14"/><circle cx="170.7" cy="131.0" r="3.2" fill="#d0662b" stroke="#8a3d14"/><ellipse cx="164.7" cy="136.5" rx="8.5" ry="7.8" fill="#d0662b"/><text x="164.7" y="140.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff">4</text></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="32">Transhumance</text></svg>
+      <div class="cap"><b>Battle Sheep</b><span>2 à 4 joueurs · 15 min · dès 7 ans</span></div>
     </a>
     </div></section>
     <section class="cat"><h2>Jeux de cartes à 32 cartes</h2><div class="row">
@@ -297,6 +305,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
           <tr><td><a href="#huit">8 américain</a></td><td>Cartes (52), défausse</td><td class="n">2 à 6</td><td class="n">20 min</td></tr>
           <tr><td><a href="#scopa">Scopa</a></td><td>Cartes italiennes (40)</td><td class="n">2</td><td class="n">25 min</td></tr>
           <tr><td><a href="#trigon">Blokus Trigon</a></td><td>Placement de pièces</td><td class="n">2 à 4</td><td class="n">25 min</td></tr>
+          <tr><td><a href="#sheep">Battle Sheep</a></td><td>Tuiles, territoire</td><td class="n">2 à 4</td><td class="n">15 min</td></tr>
           <tr><td><a href="#dixit">Dixit</a></td><td>Ambiance, imagination</td><td class="n">3 à 6</td><td class="n">30 min</td></tr>
           <tr><td><a href="#pigeon">Pigeon Pigeon</a></td><td>Ambiance, bluff</td><td class="n">4 à 10</td><td class="n">30 min</td></tr>
           <tr><td><a href="#treize">13 mots</a></td><td>Coopératif, mots</td><td class="n">2 à 8</td><td class="n">20 min</td></tr>
@@ -607,6 +616,61 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
           <li>Les intersections libérées par une capture peuvent être rejouées.</li>
         </ul>
         <p><b>Conseil :</b> une menace de quatre pions ouverts aux deux bouts ne peut pas être bloquée. Il faut agir avant qu'elle n'apparaisse, souvent en capturant une paire qui la compose.</p></section>
+    </div>
+  </div></div>
+</div>
+<!-- ============ BATTLE SHEEP ============ -->
+<div class="view" id="v-sheep" hidden>
+  <header class="band lid lsh"><div class="wrap">
+    <div><h1>Battle Sheep</h1><p>Chaque berger part avec un seul troupeau de seize moutons et le divise pour conquérir les prés. Les moutons filent tout droit jusqu’à buter sur un obstacle : le plus grand territoire l’emporte.</p></div>
+    <ul class="tags"><li>2 à 4 joueurs</li><li>dès 7 ans</li><li>15 min</li><li>Tuiles, territoire</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="bs-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Transhumance » : une adaptation originale de la mécanique de séparation des troupeaux, avec son propre visuel. Battle Sheep est une marque de Blue Orange ; son nom et son matériel ne sont pas repris ici. Jouez contre un à trois ordinateurs, ou à plusieurs sur le même écran en vous passant l’appareil.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Battle Sheep est un jeu de l’auteur italien Francesco Rotta, publié en 2010 par Blue Orange. Il a été recommandé par le jury du Spiel des Jahres en 2014 et a reçu plusieurs prix de jeu familial, dont l’Årets Spil au Danemark en 2015.</p>
+        <p>C’est un jeu abstrait de territoire sous des airs de jeu pour enfants : le plateau change à chaque partie, les règles s’expliquent en deux minutes, et chaque division de troupeau est un vrai choix. Trop peu de moutons et on manque de renforts plus tard ; trop et ils restent coincés sans pouvoir se diviser.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>16 tuiles de pâturage, chacune formée de quatre cases hexagonales.</li>
+          <li>64 jetons moutons, 16 de chacune des quatre couleurs.</li>
+        </ul>
+        <p>Pour y jouer sans la boîte, découpez des tuiles de quatre hexagones dans du carton et prenez des jetons ou des pièces de quatre couleurs qui s’empilent bien.</p></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Pâturage tiré au hasard</b> : au lieu de construire le pré à tour de rôle, on l’assemble au hasard avant la partie. Disponible dans la version en ligne, comme la construction à tour de rôle.</li>
+          <li><b>Petit pâturage</b> : moins de tuiles pour une partie plus courte et plus serrée.</li>
+          <li><b>En plusieurs manches</b> : on garde le même pâturage pour plusieurs parties ; chaque victoire rapporte un point, et l’on joue jusqu’à un nombre de points fixé d’avance.</li>
+          <li><b>En équipes</b> (règle maison) : à quatre, deux équipes de deux bergers assis en alternance additionnent leurs cases à la fin.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>But du jeu</h3>
+        <p>Occuper avec ses moutons le plus grand nombre de cases du pâturage quand plus personne ne peut jouer.</p>
+        <h3>Mise en place</h3>
+        <ol>
+          <li>Chaque joueur prend 16 moutons d’une couleur, empilés en un seul troupeau, et 4 tuiles de pâturage. À moins de quatre joueurs, les tuiles restantes ne servent pas.</li>
+          <li>Le premier joueur pose une tuile au centre de la table. Puis, chacun son tour, les joueurs ajoutent une tuile à la fois. Chaque nouvelle tuile doit toucher le pâturage par au moins un côté de case. Le pré peut avoir des trous.</li>
+          <li>Ensuite, chacun son tour, chaque joueur pose sa pile de 16 moutons sur une case libre du bord du pâturage.</li>
+        </ol>
+        <h3>Tour de jeu</h3>
+        <ol>
+          <li>Choisissez une de vos piles d’au moins deux moutons et divisez-la en deux. Au moins un mouton reste sur sa case.</li>
+          <li>Les moutons qui partent se déplacent en ligne droite, dans l’une des six directions, et vont <b>aussi loin que possible</b> : ils s’arrêtent sur la dernière case libre avant le bord du pâturage, un trou ou une autre pile, quelle que soit sa couleur.</li>
+          <li>On ne saute jamais par-dessus une pile, et une case ne peut porter qu’une seule pile.</li>
+        </ol>
+        <h3>Fin de partie</h3>
+        <ul>
+          <li>Un joueur dont aucune pile ne peut plus bouger passe ses tours (une pile d’un seul mouton ne bouge jamais).</li>
+          <li>La partie s’arrête quand plus personne ne peut jouer. Chacun compte les cases occupées par ses moutons : le plus grand nombre gagne.</li>
+          <li>En cas d’égalité, le joueur qui a le plus grand troupeau d’un seul tenant (des cases qui se touchent par un côté) l’emporte.</li>
+        </ul>
+        <p><b>Conseil :</b> une grosse pile enfermée au fond d’un cul-de-sac est perdue. Gardez des moutons de réserve là où les directions restent ouvertes, et pensez à boucher les couloirs de vos adversaires.</p></section>
     </div>
   </div></div>
 </div>
@@ -1061,6 +1125,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 <script src="belote.js"></script>
 <script src="blocs.js"></script>
 <script src="pente.js"></script>
+<script src="transhumance.js"></script>
 <script src="crapette.js"></script>
 <script src="filon.js"></script>
 <script src="huit.js"></script>
@@ -1072,7 +1137,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 <script src="memeidee.js"></script>
 <script>
 {
-  const views=['accueil','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize'];
+  const views=['accueil','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep'];
   const show=()=>{
     let h=location.hash.slice(1);
     if(!views.includes(h))h='accueil';

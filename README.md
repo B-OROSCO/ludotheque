@@ -2,7 +2,7 @@
 
 Site statique de jeux de société : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur.
 
-- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`)
+- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`, `#sheep`)
 - `games.css` : styles des versions jouables
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
@@ -17,6 +17,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `bobard.js` : « Vrai ou Bobard », jeu original de bluff dans l'esprit de Pigeon Pigeon
 - `memeidee.js` : « Même idée », jeu coopératif original dans l'esprit de 13 mots
 - `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
+- `transhumance.js` : « Transhumance », jeu original de troupeaux à diviser sur un pâturage de tuiles hexagonales, dans l'esprit de Battle Sheep (2 à 4 joueurs, contre l'ordinateur ou sur le même écran)
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
 
