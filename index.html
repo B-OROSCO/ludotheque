@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Ludothèque</title>
-<meta name="claude:search" content="Site de jeux de société en français : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur. On y trouve Quarto, la belote (avec la contrée, les annonces et la belote à 3), un jeu de blocs qui tombent dans l'esprit de Tetris et Pente, chacun jouable en ligne. L'accueil ressemble à une étagère de boîtes de jeux colorées.">
+<meta name="claude:search" content="Site de jeux de société en français : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur. On y trouve Quarto, la belote (avec la contrée, les annonces et la belote à 3), Pente, la crapette rapide à 52 cartes, un jeu de blocs qui tombent dans l'esprit de Tetris et un jeu de plateformes et de creusage dans l'esprit de Lode Runner, chacun jouable en ligne. L'accueil ressemble à une étagère de boîtes de jeux colorées, rangées par catégorie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -40,14 +40,20 @@ nav.top a.l[aria-current=page]:hover{background:var(--ink)}
 .view[hidden]{display:none}
 /* accueil */
 .shelf{background:light-dark(#f3ede2,#1c1a17);border-bottom:14px solid light-dark(#b98a55,#5a4129)}
-.shelf .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);align-items:stretch}
+.shelf .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);align-items:stretch}
+.cat{display:flex;flex-direction:column;gap:10px}
+.cat h2{font-size:20px;margin:0;color:light-dark(#5a4129,#d9c3a5)}
+.cat .row{display:grid;gap:clamp(14px,2vw,24px);flex:1;align-content:start}
+.cat:nth-child(1),.cat:nth-child(4){grid-column:span 1}
+.shelf .wrap{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+.cat:nth-child(1) .row,.cat:nth-child(4) .row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .box{display:flex;flex-direction:column;text-decoration:none;color:#fff;border-radius:10px 10px 4px 4px;overflow:hidden;box-shadow:0 10px 0 -2px #0000002a;transition:transform .25s}
 .box:hover,.box:focus-visible{transform:translateY(-8px) rotate(-1deg)}
 .box svg{display:block;width:100%;height:auto}
 .box .cap{padding:14px 16px 16px;flex:1}
 .box .cap b{font:800 24px/1 "Baloo 2",sans-serif;display:block}
 .box .cap span{font-size:14px;opacity:.9}
-.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}
+.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}
 .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
@@ -63,7 +69,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lid h1{margin:0}
 .lid p{margin:6px 0 0;max-width:60ch;opacity:.95}
 .lid .tags li{background:#ffffff22;border-color:#ffffff44;color:#fff}
-.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}
+.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}
 .play{background:var(--panel);border-bottom:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
 .cols section{margin-bottom:18px}
@@ -79,8 +85,8 @@ label.chk{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44p
 label.chk input{width:20px;height:20px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 @media(max-width:820px){.cols,.intro{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1000px){.shelf .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.shelf .wrap{grid-template-columns:minmax(0,1fr)}.box svg{max-height:160px;object-fit:cover}table{font-size:13px}th,td{padding:6px 4px}}
+@media(max-width:1100px){.shelf .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.shelf .wrap{grid-template-columns:minmax(0,1fr)}.cat .row{grid-template-columns:repeat(2,minmax(0,1fr))!important}.box .cap span{font-size:13px}.box svg{max-height:160px;object-fit:cover}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="games.css">
@@ -91,14 +97,17 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
   <a class="l" href="#accueil">Accueil</a>
   <a class="l" href="#quarto">Quarto</a>
   <a class="l" href="#belote">Belote</a>
-  <a class="l" href="#blocs">Blocs qui tombent</a>
   <a class="l" href="#pente">Pente</a>
+  <a class="l" href="#crapette">Crapette</a>
+  <a class="l" href="#blocs">Blocs</a>
+  <a class="l" href="#filon">Lode Runner</a>
 </div></nav>
 
 <main>
 <!-- ============ ACCUEIL ============ -->
 <div class="view" id="v-accueil">
   <div class="band shelf"><div class="wrap">
+    <section class="cat"><h2>Jeux de plateau</h2><div class="row">
     <a class="box bq" href="#quarto">
       <svg viewBox="0 0 300 190" role="img" aria-label="Plateau de Quarto avec des pièces"><rect width="300" height="190" fill="#2c3f93"/><circle cx="150" cy="120" r="120" fill="#3a50ad"/>
         <g fill="#24357d"><circle cx="105" cy="105" r="13"/><circle cx="135" cy="105" r="13"/><circle cx="165" cy="105" r="13"/><circle cx="195" cy="105" r="13"/><circle cx="105" cy="140" r="13"/><circle cx="135" cy="140" r="13"/><circle cx="165" cy="140" r="13"/><circle cx="195" cy="140" r="13"/><circle cx="105" cy="175" r="13"/><circle cx="135" cy="175" r="13"/><circle cx="165" cy="175" r="13"/><circle cx="195" cy="175" r="13"/></g>
@@ -109,6 +118,16 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Quarto</text></svg>
       <div class="cap"><b>Quarto</b><span>2 joueurs · 10 à 20 min · dès 8 ans</span></div>
     </a>
+    <a class="box bp" href="#pente">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Galets alignés sur un plateau quadrillé"><rect width="300" height="190" fill="#2f3b48"/>
+        <g stroke="#5b6b7c" stroke-width="1.5"><line x1="30" y1="60" x2="30" y2="190"/><line x1="54" y1="60" x2="54" y2="190"/><line x1="78" y1="60" x2="78" y2="190"/><line x1="102" y1="60" x2="102" y2="190"/><line x1="126" y1="60" x2="126" y2="190"/><line x1="150" y1="60" x2="150" y2="190"/><line x1="174" y1="60" x2="174" y2="190"/><line x1="198" y1="60" x2="198" y2="190"/><line x1="222" y1="60" x2="222" y2="190"/><line x1="246" y1="60" x2="246" y2="190"/><line x1="270" y1="60" x2="270" y2="190"/><line x1="294" y1="60" x2="294" y2="190"/><line x1="0" y1="66" x2="300" y2="66"/><line x1="0" y1="90" x2="300" y2="90"/><line x1="0" y1="114" x2="300" y2="114"/><line x1="0" y1="138" x2="300" y2="138"/><line x1="0" y1="162" x2="300" y2="162"/><line x1="0" y1="186" x2="300" y2="186"/></g>
+        <g fill="#d0573a" stroke="#8c3420" stroke-width="1.5"><circle cx="78" cy="162" r="10"/><circle cx="102" cy="138" r="10"/><circle cx="126" cy="114" r="10"/><circle cx="150" cy="90" r="10"/><circle cx="174" cy="66" r="10"/></g>
+        <g fill="#f4ede0" stroke="#b9ab92" stroke-width="1.5"><circle cx="126" cy="162" r="10"/><circle cx="150" cy="138" r="10"/><circle cx="198" cy="114" r="10"/><circle cx="222" cy="114" r="10"/><circle cx="246" cy="162" r="10"/></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Pente</text></svg>
+      <div class="cap"><b>Pente</b><span>2 joueurs · 10 à 30 min · dès 8 ans</span></div>
+    </a>
+    </div></section>
+    <section class="cat"><h2>Jeux de cartes à 32 cartes</h2><div class="row">
     <a class="box bb" href="#belote">
       <svg viewBox="0 0 300 190" role="img" aria-label="Cartes de belote en éventail sur un tapis vert"><rect width="300" height="190" fill="#11694c"/><ellipse cx="150" cy="200" rx="190" ry="110" fill="#0d5a41"/>
         <g font-family="Nunito,sans-serif" font-weight="800">
@@ -119,6 +138,20 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Belote</text></svg>
       <div class="cap"><b>Belote</b><span>4 joueurs en 2 équipes · 45 min · dès 10 ans</span></div>
     </a>
+    </div></section>
+    <section class="cat"><h2>Jeux de cartes à 52 cartes</h2><div class="row">
+    <a class="box bc" href="#crapette">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Deux piles de cartes au centre et des colonnes de cartes"><rect width="300" height="190" fill="#1f5f8b"/>
+        <g font-family="Nunito,sans-serif" font-weight="800">
+        <g transform="rotate(-6 120 120)"><rect x="92" y="68" width="58" height="84" rx="7" fill="#fff"/><text x="99" y="89" font-size="17" fill="#c8102e">7</text><text x="112" y="128" font-size="30" fill="#c8102e">♥</text></g>
+        <g transform="rotate(7 180 120)"><rect x="152" y="66" width="58" height="84" rx="7" fill="#fff"/><text x="159" y="87" font-size="17" fill="#1a1a22">8</text><text x="172" y="126" font-size="30" fill="#1a1a22">♣</text></g>
+        <g transform="rotate(-18 230 150)"><rect x="210" y="100" width="58" height="84" rx="7" fill="#fff"/><text x="217" y="121" font-size="17" fill="#c8102e">9</text><text x="230" y="160" font-size="30" fill="#c8102e">♦</text></g></g>
+        <path d="M200 98 q14 -18 30 -8" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M226 84 l6 6 -9 2z" fill="#ffd23f"/>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Crapette</text></svg>
+      <div class="cap"><b>Crapette rapide</b><span>2 joueurs · 5 à 15 min · dès 7 ans</span></div>
+    </a>
+    </div></section>
+    <section class="cat"><h2>Jeux vidéo</h2><div class="row">
     <a class="box bt" href="#blocs">
       <svg viewBox="0 0 300 190" role="img" aria-label="Blocs colorés qui s'empilent"><rect width="300" height="190" fill="#10183a"/>
         <g stroke="#10183a" stroke-width="3">
@@ -129,14 +162,19 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Empilo</text></svg>
       <div class="cap"><b>Blocs qui tombent</b><span>1 joueur · 5 à 15 min · dès 6 ans</span></div>
     </a>
-    <a class="box bp" href="#pente">
-      <svg viewBox="0 0 300 190" role="img" aria-label="Galets alignés sur un plateau quadrillé"><rect width="300" height="190" fill="#2f3b48"/>
-        <g stroke="#5b6b7c" stroke-width="1.5"><line x1="30" y1="60" x2="30" y2="190"/><line x1="54" y1="60" x2="54" y2="190"/><line x1="78" y1="60" x2="78" y2="190"/><line x1="102" y1="60" x2="102" y2="190"/><line x1="126" y1="60" x2="126" y2="190"/><line x1="150" y1="60" x2="150" y2="190"/><line x1="174" y1="60" x2="174" y2="190"/><line x1="198" y1="60" x2="198" y2="190"/><line x1="222" y1="60" x2="222" y2="190"/><line x1="246" y1="60" x2="246" y2="190"/><line x1="270" y1="60" x2="270" y2="190"/><line x1="294" y1="60" x2="294" y2="190"/><line x1="0" y1="66" x2="300" y2="66"/><line x1="0" y1="90" x2="300" y2="90"/><line x1="0" y1="114" x2="300" y2="114"/><line x1="0" y1="138" x2="300" y2="138"/><line x1="0" y1="162" x2="300" y2="162"/><line x1="0" y1="186" x2="300" y2="186"/></g>
-        <g fill="#d0573a" stroke="#8c3420" stroke-width="1.5"><circle cx="78" cy="162" r="10"/><circle cx="102" cy="138" r="10"/><circle cx="126" cy="114" r="10"/><circle cx="150" cy="90" r="10"/><circle cx="174" cy="66" r="10"/></g>
-        <g fill="#f4ede0" stroke="#b9ab92" stroke-width="1.5"><circle cx="126" cy="162" r="10"/><circle cx="150" cy="138" r="10"/><circle cx="198" cy="114" r="10"/><circle cx="222" cy="114" r="10"/><circle cx="246" cy="162" r="10"/></g>
-        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Pente</text></svg>
-      <div class="cap"><b>Pente</b><span>2 joueurs · 10 à 30 min · dès 8 ans</span></div>
+    <a class="box bf" href="#filon">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Un mineur sur une échelle dans une galerie de briques"><rect width="300" height="190" fill="#1e1630"/>
+        <g fill="#b5602c" stroke="#8a4420" stroke-width="2"><rect x="0" y="160" width="24" height="24"/><rect x="24" y="160" width="24" height="24"/><rect x="48" y="160" width="24" height="24"/><rect x="72" y="160" width="24" height="24"/><rect x="96" y="160" width="24" height="24"/><rect x="144" y="160" width="24" height="24"/><rect x="168" y="160" width="24" height="24"/><rect x="192" y="160" width="24" height="24"/><rect x="216" y="160" width="24" height="24"/><rect x="240" y="160" width="24" height="24"/><rect x="264" y="160" width="24" height="24"/><rect x="288" y="160" width="24" height="24"/><rect x="0" y="96" width="24" height="24"/><rect x="24" y="96" width="24" height="24"/><rect x="48" y="96" width="24" height="24"/><rect x="72" y="96" width="24" height="24"/><rect x="96" y="96" width="24" height="24"/><rect x="120" y="96" width="24" height="24"/><rect x="144" y="96" width="24" height="24"/><rect x="168" y="96" width="24" height="24"/></g>
+        <rect x="120" y="172" width="24" height="12" fill="#2a1d18"/>
+        <g stroke="#e0b56a" stroke-width="4"><line x1="196" y1="70" x2="196" y2="160"/><line x1="216" y1="70" x2="216" y2="160"/><line x1="196" y1="88" x2="216" y2="88"/><line x1="196" y1="112" x2="216" y2="112"/><line x1="196" y1="136" x2="216" y2="136"/></g>
+        <g transform="translate(78 62)"><rect x="9" y="15" width="14" height="12" fill="#2b6cb0"/><circle cx="16" cy="11" r="6" fill="#f2c7a0"/><path d="M9 9 a7 7 0 0 1 14 0z" fill="#ffc21a"/><rect x="10" y="27" width="5" height="7" fill="#1d3f6e"/><rect x="17" y="27" width="5" height="7" fill="#1d3f6e"/><path d="M22 6 l22 -6 v14z" fill="#fff5"/></g>
+        <g transform="translate(250 136)"><path d="M0 -10 l9 4 -9 16 -9 -16z" fill="#4fe3d0"/></g>
+        <g transform="translate(40 70)"><path d="M0 -10 l9 4 -9 16 -9 -16z" fill="#4fe3d0"/></g>
+        <ellipse cx="160" cy="148" rx="14" ry="12" fill="#6b4a3a"/><circle cx="172" cy="144" r="3.5" fill="#ff8fa3"/>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Filon</text></svg>
+      <div class="cap"><b>Lode Runner</b><span>1 joueur · 10 à 30 min · dès 7 ans</span></div>
     </a>
+    </div></section>
   </div></div>
 
   <div class="band"><div class="wrap intro">
@@ -154,6 +192,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
           <tr><td><a href="#belote">Belote</a></td><td>Cartes, levées</td><td class="n">4</td><td class="n">45 min</td></tr>
           <tr><td><a href="#blocs">Blocs qui tombent</a></td><td>Jeu vidéo d'adresse</td><td class="n">1</td><td class="n">10 min</td></tr>
           <tr><td><a href="#pente">Pente</a></td><td>Alignement et captures</td><td class="n">2</td><td class="n">20 min</td></tr>
+          <tr><td><a href="#crapette">Crapette rapide</a></td><td>Cartes (52), rapidité</td><td class="n">2</td><td class="n">10 min</td></tr>
+          <tr><td><a href="#filon">Lode Runner</a></td><td>Jeu vidéo de plateformes</td><td class="n">1</td><td class="n">20 min</td></tr>
         </tbody>
       </table>
     </div>
@@ -464,6 +504,115 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     </div>
   </div></div>
 </div>
+<!-- ============ CRAPETTE RAPIDE ============ -->
+<div class="view" id="v-crapette" hidden>
+  <header class="band lid lc"><div class="wrap">
+    <div><h1>Crapette rapide</h1><p>Un duel de vitesse avec 52 cartes : pas de tour de jeu, chacun pose ses cartes le plus vite possible sur les deux piles du centre.</p></div>
+    <ul class="tags"><li>2 joueurs</li><li>dès 7 ans</li><li>5 à 15 min</li><li>52 cartes</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="c-app"></div>
+    <p class="note" style="margin-top:14px">Vous jouez en bas, l'ordinateur en haut, en même temps. Choisissez sa vitesse pour régler la difficulté.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>La crapette rapide est la version express de la crapette, un jeu de patience pour deux. On ne joue pas chacun son tour : les deux joueurs posent en même temps, et le plus rapide prend l'avantage. Il faut à la fois avoir l'œil et de bons réflexes. Le jeu ressemble beaucoup au Speed (ou Spit) des pays anglophones.</p></section>
+      <section><h2>Matériel</h2>
+        <ul><li>Un seul jeu de 52 cartes, sans joker.</li><li>Une table assez large pour poser deux rangées de cartes face à face.</li></ul>
+        <p>Attention à ne pas la confondre avec la crapette classique, qui se joue chacun son tour avec deux jeux de 52 cartes.</p></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>La feinte</b> : à certaines tables, on a le droit de faire semblant de poser une carte pour déstabiliser l'adversaire.</li>
+          <li><b>Départ lancé</b> : en règle maison, on peut commencer à jouer avant que l'adversaire ait fini de poser ses colonnes.</li>
+          <li><b>Pioche vide</b> : quand un joueur n'a plus de pioche et que tout est bloqué, seul l'adversaire retourne une carte de la sienne. C'est la règle de la version en ligne.</li>
+          <li><b>Speed</b> : la cousine anglophone. Chacun garde 5 cartes en main au lieu de colonnes, et complète sa main depuis sa pioche.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>Mise en place</h3>
+        <ol>
+          <li>Chaque joueur reçoit 26 cartes.</li>
+          <li>Chacun forme devant lui 5 colonnes de 1, 2, 3, 4 et 5 cartes. Seule la carte du dessus de chaque colonne est visible, soit 15 cartes en tout.</li>
+          <li>Les 11 cartes restantes forment la pioche de chacun, face cachée.</li>
+          <li>Au signal, les deux joueurs retournent la première carte de leur pioche au centre, côte à côte : ce sont les deux piles communes.</li>
+        </ol>
+        <h3>Le jeu</h3>
+        <ul>
+          <li>Tout le monde joue en même temps. On pose une carte visible de ses colonnes sur l'une des deux piles si sa valeur suit ou précède celle de la carte du dessus : un 7 va sur un 6 ou sur un 8.</li>
+          <li>La couleur ne compte pas, et les valeurs tournent en boucle : l'as va sur le roi comme sur le 2.</li>
+          <li>Quand on joue la carte du dessus d'une colonne, on retourne celle d'en dessous.</li>
+          <li>On garde toujours 5 colonnes : une colonne vide est aussitôt remplie avec la carte du dessus d'une autre colonne.</li>
+          <li>Quand plus personne ne peut poser, chacun retourne en même temps une carte de sa pioche sur l'une des piles.</li>
+        </ul>
+        <h3>Fin de manche</h3>
+        <p>Le premier qui a posé toutes les cartes de ses colonnes tape sur la plus petite des deux piles en criant « Crapette ! » et la ramasse. L'autre prend la plus grosse. Chacun ajoute ces cartes à sa pioche et à ses cartes restantes, mélange, et une nouvelle manche commence.</p>
+        <h3>Fin de partie</h3>
+        <p>La partie s'arrête quand un joueur s'est débarrassé de toutes ses cartes : il gagne.</p></section>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ LODE RUNNER ============ -->
+<div class="view" id="v-filon" hidden>
+  <header class="band lid lf"><div class="wrap">
+    <div><h1>Lode Runner</h1><p>Le grand classique des jeux de plateformes à creuser : ramasser tous les trésors d'un niveau sans jamais sauter, en piégeant ses poursuivants dans des trous.</p></div>
+    <ul class="tags"><li>1 joueur</li><li>dès 7 ans</li><li>10 à 30 min</li><li>Jeu vidéo</li></ul>
+  </div></header>
+  <div class="band play" style="background:#120d1c;color:#f1efe9"><div class="wrap">
+    <div id="f-app"></div>
+    <p class="note" style="margin-top:14px;color:#c9bfd9;border-color:#3a2c4d">Version jouable « Filon » : un jeu original du même genre, avec ses propres niveaux, personnages, graphismes et sons. Lode Runner est une marque de ses ayants droit ; ses niveaux et son apparence ne sont pas repris ici.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Lode Runner a été créé par Doug Smith et publié par Broderbund en 1983, d'abord sur Apple II, puis sur de très nombreux ordinateurs et consoles. Il proposait 150 niveaux et un éditeur pour créer les siens, ce qui était rare à l'époque.</p>
+        <p>Son héros ne sait pas sauter et n'a pas d'arme. Pour s'en sortir, il creuse le sol à côté de lui, pour piéger un poursuivant ou pour descendre. Chaque niveau devient ainsi un petit casse-tête autant qu'un jeu d'adresse.</p></section>
+      <section><h2>Matériel</h2>
+        <ul><li>Un ordinateur avec un clavier, ou un écran tactile pour la version en ligne.</li></ul>
+        <h3>Commandes de « Filon »</h3>
+        <div style="overflow-x:auto"><table><tbody>
+          <tr><td>← →</td><td>Marcher, avancer le long d'une corde</td></tr>
+          <tr><td>↑ ↓</td><td>Monter ou descendre une échelle ; ↓ sur une corde pour se lâcher</td></tr>
+          <tr><td>Z, Q ou W</td><td>Creuser en bas à gauche</td></tr>
+          <tr><td>X ou D</td><td>Creuser en bas à droite</td></tr>
+          <tr><td>P ou Échap</td><td>Pause</td></tr>
+        </tbody></table></div>
+        <p style="margin-top:8px">Sur téléphone, utilisez les boutons sous l'écran de jeu.</p></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>But</h3>
+        <p>Ramasser tous les trésors du niveau, puis atteindre le haut de l'écran par l'échelle de sortie qui apparaît alors.</p>
+        <h3>Se déplacer</h3>
+        <ul>
+          <li>On marche sur les sols, on monte et on descend les échelles, on avance suspendu aux cordes.</li>
+          <li>On ne saute jamais. Dans le vide, on tombe jusqu'au prochain appui, sans se faire mal.</li>
+        </ul>
+        <h3>Creuser</h3>
+        <ul>
+          <li>On peut creuser la brique juste en dessous, à gauche ou à droite. La pierre ne se creuse pas.</li>
+          <li>Le trou se rebouche tout seul après quelques secondes. S'il se referme sur vous, vous perdez une vie.</li>
+          <li>Un poursuivant qui tombe dans un trou reste coincé un moment, et l'on peut marcher sur sa tête. Si le trou se rebouche sur lui, il réapparaît en haut du niveau.</li>
+          <li>Creuser permet aussi de descendre à travers un sol pour atteindre un trésor.</li>
+        </ul>
+        <h3>Danger</h3>
+        <p>Toucher un poursuivant coûte une vie. On en a trois.</p>
+        <h3>Points dans « Filon »</h3>
+        <div style="overflow-x:auto"><table><tbody>
+          <tr><td>Cristal ramassé</td><td class="n">250</td></tr><tr><td>Taupe piégée</td><td class="n">75</td></tr><tr><td>Niveau terminé</td><td class="n">1 500</td></tr>
+        </tbody></table></div></section>
+      <section><h2>Variantes et suites</h2>
+        <ul>
+          <li><b>Éditeur de niveaux</b> : dès l'origine, les joueurs pouvaient dessiner et partager leurs propres niveaux.</li>
+          <li><b>Championship Lode Runner</b> (1984) : une suite réservée aux experts, avec des niveaux très difficiles.</li>
+          <li><b>Versions modernes</b> : des remakes en 3D, avec des modes à deux en coopération.</li>
+          <li><b>Défi chrono</b> : terminer un niveau le plus vite possible, ou sans jamais creuser.</li>
+        </ul></section>
+    </div>
+  </div></div>
+</div>
 </main>
 
 <footer class="band"><div class="wrap">La Ludothèque · Les règles sont rédigées pour ce site. Les noms de jeux cités appartiennent à leurs auteurs et éditeurs.</div></footer>
@@ -472,9 +621,11 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <script src="belote.js"></script>
 <script src="blocs.js"></script>
 <script src="pente.js"></script>
+<script src="crapette.js"></script>
+<script src="filon.js"></script>
 <script>
 {
-  const views=['accueil','quarto','belote','blocs','pente'];
+  const views=['accueil','quarto','belote','blocs','pente','crapette','filon'];
   const show=()=>{
     let h=location.hash.slice(1);
     if(!views.includes(h))h='accueil';

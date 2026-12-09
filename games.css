@@ -108,3 +108,41 @@
 .p-row i{width:30px;height:16px;border-radius:999px;border:2px dashed var(--line);display:block}
 .p-row i.on{border:0}
 @media(max-width:760px){.p-wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Crapette rapide ---------- */
+.c-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(14px,2.5vw,28px);align-items:start}
+.c-table{background:radial-gradient(ellipse at 50% 50%,#2a77ad,#1f5f8b 65%,#174a6d);border-radius:28px;padding:16px;color:#fff;display:grid;gap:14px;box-shadow:inset 0 0 0 10px #163f5c,0 16px 30px -16px #0008}
+.c-row{display:flex;gap:12px;align-items:center;justify-content:center}
+.c-cols{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:8px}
+.c-slot{width:64px;height:92px;border-radius:8px;border:2px dashed #ffffff55;position:relative}
+.c-slot:has(.card){border:0}
+.c-slot.target{border-color:#ffd23f}
+.c-under{position:absolute;right:-4px;top:-8px;background:#0009;border-radius:999px;font-size:12px;padding:0 6px;font-weight:800}
+.c-bot .card.ok{cursor:pointer}
+.c-bot .card.ok:hover{transform:translateY(-6px)}
+.card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px #ffd23f,0 8px 12px #0006}
+.c-stock{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.c-back{width:64px;height:92px;border-radius:8px;background:repeating-linear-gradient(45deg,#c8102e 0 5px,#a50d26 5px 10px);border:3px solid #fff;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;text-shadow:0 1px 3px #000}
+.c-mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
+.c-pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px;padding:6px}
+.c-pile.target{box-shadow:0 0 0 3px #ffd23f}
+.c-pile .card{transform:scale(1.12)}
+.c-msg{text-align:center;font-weight:800;min-height:2.5em}
+@media(max-width:860px){.c-wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.c-table{padding:10px;border-radius:18px}.c-cols{gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}.c-slot,.c-back{width:min(54px,15vw);height:calc(min(54px,15vw)*1.44)}.c-table .card{width:min(54px,15vw);height:calc(min(54px,15vw)*1.44)}.c-row{gap:6px}.c-back{font-size:16px}}
+
+/* ---------- Filon ---------- */
+.f-wrap{display:flex;flex-direction:column;align-items:center}
+.f-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:900px;margin-bottom:10px}
+.f-hud div{background:#1f1730;border-radius:12px;padding:6px 12px}
+.f-hud span{font-size:13px;color:#c9bfd9;display:block}
+.f-hud b{font:800 22px/1.1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.f-screen{position:relative;border-radius:12px;padding:6px;background:#0b0812;box-shadow:0 0 0 4px #3a2c4d,0 18px 30px -14px #000;max-width:100%}
+.f-screen canvas{display:block;outline:none}
+.f-screen .t-over h3{color:#ffd23f}
+.f-screen .t-over .btn{background:#ffd23f;color:#1e1630}
+.f-pad{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px;width:100%;max-width:520px}
+.f-pad button{min-height:52px;border:0;border-radius:12px;background:#3a2c4d;color:#fff;font-size:20px;font-weight:800;touch-action:manipulation}
+.f-pad button:active{background:#ffd23f;color:#1e1630}
+.f-wrap select{background:#1f1730;color:#fff;border-color:#3a2c4d}
+@media(max-width:760px),(pointer:coarse){.f-pad{display:grid}}
