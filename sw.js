@@ -1,0 +1,41 @@
+/* Service worker de la Ludothèque : le site reste jouable hors ligne.
+   - Fichiers du site : réseau d'abord (toujours la dernière version en ligne), copie en cache pour le hors-ligne.
+   - Polices Google : cache d'abord.
+   - api/ (jeu à distance) et toute requête autre que GET : jamais mises en cache, le navigateur s'en charge seul. */
+const VERSION='ludo-v1';
+const BASE=[
+  './','index.html','games.css','manifest.json',
+  'favicon.ico','favicon.svg','apple-touch-icon.png','icones/icone-192.png','icones/icone-512.png','icones/icone-masquable-512.png',
+  'app.js','navigation.js','navigation.css','reseau.js','quarto.js','belote.js','blocs.js','pente.js','transhumance.js','crapette.js','filon.js','huit.js',
+  'scopa.js','rebond.js','trigon.js','reveries.js','bobard.js','memeidee.js'
+];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(VERSION).then(c=>Promise.all(BASE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));
+});
+const POLICES=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);
+  if(POLICES.test(r.url)){
+    e.respondWith(caches.open(VERSION).then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res;}))));
+    return;
+  }
+  if(u.origin!==location.origin)return;
+  const scope=new URL(self.registration.scope);
+  if(!u.pathname.startsWith(scope.pathname)||u.pathname.startsWith(scope.pathname+'api/')||u.pathname.endsWith('.php'))return;
+  e.respondWith((async()=>{
+    const c=await caches.open(VERSION);
+    try{
+      const res=await fetch(r);
+      if(res.ok&&res.type==='basic')c.put(r.mode==='navigate'?'index.html':r,res.clone());
+      return res;
+    }catch(err){
+      const m=await c.match(r,{ignoreSearch:true});if(m)return m;
+      if(r.mode==='navigate'){const i=await c.match('index.html');if(i)return i;}
+      throw err;
+    }
+  })());
+});
