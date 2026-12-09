@@ -17,7 +17,12 @@
     treize:{alias:'Même idée',kw:'coopératif mots association idées'},
     blocs:{alias:'Empilo',kw:'tetris adresse réflexes solo arcade'},
     filon:{alias:'Filon',kw:'plateformes aventure solo arcade niveaux'},
-    pong:{alias:'Rebond',kw:'raquettes adresse réflexes arcade contre l’ordinateur'}
+    pong:{alias:'Rebond',kw:'raquettes adresse réflexes arcade contre l’ordinateur'},
+    sudoku:{kw:'logique chiffres grille casse-tête réflexion solo notes'},
+    yams:{kw:'dés hasard combinaisons feuille de score yahtzee contre l’ordinateur'},
+    backgammon:{kw:'dés plateau course stratégie jacquet trictrac contre l’ordinateur'},
+    bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur'},
+    lemmings:{alias:'Pioupious',kw:'réflexion casse-tête poussins niveaux solo creuser construire'}
   };
   const CHIPS=['réflexion','coopératif','bluff','rapidité','équipes','contre l’ordinateur','à distance'];
   const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ');
