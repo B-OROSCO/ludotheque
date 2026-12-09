@@ -21,6 +21,9 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `sudoku.js` : sudoku avec grilles générées à la demande (solution unique, niveaux facile, moyen, difficile, expert), notes, indices, partie gardée sur l'appareil
 - `yams.js` : yams à 5 dés, seul (record), contre 1 à 3 ordinateurs ou à plusieurs sur le même écran
 - `backgammon.js` : backgammon contre l'ordinateur (débutant ou malin) ou à deux sur le même écran, gammon et backgammon comptés
+- `trombines.js` : « Trombines », jeu original de déduction dans l'esprit de Qui est-ce ? (24 visages dessinés par le code), contre l'ordinateur ou à deux sur le même écran
+- `navale.js` : bataille navale contre l'ordinateur (facile ou malin) ou à deux sur le même écran avec écran caché
+- `poker.js` : poker Texas Hold'em ou poker fermé, jetons fictifs, contre 1 à 5 ordinateurs ou de 2 à 6 joueurs sur le même écran
 
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize et Galets
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
