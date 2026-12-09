@@ -2,7 +2,7 @@
 
 Site statique de jeux de société : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur.
 
-- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`, `#sheep`)
+- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`, `#sheep`, `#sudoku`, `#yams`, `#backgammon`)
 - `games.css` : styles des versions jouables
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
@@ -18,6 +18,9 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `memeidee.js` : « Même idée », jeu coopératif original dans l'esprit de 13 mots
 - `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
 - `transhumance.js` : « Transhumance », jeu original de troupeaux à diviser sur un pâturage de tuiles hexagonales, dans l'esprit de Battle Sheep (2 à 4 joueurs, contre l'ordinateur ou sur le même écran)
+- `sudoku.js` : sudoku avec grilles générées à la demande (solution unique, niveaux facile, moyen, difficile, expert), notes, indices, partie gardée sur l'appareil
+- `yams.js` : yams à 5 dés, seul (record), contre 1 à 3 ordinateurs ou à plusieurs sur le même écran
+- `backgammon.js` : backgammon contre l'ordinateur (débutant ou malin) ou à deux sur le même écran, gammon et backgammon comptés
 
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize et Galets
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
