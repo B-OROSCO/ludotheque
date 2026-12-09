@@ -20,8 +20,8 @@ Secrets (obligatoires) :
 - `FTP_USERNAME` : identifiant FTP
 - `FTP_PASSWORD` : mot de passe FTP
 
-Variables (facultatives, onglet *Variables*) :
-- `FTP_DIR` : dossier de destination, `./htdocs/` par défaut
+Réglages facultatifs (en secret ou en variable) :
+- `FTP_DIR` : dossier de destination, `./htdocs/` par défaut (terminer par `/`)
 - `FTP_PROTOCOL` : `ftps` par défaut, mettre `ftp` si la connexion chiffrée est refusée
 
 Pour relancer un déploiement à la main : onglet **Actions > Déploiement sur LWS > Run workflow**.
