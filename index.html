@@ -1057,6 +1057,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 
 <footer class="band"><div class="wrap">La Ludothèque · Les règles sont rédigées pour ce site. Les noms de jeux cités appartiennent à leurs auteurs et éditeurs.</div></footer>
 
+<script src="reseau.js"></script>
 <script src="quarto.js"></script>
 <script src="belote.js"></script>
 <script src="blocs.js"></script>
@@ -1074,7 +1075,7 @@ body:has(.view.jeu:not([hidden])) nav.top{position:static}
 {
   const views=['accueil','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize'];
   const show=()=>{
-    let h=location.hash.slice(1);
+    let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';
     for(const v of views)document.getElementById('v-'+v).hidden=v!==h;
     for(const a of document.querySelectorAll('nav.top a.l'))a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
