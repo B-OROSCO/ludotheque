@@ -2,13 +2,14 @@
    - Fichiers du site : réseau d'abord (toujours la dernière version en ligne), copie en cache pour le hors-ligne.
    - Polices Google : cache d'abord.
    - api/ (jeu à distance) et toute requête autre que GET : jamais mises en cache, le navigateur s'en charge seul. */
-const VERSION='ludo-v2';
+const VERSION='ludo-v3';
 const BASE=[
   './','index.html','games.css','manifest.json',
   'favicon.ico','favicon.svg','apple-touch-icon.png','icones/icone-192.png','icones/icone-512.png','icones/icone-masquable-512.png',
   'app.js','navigation.js','navigation.css','reseau.js','quarto.js','belote.js','blocs.js','pente.js','transhumance.js','crapette.js','filon.js','huit.js',
   'scopa.js','rebond.js','trigon.js','reveries.js','bobard.js','memeidee.js',
-  'sudoku.js','yams.js','backgammon.js','petarade.js','pioupious.js'
+  'sudoku.js','yams.js','backgammon.js','petarade.js','pioupious.js',
+  'trombines.js','navale.js','poker.js'
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(BASE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
