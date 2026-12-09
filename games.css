@@ -91,3 +91,20 @@
 @media(max-width:760px){.t-wrap{grid-template-columns:minmax(0,1fr)}.t-left,.t-right{max-width:none;justify-self:stretch;flex-direction:row;flex-wrap:wrap}.t-left>*,.t-right>*{flex:1 1 120px}.t-stats{grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 100%}.t-panel{max-width:none}.t-pad{display:grid}}
 @media(pointer:coarse){.t-pad{display:grid}}
 @media(max-width:760px){.t-wrap>div:nth-child(2){order:-1}}
+.sqfig{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:10px}
+.sqfig svg{width:120px;height:120px}
+@media(max-width:420px){.sqfig{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Galets (Pente) ---------- */
+.p-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.p-board{max-width:640px;width:100%}
+.p-board svg{display:block;width:100%;height:auto;cursor:pointer;border-radius:14px;box-shadow:0 14px 24px -12px #0006;touch-action:manipulation}
+.p-caps{display:grid;gap:10px;margin-bottom:6px}
+.p-caps>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.p-caps .p-row{grid-column:1/3;display:flex;gap:8px}
+.p-dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.p-dot.p1,.p-row i.q1{background:radial-gradient(circle at 35% 30%,#ee8a6c,#d0573a 60%,#9c3a22)}
+.p-dot.p2,.p-row i.q2{background:radial-gradient(circle at 35% 30%,#fff,#f1e9da 60%,#c9bb9f);box-shadow:inset 0 0 0 1px #0002}
+.p-row i{width:30px;height:16px;border-radius:999px;border:2px dashed var(--line);display:block}
+.p-row i.on{border:0}
+@media(max-width:760px){.p-wrap{grid-template-columns:minmax(0,1fr)}}

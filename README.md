@@ -2,11 +2,12 @@
 
 Site statique de jeux de société : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur.
 
-- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`)
+- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`)
 - `games.css` : styles des versions jouables
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
 - `blocs.js` : « Empilo », jeu original de blocs qui tombent
+- `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
 
