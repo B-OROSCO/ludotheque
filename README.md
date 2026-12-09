@@ -1,0 +1,27 @@
+# La Ludothèque
+
+Site statique de jeux de société : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur.
+
+- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`)
+- `games.css` : styles des versions jouables
+- `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
+- `belote.js` : belote à 4 contre 3 joueurs virtuels
+- `blocs.js` : « Empilo », jeu original de blocs qui tombent
+
+Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
+
+## Déploiement sur LWS
+
+Chaque push sur `main` envoie le site par FTP sur l'hébergement LWS (workflow `.github/workflows/deploy-lws.yml`).
+Les identifiants ne sont jamais dans le dépôt : ils se règlent dans **Settings > Secrets and variables > Actions**.
+
+Secrets (obligatoires) :
+- `LWS_FTP_SERVER` : serveur FTP indiqué dans le panel LWS (ex. `ftp.mondomaine.fr`)
+- `LWS_FTP_USERNAME` : identifiant FTP
+- `LWS_FTP_PASSWORD` : mot de passe FTP
+
+Variables (facultatives, onglet *Variables*) :
+- `LWS_FTP_DIR` : dossier de destination, `./htdocs/` par défaut
+- `LWS_FTP_PROTOCOL` : `ftps` par défaut, mettre `ftp` si la connexion chiffrée est refusée
+
+Pour relancer un déploiement à la main : onglet **Actions > Déploiement sur LWS > Run workflow**.

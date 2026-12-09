@@ -1,0 +1,39 @@
+name: Déploiement sur LWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-lws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la configuration
+        env:
+          SERVER: ${{ secrets.LWS_FTP_SERVER }}
+        run: |
+          if [ -z "$SERVER" ]; then
+            echo "::error::Secret LWS_FTP_SERVER manquant (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Envoi FTP vers LWS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.LWS_FTP_SERVER }}
+          username: ${{ secrets.LWS_FTP_USERNAME }}
+          password: ${{ secrets.LWS_FTP_PASSWORD }}
+          protocol: ${{ vars.LWS_FTP_PROTOCOL || 'ftps' }}
+          server-dir: ${{ vars.LWS_FTP_DIR || './htdocs/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md

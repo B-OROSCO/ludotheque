@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Ludothèque</title>
+<meta name="claude:search" content="Site de jeux de société en français : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur. On y trouve Quarto avec une version originale jouable contre l'ordinateur, la belote à quatre contre trois joueurs virtuels, et un jeu de blocs qui tombent dans l'esprit de Tetris. L'accueil ressemble à une étagère de boîtes de jeux colorées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* VOICE occasion : un lieu de jeu chaleureux et vif, sans bruit
+   IDEA une ludothèque : chaque jeu est une boîte sur une étagère, chaque fiche est le couvercle ouvert
+   PICTURE l'étagère de boîtes illustrées à l'accueil ; sur chaque fiche, le plateau jouable lui-même
+   COLOUR blanc franc, encre presque noire, une couleur par boîte : indigo-sable (Quarto), rouge carte + tapis vert (belote), nuit + jaune (blocs)
+   TYPE Baloo 2 pour les titres, Nunito pour le texte
+   LAYOUT barre de navigation, puis le jeu en grand, puis règles en deux colonnes ; tout s'empile sous 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#1a1a22,#f1efe9);--mut:light-dark(#5c5d68,#a9aab5);--line:light-dark(#e6e4df,#2b2d36);--panel:light-dark(#f6f4ef,#1b1d24);
+--q:#2c3f93;--q2:#f2c98a;--b:#c8102e;--felt:#11694c;--t:#10183a;--t2:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:28px;font-weight:800;margin-top:.2em}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 .8em}
+a{color:inherit}
+button,select{font:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(5vw,16px)}
+.logo{font:800 24px "Baloo 2",sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+nav.top a.l{text-decoration:none;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap}
+nav.top a.l[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.top a.l:hover{background:var(--panel)}
+nav.top a.l[aria-current=page]:hover{background:var(--ink)}
+.view[hidden]{display:none}
+/* accueil */
+.shelf{background:light-dark(#f3ede2,#1c1a17);border-bottom:14px solid light-dark(#b98a55,#5a4129)}
+.shelf .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);align-items:end}
+.box{display:block;text-decoration:none;color:#fff;border-radius:10px 10px 4px 4px;overflow:hidden;box-shadow:0 10px 0 -2px #0000002a;transition:transform .25s}
+.box:hover,.box:focus-visible{transform:translateY(-8px) rotate(-1deg)}
+.box svg{display:block;width:100%;height:auto}
+.box .cap{padding:14px 16px 16px}
+.box .cap b{font:800 26px/1 "Baloo 2",sans-serif;display:block}
+.box .cap span{font-size:14px;opacity:.9}
+.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:14px}
+.soon div{border:2px dashed var(--line);border-radius:12px;padding:16px}
+/* fiches */
+.lid{color:#fff}
+.lid .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 30px}
+.lid h1{margin:0}
+.lid p{margin:6px 0 0;max-width:60ch;opacity:.95}
+.lid .tags li{background:#ffffff22;border-color:#ffffff44;color:#fff}
+.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}
+.play{background:var(--panel);border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+.cols section{margin-bottom:18px}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--line);padding-left:12px}
+ol,ul{padding-left:1.3em;margin:0 0 .8em}
+li{margin-bottom:.3em}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font-size:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.chk{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;white-space:nowrap}
+label.chk input{width:20px;height:20px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:820px){.cols,.intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.shelf .wrap{grid-template-columns:minmax(0,1fr)}.box svg{max-height:160px;object-fit:cover}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#accueil"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="6" fill="#c8102e"/><circle cx="9" cy="9" r="2.6" fill="#fff"/><circle cx="21" cy="21" r="2.6" fill="#fff"/><circle cx="15" cy="15" r="2.6" fill="#fff"/></svg>La Ludothèque</a>
+  <a class="l" href="#accueil">Accueil</a>
+  <a class="l" href="#quarto">Quarto</a>
+  <a class="l" href="#belote">Belote</a>
+  <a class="l" href="#blocs">Blocs qui tombent</a>
+</div></nav>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<div class="view" id="v-accueil">
+  <div class="band shelf"><div class="wrap">
+    <a class="box bq" href="#quarto">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Plateau de Quarto avec des pièces"><rect width="300" height="190" fill="#2c3f93"/><circle cx="150" cy="120" r="120" fill="#3a50ad"/>
+        <g fill="#24357d"><circle cx="105" cy="105" r="13"/><circle cx="135" cy="105" r="13"/><circle cx="165" cy="105" r="13"/><circle cx="195" cy="105" r="13"/><circle cx="105" cy="140" r="13"/><circle cx="135" cy="140" r="13"/><circle cx="165" cy="140" r="13"/><circle cx="195" cy="140" r="13"/><circle cx="105" cy="175" r="13"/><circle cx="135" cy="175" r="13"/><circle cx="165" cy="175" r="13"/><circle cx="195" cy="175" r="13"/></g>
+        <g><rect x="94" y="62" width="22" height="42" fill="#f2c98a"/><ellipse cx="105" cy="104" rx="11" ry="4.5" fill="#f2c98a"/><ellipse cx="105" cy="62" rx="11" ry="4.5" fill="#fde2b5"/>
+        <rect x="155" y="78" width="20" height="26" fill="#f2c98a"/><polygon points="155,78 165,73 175,78 165,83" fill="#fde2b5"/><ellipse cx="165" cy="78" rx="4" ry="2" fill="#0006"/>
+        <rect x="186" y="132" width="18" height="40" fill="#1f2b66"/><ellipse cx="195" cy="132" rx="9" ry="3.6" fill="#4a5cb5"/>
+        <rect x="124" y="20" width="22" height="22" fill="#ffffff" opacity=".0"/></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Quarto</text></svg>
+      <div class="cap"><b>Quarto</b><span>2 joueurs · 10 à 20 min · dès 8 ans</span></div>
+    </a>
+    <a class="box bb" href="#belote">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Cartes de belote en éventail sur un tapis vert"><rect width="300" height="190" fill="#11694c"/><ellipse cx="150" cy="200" rx="190" ry="110" fill="#0d5a41"/>
+        <g font-family="Nunito,sans-serif" font-weight="800">
+        <g transform="rotate(-24 150 190)"><rect x="118" y="60" width="64" height="92" rx="7" fill="#fff"/><text x="126" y="82" font-size="18" fill="#1a1a22">V</text><text x="136" y="122" font-size="34" fill="#1a1a22">♣</text></g>
+        <g transform="rotate(-8 150 190)"><rect x="118" y="56" width="64" height="92" rx="7" fill="#fff"/><text x="126" y="78" font-size="18" fill="#c8102e">9</text><text x="136" y="118" font-size="34" fill="#c8102e">♥</text></g>
+        <g transform="rotate(8 150 190)"><rect x="118" y="56" width="64" height="92" rx="7" fill="#fff"/><text x="126" y="78" font-size="18" fill="#c8102e">R</text><text x="136" y="118" font-size="34" fill="#c8102e">♦</text></g>
+        <g transform="rotate(24 150 190)"><rect x="118" y="60" width="64" height="92" rx="7" fill="#fff"/><text x="126" y="82" font-size="18" fill="#1a1a22">A</text><text x="136" y="122" font-size="34" fill="#1a1a22">♠</text></g></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Belote</text></svg>
+      <div class="cap"><b>Belote</b><span>4 joueurs en 2 équipes · 45 min · dès 10 ans</span></div>
+    </a>
+    <a class="box bt" href="#blocs">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Blocs colorés qui s'empilent"><rect width="300" height="190" fill="#10183a"/>
+        <g stroke="#10183a" stroke-width="3">
+        <rect x="90" y="160" width="24" height="24" rx="5" fill="#ff5a5f"/><rect x="114" y="160" width="24" height="24" rx="5" fill="#ff5a5f"/><rect x="138" y="160" width="24" height="24" rx="5" fill="#2ec4b6"/><rect x="162" y="160" width="24" height="24" rx="5" fill="#2ec4b6"/><rect x="186" y="160" width="24" height="24" rx="5" fill="#3a86ff"/>
+        <rect x="114" y="136" width="24" height="24" rx="5" fill="#ff5a5f"/><rect x="162" y="136" width="24" height="24" rx="5" fill="#2ec4b6"/><rect x="186" y="136" width="24" height="24" rx="5" fill="#3a86ff"/><rect x="210" y="136" width="24" height="24" rx="5" fill="#3a86ff"/><rect x="210" y="160" width="24" height="24" rx="5" fill="#3a86ff"/>
+        <rect x="138" y="58" width="24" height="24" rx="5" fill="#ffb400"/><rect x="162" y="58" width="24" height="24" rx="5" fill="#ffb400"/><rect x="138" y="82" width="24" height="24" rx="5" fill="#ffb400"/><rect x="114" y="82" width="24" height="24" rx="5" fill="#ffb400"/></g>
+        <g fill="#10183a"><circle cx="146" cy="68" r="2.5"/><circle cx="154" cy="68" r="2.5"/></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Empilo</text></svg>
+      <div class="cap"><b>Blocs qui tombent</b><span>1 joueur · 5 à 15 min · dès 6 ans</span></div>
+    </a>
+  </div></div>
+
+  <div class="band"><div class="wrap intro">
+    <div>
+      <h1>Des jeux à découvrir, à apprendre et à jouer tout de suite</h1>
+      <p>Chaque jeu a sa fiche : une présentation, les règles expliquées pas à pas, les variantes les plus courantes, la liste du matériel pour y jouer autour d'une vraie table, et une version jouable directement dans le navigateur.</p>
+      <p>Choisissez une boîte sur l'étagère pour commencer.</p>
+    </div>
+    <div>
+      <h3>Sur l'étagère</h3>
+      <table>
+        <thead><tr><th>Jeu</th><th>Type</th><th class="n">Joueurs</th><th class="n">Durée</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#quarto">Quarto</a></td><td>Stratégie abstraite</td><td class="n">2</td><td class="n">15 min</td></tr>
+          <tr><td><a href="#belote">Belote</a></td><td>Cartes, levées</td><td class="n">4</td><td class="n">45 min</td></tr>
+          <tr><td><a href="#blocs">Blocs qui tombent</a></td><td>Jeu vidéo d'adresse</td><td class="n">1</td><td class="n">10 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <h2>Bientôt sur l'étagère</h2>
+    <div class="soon">
+      <div><h3>Jeux d'indices coopératifs</h3><p>Dans l'esprit de Just One : chacun propose un mot pour faire deviner un mot secret, et les indices en double s'annulent.</p></div>
+      <div><h3>Jeux de mots en équipe</h3><p>Dans l'esprit de 13 mots et des jeux d'association : faire deviner avec un nombre limité de mots.</p></div>
+      <div><h3>Et d'autres classiques</h3><p>Puissance quatre, dames, tarot, yams… La structure du site permet d'ajouter une fiche facilement.</p></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ QUARTO ============ -->
+<div class="view" id="v-quarto" hidden>
+  <header class="band lid lq"><div class="wrap">
+    <div><h1>Quarto</h1><p>Un duel de logique où l'on choisit la pièce que l'adversaire va poser. Seize pièces, toutes différentes, et un seul but : aligner quatre pièces qui se ressemblent.</p></div>
+    <ul class="tags"><li>2 joueurs</li><li>dès 8 ans</li><li>10 à 20 min</li><li>Stratégie abstraite</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="q-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Les Seize » : une adaptation originale de la mécanique de Quarto, avec ses propres pièces et son propre visuel. Quarto est un jeu de Blaise Müller édité par Gigamic.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Quarto a été imaginé par le mathématicien suisse Blaise Müller et publié en 1991. Il a reçu de nombreux prix, dont l'As d'or en France. Le principe tient en une phrase, mais la partie demande de bien regarder le plateau : ce n'est jamais vous qui choisissez la pièce que vous posez.</p>
+        <p>Les pièces n'appartiennent à personne. Une ligne commencée par l'un peut être terminée par l'autre, ce qui rend chaque don de pièce décisif.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>Un plateau carré de 16 cases (4 × 4).</li>
+          <li>16 pièces, toutes différentes. Chacune combine quatre caractères : <b>claire ou foncée</b>, <b>haute ou basse</b>, <b>ronde ou carrée</b>, <b>creuse ou pleine</b>. Les 2 × 2 × 2 × 2 combinaisons donnent exactement 16 pièces.</li>
+        </ul>
+        <p>Pour le fabriquer soi-même : 16 cartes sur lesquelles on dessine une forme (rond ou carré), grande ou petite, coloriée ou non, avec ou sans point au centre, et une grille 4 × 4 tracée sur une feuille.</p></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>But du jeu</h3>
+        <p>Être celui qui pose la quatrième pièce d'une ligne, d'une colonne ou d'une diagonale dont les quatre pièces ont au moins un caractère en commun (quatre hautes, ou quatre creuses, ou quatre foncées…).</p>
+        <h3>Déroulement</h3>
+        <ol>
+          <li>Le premier joueur choisit une pièce dans la réserve et la donne à son adversaire.</li>
+          <li>L'adversaire pose cette pièce sur n'importe quelle case libre.</li>
+          <li>Puis il choisit à son tour une pièce dans la réserve et la donne au premier joueur.</li>
+          <li>On continue ainsi : poser la pièce reçue, puis donner une pièce.</li>
+        </ol>
+        <h3>Fin de partie</h3>
+        <p>Dès qu'un joueur aligne quatre pièces ayant un caractère commun, il annonce « Quarto ! » et gagne. Si les 16 pièces sont posées sans alignement, la partie est nulle.</p>
+        <p><b>Conseil :</b> avant de donner une pièce, vérifiez qu'elle ne permet aucun alignement gagnant.</p></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Niveau avancé (carrés)</b> : quatre pièces posées en carré sur des cases voisines comptent aussi comme un alignement. Disponible dans la version en ligne.</li>
+          <li><b>Annonce obligatoire</b> : si un joueur pose une pièce gagnante sans annoncer « Quarto ! », son adversaire peut l'annoncer à sa place avant de jouer et gagner la partie.</li>
+          <li><b>Pour débuter</b> : ne compter que deux caractères (par exemple la couleur et la hauteur), puis ajouter les autres.</li>
+        </ul></section>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ BELOTE ============ -->
+<div class="view" id="v-belote" hidden>
+  <header class="band lid lb"><div class="wrap">
+    <div><h1>Belote</h1><p>Le grand classique des cartes en France : deux équipes, un atout, et des levées à remporter avec son partenaire assis en face.</p></div>
+    <ul class="tags"><li>4 joueurs (2 équipes)</li><li>dès 10 ans</li><li>30 à 60 min</li><li>32 cartes</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="b-app"></div>
+    <p class="note" style="margin-top:14px">Vous jouez au sud avec votre partenaire au nord, contre deux joueurs virtuels à l'est et à l'ouest. Version classique sans annonces de combinaisons.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>La belote s'est répandue en France au début du XXe siècle, issue d'une famille de jeux venus des Pays-Bas et de Suisse (klaverjas, jass). On la joue au café, en famille et en tournoi. Les partenaires s'assoient face à face et le jeu tourne vers la droite, dans le sens inverse des aiguilles d'une montre.</p></section>
+      <section><h2>Matériel</h2>
+        <ul><li>Un jeu de 32 cartes : du 7 à l'as dans les quatre couleurs (pique, cœur, carreau, trèfle).</li><li>Un papier et un crayon pour noter les points.</li></ul></section>
+      <section><h2>Valeur des cartes</h2>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Carte</th><th class="n">À l'atout</th><th class="n">Hors atout</th></tr></thead>
+          <tbody>
+            <tr><td>Valet</td><td class="n">20</td><td class="n">2</td></tr>
+            <tr><td>9</td><td class="n">14</td><td class="n">0</td></tr>
+            <tr><td>As</td><td class="n">11</td><td class="n">11</td></tr>
+            <tr><td>10</td><td class="n">10</td><td class="n">10</td></tr>
+            <tr><td>Roi</td><td class="n">4</td><td class="n">4</td></tr>
+            <tr><td>Dame</td><td class="n">3</td><td class="n">3</td></tr>
+            <tr><td>8 et 7</td><td class="n">0</td><td class="n">0</td></tr>
+          </tbody></table></div>
+        <p style="margin-top:10px">Ordre de force à l'atout : V, 9, A, 10, R, D, 8, 7. Hors atout : A, 10, R, D, V, 9, 8, 7. Les cartes valent 152 points, plus 10 points pour la dernière levée (le « dix de der ») : 162 au total.</p></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>Distribution et prise</h3>
+        <ol>
+          <li>Le donneur distribue 3 puis 2 cartes à chacun, puis retourne la carte suivante au milieu.</li>
+          <li>Premier tour : chacun, en commençant à droite du donneur, peut <b>prendre</b> (la couleur retournée devient l'atout) ou passer.</li>
+          <li>Si tout le monde passe, second tour : chacun peut nommer une <b>autre couleur</b> comme atout ou passer. Si personne ne prend, on redistribue.</li>
+          <li>Le preneur ramasse la carte retournée et reçoit 2 cartes, les autres en reçoivent 3. Chacun a alors 8 cartes.</li>
+        </ol>
+        <h3>Le jeu de la carte</h3>
+        <ul>
+          <li>Le joueur à droite du donneur entame. Le gagnant d'une levée entame la suivante.</li>
+          <li>On doit <b>fournir</b> la couleur demandée.</li>
+          <li>Si l'on ne peut pas, on doit <b>couper</b> (jouer atout), sauf si son partenaire remporte déjà la levée : on joue alors ce que l'on veut.</li>
+          <li>Si un atout a déjà été joué, on doit <b>surcouper</b> (jouer un atout plus fort) si on le peut. Sinon, on joue quand même un atout plus faible si on en a.</li>
+          <li>Quand l'atout est demandé, on doit <b>monter</b> : jouer un atout plus fort que ceux déjà posés si on le peut.</li>
+        </ul>
+        <h3>Belote et rebelote</h3>
+        <p>Le joueur qui possède le roi et la dame d'atout annonce « belote » en jouant le premier, puis « rebelote » avec le second. Son équipe gagne 20 points.</p>
+        <h3>Décompte</h3>
+        <ul>
+          <li>L'équipe du preneur doit faire plus de points que la défense (au moins 82 sur 162). Chaque équipe marque alors ses points.</li>
+          <li>Sinon, elle est « dedans » : la défense marque 162, le preneur ne marque que sa belote éventuelle.</li>
+          <li>Une équipe qui remporte toutes les levées fait « capot » et marque 250 points ; l'autre équipe ne marque rien (hors belote).</li>
+          <li>En cas d'égalité à 81, les points du preneur sont mis en réserve pour l'équipe qui gagne la donne suivante.</li>
+        </ul>
+        <p>La partie se joue en 501 ou en 1 000 points.</p></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Annonces</b> : au premier pli, on peut annoncer des combinaisons : tierce (20), cinquante (50), cent (100), carré de valets (200), carré de 9 (150), carré d'as, de 10, de rois ou de dames (100).</li>
+          <li><b>Belote coinchée</b> : les enchères sont chiffrées (80, 90, 100…) et l'adversaire peut « coincher » pour doubler. Très jouée en club.</li>
+          <li><b>Sans atout et tout atout</b> : deux contrats spéciaux, souvent ajoutés à la coinche.</li>
+          <li><b>Belote à 3 ou à 2</b> : chacun pour soi, avec quelques cartes écartées ou une main de réserve.</li>
+          <li><b>Sous-coupe libre</b> : à beaucoup de tables, on n'est pas obligé de jouer un atout plus faible quand on ne peut pas surcouper.</li>
+        </ul></section>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ BLOCS ============ -->
+<div class="view" id="v-blocs" hidden>
+  <header class="band lid lt"><div class="wrap">
+    <div><h1>Blocs qui tombent</h1><p>Le genre rendu célèbre par Tetris : des pièces de quatre carrés tombent dans un puits, et il faut les emboîter pour compléter des lignes.</p></div>
+    <ul class="tags"><li>1 joueur</li><li>dès 6 ans</li><li>5 à 15 min</li><li>Jeu vidéo</li></ul>
+  </div></header>
+  <div class="band play" style="background:#0b1129;color:#f1efe9"><div class="wrap">
+    <div id="t-app"></div>
+    <p class="note" style="margin-top:14px;color:#b9bdd6;border-color:#2a335c">Version jouable « Empilo » : un jeu original sur le principe des blocs qui tombent. Tetris est une marque déposée de The Tetris Company ; son nom et son apparence ne sont pas repris ici.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Tetris a été créé en 1984 par Alexeï Pajitnov, chercheur à Moscou, et il est devenu l'un des jeux vidéo les plus joués au monde. Son principe a donné naissance à tout un genre : des pièces tombent, on les tourne et on les déplace pour remplir des lignes, et la vitesse augmente peu à peu.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>Un écran avec un clavier, ou un écran tactile.</li>
+          <li>Un puits de 10 cases de large sur 20 de haut.</li>
+          <li>7 pièces de quatre carrés (les tétrominos) : la barre, le carré, le T, les deux S, et les deux L.</li>
+        </ul>
+        <p>Il existe aussi des cousins sur table, comme les jeux de pose de polyominos, où chacun place des pièces de formes variées sur une grille.</p></section>
+      <section><h2>Commandes de la version en ligne</h2>
+        <div style="overflow-x:auto"><table>
+          <tbody>
+            <tr><td>← →</td><td>Déplacer</td></tr>
+            <tr><td>↑ ou X</td><td>Tourner dans le sens horaire</td></tr>
+            <tr><td>Z</td><td>Tourner dans l'autre sens</td></tr>
+            <tr><td>↓</td><td>Descendre plus vite</td></tr>
+            <tr><td>Espace</td><td>Lâcher la pièce d'un coup</td></tr>
+            <tr><td>C</td><td>Mettre la pièce de côté</td></tr>
+            <tr><td>P ou Échap</td><td>Pause</td></tr>
+          </tbody></table></div>
+        <p style="margin-top:8px">Sur téléphone, utilisez les boutons sous le puits.</p></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <ol>
+          <li>Une pièce apparaît en haut du puits et descend case par case.</li>
+          <li>Pendant sa chute, on peut la déplacer à gauche ou à droite et la faire pivoter.</li>
+          <li>Quand elle touche le fond ou une autre pièce, elle se fige et la suivante arrive.</li>
+          <li>Une ligne entièrement remplie disparaît, et tout ce qui est au-dessus descend.</li>
+          <li>La partie s'arrête quand une nouvelle pièce ne peut plus entrer dans le puits.</li>
+        </ol>
+        <h3>Points</h3>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Lignes effacées d'un coup</th><th class="n">Points × niveau</th></tr></thead>
+          <tbody><tr><td>1</td><td class="n">100</td></tr><tr><td>2</td><td class="n">300</td></tr><tr><td>3</td><td class="n">500</td></tr><tr><td>4</td><td class="n">800</td></tr></tbody></table></div>
+        <p style="margin-top:8px">Descente rapide : 1 point par case. Lâcher d'un coup : 2 points par case. On passe au niveau suivant toutes les 10 lignes, et les pièces tombent plus vite.</p></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Marathon</b> : jouer le plus longtemps possible et faire le meilleur score.</li>
+          <li><b>Sprint</b> : effacer 40 lignes le plus vite possible. Disponible dans la version en ligne.</li>
+          <li><b>Chrono</b> : le meilleur score en 2 ou 3 minutes.</li>
+          <li><b>Duel</b> : deux joueurs côte à côte ; chaque ligne effacée envoie des lignes de déchets chez l'adversaire.</li>
+          <li><b>Pentominos</b> : des pièces de cinq carrés, plus difficiles à caser.</li>
+        </ul></section>
+    </div>
+  </div></div>
+</div>
+</main>
+
+<footer class="band"><div class="wrap">La Ludothèque · Les règles sont rédigées pour ce site. Les noms de jeux cités appartiennent à leurs auteurs et éditeurs.</div></footer>
+
+<script src="quarto.js"></script>
+<script src="belote.js"></script>
+<script src="blocs.js"></script>
+<script>
+{
+  const views=['accueil','quarto','belote','blocs'];
+  const show=()=>{
+    let h=location.hash.slice(1);
+    if(!views.includes(h))h='accueil';
+    for(const v of views)document.getElementById('v-'+v).hidden=v!==h;
+    for(const a of document.querySelectorAll('nav.top a.l'))a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+    window.dispatchEvent(new CustomEvent('view',{detail:h}));
+    window.scrollTo(0,0);
+  };
+  window.addEventListener('hashchange',show);
+  show();
+}
+</script>
+</body>
+</html>
