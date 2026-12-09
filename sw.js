@@ -6,7 +6,7 @@ const VERSION='ludo-v1';
 const BASE=[
   './','index.html','games.css','manifest.json',
   'favicon.ico','favicon.svg','apple-touch-icon.png','icones/icone-192.png','icones/icone-512.png','icones/icone-masquable-512.png',
-  'app.js','reseau.js','quarto.js','belote.js','blocs.js','pente.js','transhumance.js','crapette.js','filon.js','huit.js',
+  'app.js','navigation.js','navigation.css','reseau.js','quarto.js','belote.js','blocs.js','pente.js','transhumance.js','crapette.js','filon.js','huit.js',
   'scopa.js','rebond.js','trigon.js','reveries.js','bobard.js','memeidee.js'
 ];
 self.addEventListener('install',e=>{
