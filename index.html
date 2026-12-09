@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Ludothèque</title>
-<meta name="claude:search" content="Site de jeux de société en français : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur. On y trouve Quarto, la belote (avec la contrée, les annonces et la belote à 3), Pente, la crapette rapide et le 8 américain à 52 cartes, la scopa italienne, Pong, un jeu de blocs qui tombent dans l'esprit de Tetris et un jeu de plateformes et de creusage dans l'esprit de Lode Runner, chacun jouable en ligne. L'accueil ressemble à une étagère de boîtes de jeux colorées, rangées par catégorie.">
+<meta name="claude:search" content="Ludothèque en ligne en français : treize jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, la belote, la scopa, le 8 américain, Dixit et 13 mots. L’accueil ressemble à une étagère de boîtes de jeux colorées, rangées par catégorie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -52,7 +52,7 @@ nav.top a.l[aria-current=page]:hover{background:var(--ink)}
 .box .cap{padding:14px 16px 16px;flex:1}
 .box .cap b{font:800 24px/1 "Baloo 2",sans-serif;display:block}
 .box .cap span{font-size:14px;opacity:.9}
-.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}
+.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}
 .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
@@ -68,7 +68,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lid h1{margin:0}
 .lid p{margin:6px 0 0;max-width:60ch;opacity:.95}
 .lid .tags li{background:#ffffff22;border-color:#ffffff44;color:#fff}
-.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}
+.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}
 .play{background:var(--panel);border-bottom:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
 .cols section{margin-bottom:18px}
@@ -96,10 +96,14 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
   <a class="l" href="#accueil">Accueil</a>
   <a class="l" href="#quarto">Quarto</a>
   <a class="l" href="#pente">Pente</a>
+  <a class="l" href="#trigon">Trigon</a>
   <a class="l" href="#belote">Belote</a>
   <a class="l" href="#crapette">Crapette</a>
   <a class="l" href="#huit">8 américain</a>
   <a class="l" href="#scopa">Scopa</a>
+  <a class="l" href="#dixit">Dixit</a>
+  <a class="l" href="#pigeon">Pigeon Pigeon</a>
+  <a class="l" href="#treize">13 mots</a>
   <a class="l" href="#blocs">Blocs</a>
   <a class="l" href="#filon">Lode Runner</a>
   <a class="l" href="#pong">Pong</a>
@@ -128,6 +132,10 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
         <g fill="#f4ede0" stroke="#b9ab92" stroke-width="1.5"><circle cx="126" cy="162" r="10"/><circle cx="150" cy="138" r="10"/><circle cx="198" cy="114" r="10"/><circle cx="222" cy="114" r="10"/><circle cx="246" cy="162" r="10"/></g>
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Pente</text></svg>
       <div class="cap"><b>Pente</b><span>2 joueurs · 10 à 30 min · dès 8 ans</span></div>
+    </a>
+    <a class="box bt2" href="#trigon">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Pièces triangulaires de quatre couleurs"><rect width="300" height="190" fill="#3d2c8d"/><polygon points="60,180 100,80 200,80 240,180" fill="#4b3aa3"/><polygon points="105,146 135,146 120,120" fill="#ff8a3d" stroke="#0003"/><polygon points="120,120 150,120 135,146" fill="#ff8a3d" stroke="#0003"/><polygon points="135,146 165,146 150,120" fill="#3a86ff" stroke="#0003"/><polygon points="150,94 180,94 165,120" fill="#2ec4b6" stroke="#0003"/><polygon points="165,120 195,120 180,94" fill="#2ec4b6" stroke="#0003"/><polygon points="135,120 165,120 150,94" fill="#ff8a3d" stroke="#0003"/><polygon points="180,120 210,120 195,146" fill="#b5179e" stroke="#0003"/><polygon points="90,146 120,146 105,172" fill="#3a86ff" stroke="#0003"/><polygon points="105,172 135,172 120,146" fill="#3a86ff" stroke="#0003"/><polygon points="195,172 225,172 210,146" fill="#b5179e" stroke="#0003"/><text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Triangula</text></svg>
+      <div class="cap"><b>Blokus Trigon</b><span>2 à 4 joueurs · 25 min · dès 7 ans</span></div>
     </a>
     </div></section>
     <section class="cat"><h2>Jeux de cartes à 32 cartes</h2><div class="row">
@@ -171,6 +179,20 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
         <g transform="translate(214 70)"><rect width="50" height="76" rx="6" fill="#fff"/><path d="M20 64l5-48 7 2-5 46z" fill="#2e7d32"/><circle cx="29" cy="16" r="5" fill="#2e7d32"/></g>
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Scopa</text></svg>
       <div class="cap"><b>Scopa</b><span>2 joueurs · 20 à 30 min · dès 8 ans</span></div>
+    </a>
+    </div></section>
+    <section class="cat"><h2>Jeux d’ambiance</h2><div class="row">
+    <a class="box bd" href="#dixit">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Carte illustrée rêveuse"><rect width="300" height="190" fill="#f4a261"/><g transform="translate(100 56) rotate(-6)"><rect width="74" height="110" rx="8" fill="#fff"/><rect x="5" y="5" width="64" height="100" rx="5" fill="#1b2a6b"/><circle cx="46" cy="30" r="12" fill="#f8f3d6"/><circle cx="51" cy="27" r="12" fill="#1b2a6b"/><path d="M14 98l10 -40h10l10 40z" fill="#f4f1ea"/></g><g transform="translate(160 60) rotate(8)"><rect width="74" height="110" rx="8" fill="#fff"/><rect x="5" y="5" width="64" height="100" rx="5" fill="#ffb88c"/><circle cx="37" cy="40" r="18" fill="#e76f51"/><rect x="31" y="62" width="12" height="9" fill="#8d5524"/><path d="M5 90q32 -14 64 0v15h-64z" fill="#588157"/></g><text x="20" y="42" fill="#1a1a22" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Rêveries</text></svg>
+      <div class="cap"><b>Dixit</b><span>3 à 6 joueurs · 30 min · dès 8 ans</span></div>
+    </a>
+    <a class="box bpg" href="#pigeon">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Trois réponses dont une vraie"><rect width="300" height="190" fill="#4361ee"/><g font-family="Nunito,sans-serif" font-weight="800" font-size="15"><rect x="60" y="64" width="180" height="30" rx="15" fill="#fff"/><text x="78" y="84" fill="#1a1a22">A · Bobard ?</text><rect x="60" y="102" width="180" height="30" rx="15" fill="#ffd23f"/><text x="78" y="122" fill="#1a1a22">B · Vrai !</text><rect x="60" y="140" width="180" height="30" rx="15" fill="#fff"/><text x="78" y="160" fill="#1a1a22">C · Bobard ?</text></g><circle cx="246" cy="117" r="11" fill="#e63946" stroke="#fff" stroke-width="3"/><text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30">Vrai ou Bobard</text></svg>
+      <div class="cap"><b>Pigeon Pigeon</b><span>4 à 10 joueurs · 30 min · dès 12 ans</span></div>
+    </a>
+    <a class="box bm" href="#treize">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Un mot au centre entouré d’autres mots"><rect width="300" height="190" fill="#2a9d8f"/><ellipse cx="150" cy="118" rx="100" ry="62" fill="#23867a"/><text x="220" y="122" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">lune</text><text x="199" y="153" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">fusée</text><text x="150" y="166" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">loup</text><text x="101" y="153" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">nuit</text><text x="80" y="122" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">rêve</text><text x="100" y="91" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">étoile</text><text x="150" y="78" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">soleil</text><text x="199" y="91" text-anchor="middle" fill="#fff" font-size="13" font-family="Nunito,sans-serif" font-weight="700">marée</text><rect x="116" y="106" width="68" height="26" rx="13" fill="#ffd23f"/><text x="150" y="124" text-anchor="middle" fill="#1a1a22" font-size="15" font-family="Nunito,sans-serif" font-weight="800">ciel</text><text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Même idée</text></svg>
+      <div class="cap"><b>13 mots</b><span>2 à 8 joueurs · 20 min · dès 8 ans</span></div>
     </a>
     </div></section>
     <section class="cat"><h2>Jeux vidéo</h2><div class="row">
@@ -226,6 +248,10 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
           <tr><td><a href="#filon">Lode Runner</a></td><td>Jeu vidéo de plateformes</td><td class="n">1</td><td class="n">20 min</td></tr>
           <tr><td><a href="#huit">8 américain</a></td><td>Cartes (52), défausse</td><td class="n">2 à 6</td><td class="n">20 min</td></tr>
           <tr><td><a href="#scopa">Scopa</a></td><td>Cartes italiennes (40)</td><td class="n">2</td><td class="n">25 min</td></tr>
+          <tr><td><a href="#trigon">Blokus Trigon</a></td><td>Placement de pièces</td><td class="n">2 à 4</td><td class="n">25 min</td></tr>
+          <tr><td><a href="#dixit">Dixit</a></td><td>Ambiance, imagination</td><td class="n">3 à 6</td><td class="n">30 min</td></tr>
+          <tr><td><a href="#pigeon">Pigeon Pigeon</a></td><td>Ambiance, bluff</td><td class="n">4 à 10</td><td class="n">30 min</td></tr>
+          <tr><td><a href="#treize">13 mots</a></td><td>Coopératif, mots</td><td class="n">2 à 8</td><td class="n">20 min</td></tr>
           <tr><td><a href="#pong">Pong</a></td><td>Jeu vidéo de raquettes</td><td class="n">1 ou 2</td><td class="n">5 min</td></tr>
         </tbody>
       </table>
@@ -235,9 +261,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
   <div class="band" style="padding-top:0"><div class="wrap">
     <h2>Bientôt sur l'étagère</h2>
     <div class="soon">
-      <div><h3>Jeux d'indices coopératifs</h3><p>Dans l'esprit de Just One : chacun propose un mot pour faire deviner un mot secret, et les indices en double s'annulent.</p></div>
-      <div><h3>Jeux de mots en équipe</h3><p>Dans l'esprit de 13 mots et des jeux d'association : faire deviner avec un nombre limité de mots.</p></div>
-      <div><h3>Et d'autres classiques</h3><p>Puissance quatre, dames, tarot, yams… La structure du site permet d'ajouter une fiche facilement.</p></div>
+      <div><h3>Jeux d'indices coopératifs</h3><p>Dans l'esprit de Just One : chacun écrit un indice pour faire deviner un mot secret, et les indices en double s'annulent.</p></div>
+      <div><h3>D'autres classiques</h3><p>Puissance quatre, dames, tarot, yams… La structure du site permet d'ajouter une fiche facilement.</p></div>
     </div>
   </div></div>
 </div>
@@ -793,6 +818,193 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     </div>
   </div></div>
 </div>
+<!-- ============ BLOKUS TRIGON ============ -->
+<div class="view" id="v-trigon" hidden>
+  <header class="band lid lt2"><div class="wrap">
+    <div><h1>Blokus Trigon</h1><p>Le Blokus en version triangles : chacun pose ses pièces en ne touchant ses propres couleurs que par les pointes, et cherche à s'étendre tout en bloquant les autres.</p></div>
+    <ul class="tags"><li>2 à 4 joueurs</li><li>dès 7 ans</li><li>20 à 30 min</li><li>Stratégie de placement</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="g-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Triangula » : un jeu original de placement de pièces triangulaires, contre trois joueurs virtuels. Blokus est une marque déposée ; son nom et son matériel ne sont pas repris ici.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Blokus est un jeu français inventé par Bernard Tavitian. Blokus Trigon en est une déclinaison où les carrés laissent place à des triangles, sur un plateau hexagonal. Les règles s'expliquent en une minute, mais la partie devient vite un casse-tête de territoire, car les pièces des autres couleurs vous bloquent.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>Un plateau hexagonal découpé en petits triangles, avec des points de départ marqués.</li>
+          <li>88 pièces en 4 couleurs, soit 22 par joueur : 1 pièce de 1 triangle, 1 de 2, 1 de 3, 3 de 4, 4 de 5 et 12 de 6. Ce sont toutes les formes possibles de 1 à 6 triangles accolés.</li>
+        </ul></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>À deux</b> : chacun joue deux couleurs, posées en alternance, et les additionne à la fin.</li>
+          <li><b>Blokus classique</b> : la même idée avec des pièces carrées sur une grille de 20 × 20.</li>
+          <li><b>Partie libre</b> : sans points de départ imposés, pour les plus jeunes.</li>
+        </ul></section>
+      <section><h2>Commandes de « Triangula »</h2>
+        <p>Choisissez une pièce à droite, tournez-la avec R et retournez-la avec F (ou les boutons). Survolez le plateau pour voir où elle irait. Sur écran tactile, touchez une fois pour voir la pièce, une seconde fois pour la poser.</p></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>But</h3>
+        <p>Poser le plus possible de ses triangles sur le plateau.</p>
+        <h3>Déroulement</h3>
+        <ol>
+          <li>Chacun joue à son tour et pose une seule pièce.</li>
+          <li>La première pièce de chaque joueur doit couvrir un point de départ libre.</li>
+          <li>Ensuite, chaque nouvelle pièce doit toucher au moins une pièce de sa couleur, mais seulement par une pointe, jamais par un côté.</li>
+          <li>Les pièces de couleurs différentes peuvent se toucher comme on veut.</li>
+          <li>Un joueur qui ne peut plus rien poser s'arrête. Les autres continuent jusqu'à ce que plus personne ne puisse jouer.</li>
+        </ol>
+        <h3>Décompte</h3>
+        <div style="overflow-x:auto"><table><tbody>
+          <tr><td>Chaque triangle resté en réserve</td><td class="n">−1</td></tr>
+          <tr><td>Toutes ses pièces posées</td><td class="n">+15</td></tr>
+          <tr><td>… et la dernière était le triangle seul</td><td class="n">+5</td></tr>
+        </tbody></table></div>
+        <p style="margin-top:8px">Le meilleur score gagne.</p>
+        <p><b>Conseil :</b> posez d'abord les grandes pièces, foncez vers le centre et gardez toujours plusieurs pointes libres pour vos coups suivants.</p></section>
+    </div>
+  </div></div>
+</div>
+<!-- ============ DIXIT ============ -->
+<div class="view" id="v-dixit" hidden>
+  <header class="band lid ld"><div class="wrap">
+    <div><h1>Dixit</h1><p>Un conteur, des cartes rêveuses et un indice ni trop clair ni trop obscur : il faut que certains devinent votre carte, mais surtout pas tout le monde.</p></div>
+    <ul class="tags"><li>3 à 6 joueurs</li><li>dès 8 ans</li><li>30 min</li><li>Ambiance, imagination</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="d-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Rêveries » : un jeu original de cartes illustrées, avec 60 illustrations dessinées pour ce site. Dixit est une marque de Libellud ; ses illustrations ne sont pas reprises ici. On joue à plusieurs sur le même écran.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Dixit a été créé par Jean-Louis Roubira, illustré par Marie Cardouat et publié par Libellud en 2008. Il a reçu le Spiel des Jahres en 2010, le grand prix allemand du jeu de société. Ses cartes oniriques en ont fait un classique des soirées en famille comme entre amis.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>84 grandes cartes illustrées.</li>
+          <li>Une piste de score et un pion par joueur.</li>
+          <li>Des jetons de vote numérotés.</li>
+        </ul></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>À 3 joueurs</b> : chaque joueur qui n'est pas conteur pose deux cartes au lieu d'une, ce qui brouille les pistes.</li>
+          <li><b>Grands groupes</b> : des éditions et extensions permettent de jouer bien plus nombreux, avec des règles adaptées.</li>
+          <li><b>Indices imposés</b> : l'indice doit être un titre de film, une chanson fredonnée ou un mime.</li>
+          <li><b>Sans score</b> : pour les plus jeunes, on joue simplement pour le plaisir de raconter.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>Mise en place</h3>
+        <p>Chacun reçoit 6 cartes, que les autres ne voient pas.</p>
+        <h3>Un tour de jeu</h3>
+        <ol>
+          <li><b>Le conteur</b> choisit une carte de sa main et donne un indice à voix haute : un mot, une phrase, un son, une citation…</li>
+          <li><b>Les autres</b> choisissent dans leur main la carte qui colle le mieux à l'indice et la donnent face cachée.</li>
+          <li>On mélange toutes ces cartes et on les montre côte à côte, numérotées.</li>
+          <li>Chaque joueur sauf le conteur vote en secret pour la carte qu'il croit être celle du conteur. On ne vote pas pour la sienne.</li>
+        </ol>
+        <h3>Points</h3>
+        <ul>
+          <li>Si tout le monde ou personne n'a trouvé la carte du conteur, le conteur marque 0, et chacun des autres 2.</li>
+          <li>Sinon, le conteur et ceux qui l'ont trouvée marquent 3.</li>
+          <li>Chaque joueur autre que le conteur marque aussi 1 point par vote reçu sur sa propre carte.</li>
+        </ul>
+        <p>Chacun complète sa main à 6 cartes, et le joueur suivant devient conteur. La partie s'arrête quand un joueur atteint 30 points, ou quand la pioche est vide.</p>
+        <p><b>Conseil :</b> un bon indice est ambigu. S'il est trop clair, tout le monde trouve. S'il est trop obscur, personne ne trouve.</p></section>
+    </div>
+  </div></div>
+</div>
+<!-- ============ PIGEON PIGEON ============ -->
+<div class="view" id="v-pigeon" hidden>
+  <header class="band lid lpg"><div class="wrap">
+    <div><h1>Pigeon Pigeon</h1><p>Le jeu où l'on invente de fausses réponses pour piéger l'autre équipe, et où il faut flairer la vraie au milieu des bobards.</p></div>
+    <ul class="tags"><li>4 à 10 joueurs (2 équipes)</li><li>dès 12 ans</li><li>20 à 40 min</li><li>Ambiance, bluff</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="v-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Vrai ou Bobard » : un jeu original de culture générale et de bluff, avec des questions écrites pour ce site. Pigeon Pigeon est un jeu publié par ATM Gaming ; ses questions ne sont pas reprises ici.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Pigeon Pigeon est un jeu d'ambiance publié par ATM Gaming en 2019. Deux équipes s'affrontent à coups de questions de culture générale aux réponses surprenantes. On n'a pas besoin de connaître la réponse : il faut savoir inventer un bon mensonge, et en démasquer un.</p></section>
+      <section><h2>Matériel</h2>
+        <ul><li>Des cartes de questions, avec la vraie réponse au dos.</li><li>Des jetons à miser pour chaque équipe.</li><li>De quoi écrire les fausses réponses.</li></ul></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>À l'oral</b> : les fausses réponses sont improvisées à voix haute, sans les écrire.</li>
+          <li><b>En solo</b> : les bobards sont déjà écrits, il ne reste qu'à trouver la vraie réponse. C'est le mode solo de la version en ligne.</li>
+          <li><b>Mise libre</b> : chaque équipe répartit ses jetons comme elle veut, pour couvrir plusieurs réponses quand elle hésite.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <ol>
+          <li>L'équipe active pioche une carte et découvre en secret la question et sa vraie réponse.</li>
+          <li>Elle invente deux fausses réponses, aussi crédibles que possible.</li>
+          <li>Elle lit la question à voix haute, puis les trois réponses dans l'ordre de son choix.</li>
+          <li>L'équipe adverse discute et mise ses jetons sur la ou les réponses qu'elle croit vraies.</li>
+          <li>On révèle la bonne réponse : les jetons posés dessus sont gardés, ceux posés sur un bobard sont perdus.</li>
+          <li>Les rôles s'inversent au tour suivant.</li>
+        </ol>
+        <p>L'équipe qui conserve le plus de jetons gagne. Dans « Vrai ou Bobard », chaque équipe mise 3 jetons par question : ceux qu'elle perd sont gagnés par l'équipe qui a écrit les bobards, et l'on joue 6 manches chacune.</p></section>
+    </div>
+  </div></div>
+</div>
+<!-- ============ 13 MOTS ============ -->
+<div class="view" id="v-treize" hidden>
+  <header class="band lid lm"><div class="wrap">
+    <div><h1>13 mots</h1><p>Un jeu coopératif d'association d'idées : un capitaine choisit en secret le mot le plus lié au mot du centre, et toute la tablée tente de penser comme lui.</p></div>
+    <ul class="tags"><li>2 à 8 joueurs</li><li>dès 8 ans</li><li>20 min</li><li>Coopératif, mots</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="m-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Même idée » : un jeu original d'association de mots, avec sa propre liste de mots. 13 mots est un jeu publié par Captain Games ; ses cartes ne sont pas reprises ici. On joue à plusieurs sur le même écran.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>13 mots est un jeu d'ambiance coopératif publié par Captain Games en 2022. Il n'y a ni gagnant ni perdant : toute l'équipe cherche à faire le meilleur score possible en « pensant pareil ». Les parties sont courtes, et chaque révélation lance une discussion sur la façon dont chacun associe les idées.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>Un plateau rond avec 12 emplacements numérotés autour d'un emplacement central.</li>
+          <li>Des cartes Mots, imprimées des deux côtés.</li>
+          <li>Une roue de réponse par joueur, pour indiquer un numéro en secret.</li>
+          <li>Un tableau pour comparer le score final de l'équipe.</li>
+        </ul></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Le capitaine s'explique</b> : après chaque révélation, le capitaine raconte pourquoi il a choisi ce mot. C'est souvent le meilleur moment de la partie.</li>
+          <li><b>Record de la tablée</b> : on note son meilleur score selon le nombre de joueurs, pour essayer de le battre.</li>
+          <li><b>À la maison sans plateau</b> : 13 mots écrits sur des papiers disposés en cercle, et des doigts levés pour répondre, au signal.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>Mise en place</h3>
+        <p>On pose 12 mots en cercle, numérotés, et un treizième au centre. Un joueur reçoit le rôle de capitaine.</p>
+        <h3>Un tour</h3>
+        <ol>
+          <li>Le capitaine lit le mot du centre.</li>
+          <li>En secret, il choisit le mot du cercle qui lui semble le plus lié au mot du centre.</li>
+          <li>Les autres joueurs essaient, chacun en secret, de choisir le même mot que lui. On ne se parle pas et on ne donne aucun indice.</li>
+          <li>Tout le monde révèle son choix en même temps.</li>
+        </ol>
+        <h3>Points</h3>
+        <ul>
+          <li>Chaque joueur qui a choisi le même mot que le capitaine rapporte une étoile à l'équipe.</li>
+          <li>Le capitaine rapporte aussi une étoile si au moins un joueur l'a trouvé.</li>
+        </ul>
+        <h3>Suite et fin</h3>
+        <p>Le mot choisi par le capitaine prend la place du mot central, et le rôle de capitaine passe au voisin. Le cercle se vide ainsi tour après tour. Quand il ne reste presque plus de mots, on compte les étoiles de l'équipe et on compare avec le tableau de la boîte.</p></section>
+    </div>
+  </div></div>
+</div>
 </main>
 
 <footer class="band"><div class="wrap">La Ludothèque · Les règles sont rédigées pour ce site. Les noms de jeux cités appartiennent à leurs auteurs et éditeurs.</div></footer>
@@ -806,9 +1018,13 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <script src="huit.js"></script>
 <script src="scopa.js"></script>
 <script src="rebond.js"></script>
+<script src="trigon.js"></script>
+<script src="reveries.js"></script>
+<script src="bobard.js"></script>
+<script src="memeidee.js"></script>
 <script>
 {
-  const views=['accueil','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong'];
+  const views=['accueil','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize'];
   const show=()=>{
     let h=location.hash.slice(1);
     if(!views.includes(h))h='accueil';

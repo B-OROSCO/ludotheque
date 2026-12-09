@@ -178,3 +178,61 @@
 .r-screen .t-over h3{color:#ffd23f}
 .r-screen .t-over .btn{background:#ffd23f;color:#0d2b2a}
 @media(max-width:520px){.card.it .it-ic svg{width:22px;height:22px}}
+
+/* ---------- Triangula ---------- */
+:root{--gcell:light-dark(#efe9f7,#2a2540);--gline:light-dark(#d4c9e6,#3d3557)}
+.g-board{display:block;width:100%;max-width:660px;height:auto;cursor:pointer;touch-action:manipulation}
+.g-scores{display:grid;gap:6px;margin-bottom:10px}
+.g-scores div{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.g-scores div.turn{box-shadow:0 0 0 2px #ff8a3d}
+.g-scores i{width:14px;height:14px;border-radius:3px;display:block}
+.g-scores span{color:var(--mut);font-size:13px}
+.g-scores em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.g-tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.g-pc{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:52px;padding:4px;cursor:pointer;display:grid;place-items:center}
+.g-pc svg{width:100%;max-height:44px}
+.g-pc.sel{border-color:#ff8a3d;box-shadow:0 0 0 2px #ff8a3d55}
+.g-pc.used{visibility:hidden}
+/* ---------- jeux d'ambiance sur un écran (Rêveries, Vrai ou Bobard, Même idée) ---------- */
+.d-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(14px,2.5vw,28px);align-items:start}
+.d-main{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.5vw,24px);min-height:360px}
+.d-main h3{font-size:22px}
+.d-in{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);margin:0 8px 8px 0;width:min(100%,220px)}
+#d-clue,#vb-f1,#vb-f2{width:100%;margin-top:6px}
+.d-lab{display:block;font-weight:700;margin:10px 0;color:var(--mut)}
+.d-hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin:12px 0}
+.d-card{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:#ddd;box-shadow:0 6px 14px -6px #0007;display:block}
+.d-card svg{display:block;width:100%;height:100%}
+.d-card.pick{cursor:pointer;transition:transform .15s}
+.d-card.pick:hover:not(:disabled){transform:translateY(-6px)}
+.d-card.mine{opacity:.4;cursor:not-allowed}
+.d-card.res{aspect-ratio:auto}
+.d-card.res svg{aspect-ratio:2/3;height:auto}
+.d-card.teller{box-shadow:0 0 0 4px #ffd23f}
+.d-num{position:absolute;left:8px;top:8px;background:#000a;color:#fff;border-radius:999px;font-weight:800;padding:0 9px;z-index:2}
+.d-cap{background:var(--panel);padding:6px 8px;font-size:13px;display:grid}
+.d-fan{display:flex;justify-content:center;margin-top:18px}
+.d-fan .d-card{width:110px;margin:0 -14px;transform:rotate(calc((var(--i,0) - 2)*6deg))}
+.d-fan .d-card:nth-child(1){--i:0}.d-fan .d-card:nth-child(2){--i:1}.d-fan .d-card:nth-child(3){--i:2}.d-fan .d-card:nth-child(4){--i:3}.d-fan .d-card:nth-child(5){--i:4}
+.d-hide{display:grid;place-items:center;text-align:center;min-height:300px;align-content:center;gap:8px}
+.d-warn{background:#e5383b;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
+.d-big{font:800 22px/1.3 "Baloo 2",sans-serif}
+.d-side{display:flex;flex-direction:column;gap:10px}
+.vb-card{max-width:640px}
+.vb-n{color:var(--mut);font-weight:700;margin:0}
+.vb-ans{display:grid;gap:10px;margin:14px 0}
+.vb-a{display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+.vb-a.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 12%,transparent)}
+.vb-a.ko{border-color:#e5383b;background:color-mix(in srgb,#e5383b 10%,transparent)}
+.vb-bet{display:flex;align-items:center;gap:8px}
+.vb-bet .btn{min-width:44px;padding:6px}
+.vb-bet b{min-width:1.5em;text-align:center;font-size:22px}
+.mi-ring{position:relative;width:min(100%,460px);aspect-ratio:1;margin:14px auto;border-radius:50%;background:color-mix(in srgb,#2a9d8f 14%,transparent)}
+.mi-w{position:absolute;transform:translate(-50%,-50%);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.mi-w span{color:var(--mut);font-size:12px;margin-right:4px}
+.mi-w.gone{opacity:.25;min-width:34px;text-align:center}
+.mi-w.hl{background:#ffd23f;border-color:#e0a800;color:#1a1a22}
+.mi-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2a9d8f;color:#fff;font:800 24px "Baloo 2",sans-serif;padding:10px 20px;border-radius:16px}
+.mi-pick{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){.d-wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.mi-w{font-size:12px;padding:3px 7px}.mi-c{font-size:18px}.g-tray{grid-template-columns:repeat(4,minmax(0,1fr))}.d-hand{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -2,7 +2,7 @@
 
 Site statique de jeux de société : pour chaque jeu, une présentation, les règles, les variantes, le matériel et une version jouable dans le navigateur.
 
-- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`)
+- `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`)
 - `games.css` : styles des versions jouables
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
@@ -12,6 +12,10 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `huit.js` : 8 américain contre 1 à 3 joueurs virtuels
 - `scopa.js` : scopa contre l'ordinateur (40 cartes italiennes)
 - `rebond.js` : « Rebond », jeu original de raquettes dans l'esprit de Pong
+- `trigon.js` : « Triangula », jeu original de pièces triangulaires dans l'esprit de Blokus Trigon
+- `reveries.js` : « Rêveries », jeu original de cartes illustrées dans l'esprit de Dixit (60 illustrations générées par le code)
+- `bobard.js` : « Vrai ou Bobard », jeu original de bluff dans l'esprit de Pigeon Pigeon
+- `memeidee.js` : « Même idée », jeu coopératif original dans l'esprit de 13 mots
 - `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
