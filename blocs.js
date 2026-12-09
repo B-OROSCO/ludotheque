@@ -35,7 +35,9 @@ const cv=$('t-cv'),ctx=cv.getContext('2d');
 let CS=28;
 function size(){
   const vw=Math.min(window.innerWidth,document.documentElement.clientWidth||9999);
-  CS=Math.max(18,Math.min(30,Math.floor((Math.min(vw-56,420))/W),Math.floor((window.innerHeight-200)/H)));
+  const big=document.getElementById('v-blocs').classList.contains('jeu'),mob=vw<=760;
+  const wl=big?(mob?vw-28:vw-560):Math.min(vw-56,420),hl=window.innerHeight-(big?(mob?210:90):200);
+  CS=Math.max(14,Math.min(big?46:30,Math.floor(wl/W),Math.floor(hl/H)));
   const dpr=window.devicePixelRatio||1;
   cv.width=W*CS*dpr;cv.height=H*CS*dpr;cv.style.width=W*CS+'px';cv.style.height=H*CS+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);draw();

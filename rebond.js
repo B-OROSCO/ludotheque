@@ -14,7 +14,7 @@ const cv=$('r-cv'),ctx=cv.getContext('2d');
 const VW=800,VH=480,PH=80,PW=12,BR=8,WIN=11;
 let S,running=false,paused=false,raf=0,last=0,keys={},scale=1,AC=null;
 function beep(f,d){if(!$('r-snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
-function size(){const w=Math.min(cv.parentElement.parentElement.clientWidth||800,900)-12;scale=Math.max(.35,w/VW);const d=window.devicePixelRatio||1;cv.width=VW*scale*d;cv.height=VH*scale*d;cv.style.width=VW*scale+'px';cv.style.height=VH*scale+'px';ctx.setTransform(scale*d,0,0,scale*d,0,0);draw();}
+function size(){const box=cv.parentElement.parentElement.clientWidth||800,big=document.getElementById('v-pong').classList.contains('jeu');const w=big?Math.min(box-12,(window.innerHeight-150)*VW/VH):Math.min(box,900)-12;scale=Math.max(.35,w/VW);const d=window.devicePixelRatio||1;cv.width=VW*scale*d;cv.height=VH*scale*d;cv.style.width=VW*scale+'px';cv.style.height=VH*scale+'px';ctx.setTransform(scale*d,0,0,scale*d,0,0);draw();}
 function reset(){S={l:VH/2,r:VH/2,sc:[0,0],ball:null,serve:Math.random()<.5?-1:1,wait:700,trail:[],mode:$('r-mode').value,flash:0};}
 function serve(){const a=(Math.random()*.6-.3);S.ball={x:VW/2,y:VH/2,vx:Math.cos(a)*330*S.serve,vy:Math.sin(a)*330};}
 function update(dt){

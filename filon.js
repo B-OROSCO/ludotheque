@@ -123,7 +123,8 @@ function hud(){$('f-lv').textContent=S.lv+1;$('f-gm').textContent=`${S.total-S.g
 /* ---------- dessin ---------- */
 function size(){
   const box=cv.parentElement.parentElement.clientWidth||700;
-  T=Math.max(12,Math.min(32,Math.floor(Math.min(box-4,980)/W)));
+  const big=document.getElementById('v-filon').classList.contains('jeu'),mob=window.innerWidth<=760||matchMedia('(pointer:coarse)').matches;
+  T=big?Math.max(10,Math.min(60,Math.floor((box-16)/W),Math.floor((window.innerHeight-(mob?250:170))/H))):Math.max(12,Math.min(32,Math.floor(Math.min(box-4,980)/W)));
   const d=window.devicePixelRatio||1;cv.width=W*T*d;cv.height=H*T*d;cv.style.width=W*T+'px';cv.style.height=H*T+'px';ctx.setTransform(d,0,0,d,0,0);draw();
 }
 function brick(x,y){const X=x*T,Y=y*T;ctx.fillStyle='#b5602c';ctx.fillRect(X,Y,T,T);ctx.fillStyle='#8a4420';const h=T/2;ctx.fillRect(X,Y+h-1,T,2);ctx.fillRect(X+T/2-1,Y,2,h);ctx.fillRect(X+T/4-1,Y+h,2,h);ctx.fillRect(X+3*T/4-1,Y+h,2,h);ctx.fillStyle='#d98a4e';ctx.fillRect(X+2,Y+2,T/2-5,2);ctx.fillRect(X+T/2+2,Y+h+2,T/4-4,2);}

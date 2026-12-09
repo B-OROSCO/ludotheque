@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
 <title>La Ludothèque</title>
 <meta name="claude:search" content="Ludothèque en ligne en français : treize jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, la belote, la scopa, le 8 américain, Dixit et 13 mots. L’accueil ressemble à une étagère de boîtes de jeux colorées, rangées par catégorie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +86,53 @@ label.chk input{width:20px;height:20px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 @media(max-width:820px){.cols,.intro{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.cat{width:100%}.cat .row{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.box .cap span{font-size:13px}.box svg{max-height:160px;object-fit:cover}table{font-size:13px}th,td{padding:6px 4px}}
+/* mode partie : plateau agrandi, plein écran */
+button,.btn,select,a,label{touch-action:manipulation}
+.x-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.x-bar .x-t{font:800 20px/1.1 "Baloo 2",sans-serif;margin-right:auto;display:none}
+.x-bar button{border:0;border-radius:999px;min-height:40px;padding:6px 14px;font-weight:800;cursor:pointer;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;display:inline-flex;align-items:center;gap:6px}
+.x-bar button:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
+.x-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.view.jeu .lid{display:none}
+.view.jeu .x-bar .x-t{display:block}
+.view.jeu .band.play{padding:12px max(2vw,10px) 24px;min-height:100svh}
+.view.jeu .band.play>.wrap{max-width:1680px}
+.band.play.fs{position:fixed;inset:0;z-index:100;overflow:auto;min-height:0!important;padding:10px max(2vw,10px) 16px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.band.play:fullscreen{overflow:auto}
+body.x-lock{overflow:hidden}
+body:has(.view.jeu:not([hidden])) nav.top{position:static}
+.view.jeu .q-board{max-width:min(760px,calc(100svh - 120px))}
+.view.jeu .p-board{max-width:min(940px,calc(100svh - 110px))}
+.view.jeu .g-board{max-width:min(1000px,calc((100svh - 110px)*1.15))}
+.view.jeu .mi-ring{width:min(100%,620px)}
+.view.jeu .d-hand{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media(min-width:900px) and (min-height:640px){
+ .view.jeu .card,.view.jeu .c-slot,.view.jeu .c-back{width:84px;height:121px;border-radius:10px}
+ .view.jeu .card .r{font-size:23px;left:8px;top:5px}.view.jeu .card .s1{font-size:18px;top:30px;left:9px}.view.jeu .card .s2{font-size:46px;right:8px;bottom:6px}
+ .view.jeu .card.it .it-ic svg{width:40px;height:40px}.view.jeu .card.it .it-f{font-size:12px}
+ .view.jeu .c-cols{grid-template-columns:repeat(5,minmax(0,84px));gap:12px}
+ .view.jeu .b-table{grid-template-columns:120px minmax(0,1fr) 120px;grid-template-rows:auto minmax(320px,auto) auto}
+ .view.jeu .b-center{min-height:320px}
+ .view.jeu .b-hand,.view.jeu .s-board{min-height:130px}
+ .view.jeu .b-backs i{width:28px;height:40px}.view.jeu .b-w .b-backs i,.view.jeu .b-e .b-backs i{width:40px;height:28px;margin-top:-28px}
+ .view.jeu .b-w .b-backs i:first-child,.view.jeu .b-e .b-backs i:first-child{margin-top:0}
+}
+@media(max-width:600px){
+ .band{padding:20px 14px}
+ .band.play{padding:12px 8px 18px}
+ nav.top .wrap{padding:6px 10px;gap:4px 10px;flex-wrap:nowrap}
+ .logo{font-size:0;margin-right:0;gap:0}.logo svg{width:28px;height:28px}
+ .links{flex:1;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .links::-webkit-scrollbar{display:none}
+ nav.top a.l{padding:8px 10px;font-size:15px;flex:none}
+ .view.jeu .band.play{padding:8px 6px 16px}
+ .x-bar{margin-bottom:8px}.x-bar .x-t{font-size:17px}.x-bar button{padding:6px 10px;min-height:40px}.x-bar .x-lb{display:none}
+ .q-status{font-size:19px;min-height:0}
+ .q-hand{min-height:0;padding:6px 10px;margin-bottom:8px}
+ .ctl{gap:8px}
+ .btn{padding:9px 14px}
+ .lid p{font-size:15px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="games.css">
@@ -1032,9 +1080,77 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     for(const a of document.querySelectorAll('nav.top a.l'))a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
     window.dispatchEvent(new CustomEvent('view',{detail:h}));
     window.scrollTo(0,0);
+    const cl=document.querySelector('nav.top a.l[aria-current]'),lk=document.querySelector('.links');if(cl&&lk)lk.scrollLeft=cl.offsetLeft-lk.offsetLeft-lk.clientWidth/2+cl.offsetWidth/2;
   };
   window.addEventListener('hashchange',show);
   show();
+}
+
+{
+  /* mode partie : barre d'outils, agrandissement automatique au premier geste, plein écran */
+  const ICO={big:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',small:'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',fs:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9H6v2M16 9h2v2M8 15H6v-2M16 15h2v-2"/></svg>'};
+  const canFs=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+  const cur=()=>document.querySelector('.view:not([hidden])');
+  const nudge=()=>{window.dispatchEvent(new Event('resize'));requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));};
+  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  function sync(){
+    for(const v of document.querySelectorAll('.view')){
+      const bar=v.querySelector('.x-bar');if(!bar)continue;
+      const on=v.classList.contains('jeu'),fs=!!v.querySelector('.band.play.fs');
+      bar.querySelector('[data-x=big]').innerHTML=on?ICO.small+'<span class="x-lb">Réduire</span>':ICO.big+'<span class="x-lb">Agrandir</span>';
+      bar.querySelector('[data-x=fs]').innerHTML=ICO.fs+'<span class="x-lb">'+(fs?'Quitter le plein écran':'Plein écran')+'</span>';
+      bar.querySelector('[data-x=fs]').setAttribute('aria-pressed',fs);
+    }
+  }
+  function setBig(v,on,scroll){
+    if(!v||v.id==='v-accueil')return;
+    if(v.classList.contains('jeu')===on)return;
+    v.classList.toggle('jeu',on);sync();nudge();
+    if(on&&scroll!==false){const p=v.querySelector('.band.play');const top=p.getBoundingClientRect().top+scrollY;window.scrollTo({top:Math.max(0,top),behavior:'instant'});}
+  }
+  function setFs(v,on){
+    const p=v&&v.querySelector('.band.play');if(!p)return;
+    if(on){
+      setBig(v,true,false);p.classList.add('fs');document.body.classList.add('x-lock');
+      if(canFs&&!fsEl()){const r=(p.requestFullscreen||p.webkitRequestFullscreen).call(p,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}
+    }else{
+      p.classList.remove('fs');document.body.classList.remove('x-lock');
+      if(fsEl()){const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{});}
+    }
+    sync();nudge();
+  }
+  for(const v of document.querySelectorAll('.view')){
+    const w=v.querySelector('.band.play>.wrap');if(!w)continue;
+    const t=v.querySelector('h1');
+    const bar=document.createElement('div');bar.className='x-bar';
+    bar.innerHTML='<span class="x-t"></span><button type="button" data-x="big"></button><button type="button" data-x="fs"></button>';
+    bar.querySelector('.x-t').textContent=t?t.textContent:'';
+    bar.querySelector('[data-x=big]').title='Agrandir ou réduire la zone de jeu';
+    bar.querySelector('[data-x=fs]').title='Afficher le jeu en plein écran';
+    w.prepend(bar);
+    bar.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.x==='big'){const on=!v.classList.contains('jeu');if(!on)setFs(v,false);setBig(v,on);}
+      else setFs(v,!v.querySelector('.band.play.fs'));
+    });
+  }
+  sync();
+  /* une partie commence : premier geste dans la zone de jeu */
+  const start=e=>{
+    const p=e.target.closest&&e.target.closest('.band.play');if(!p||e.target.closest('.x-bar'))return;
+    if(e.type==='keydown'&&(e.target.closest('input,textarea,select')||!/^(Arrow|Enter| |Space)/.test(e.key)))return;
+    if(e.type==='click'&&!e.target.closest('button,canvas,svg,.card,.q-cell,.d-card,input,label'))return;
+    const v=p.closest('.view');if(v.dataset.auto==='done')return;
+    v.dataset.auto='done';setTimeout(()=>setBig(v,true),0);
+  };
+  document.addEventListener('click',start,true);
+  document.addEventListener('keydown',start,true);
+  const offFs=()=>{if(!fsEl()){const p=document.querySelector('.band.play.fs');if(p&&canFs){p.classList.remove('fs');document.body.classList.remove('x-lock');sync();nudge();}}};
+  document.addEventListener('fullscreenchange',()=>{offFs();nudge();});
+  document.addEventListener('webkitfullscreenchange',()=>{offFs();nudge();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.querySelector('.band.play.fs');if(p&&!fsEl())setFs(p.closest('.view'),false);}});
+  window.addEventListener('view',()=>{for(const v of document.querySelectorAll('.view.jeu'))if(v!==cur()){const p=v.querySelector('.band.play.fs');if(p)setFs(v,false);v.classList.remove('jeu');delete v.dataset.auto;}sync();});
+  window.__xmode={setBig,setFs};
 }
 </script>
 </body>
