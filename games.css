@@ -531,3 +531,102 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
 .bg-dot.w{background:#f4ede0}.bg-dot.k{background:#2a1a12;border-color:#000}
 .view.jeu .bg-board svg{max-height:calc(100svh - 110px)}
 @media(max-width:860px){.bg-wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Plateaux : awalé, échecs, Cascade (puissance 4) ----------
+   .pz-wrap : plateau + panneau. --r = largeur / hauteur du plateau, pour qu'il tienne en hauteur dans l'écran.
+   .pz-col : panneau sous le plateau (awalé, plateau très large). */
+.pz-wrap{display:flex;gap:clamp(16px,3vw,36px);align-items:flex-start}
+.pz-board{flex:1 1 0;min-width:0;max-width:min(720px,calc(76svh*var(--r)));position:relative}
+.pz-board svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;outline:none}
+.pz-side{flex:0 1 340px;min-width:260px}
+.pz-side .ctl{margin-top:10px}
+.pz-score{display:grid;gap:8px;margin:0 0 6px}
+.pz-pl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.pz-pl.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.pz-pl small{font-weight:600;color:var(--mut)}
+.pz-dot{width:20px;height:20px;border-radius:50%;display:inline-block;border:2px solid #0004}
+.pz-tot{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.pz-col{flex-direction:column;align-items:stretch}
+.pz-col .pz-board{max-width:min(980px,calc(62svh*var(--r)));width:100%;margin:0 auto;flex:none}
+.pz-col .pz-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;min-width:0;flex:none;max-width:980px;width:100%;margin:0 auto}
+.pz-col .pz-side>.q-status,.pz-col .pz-side>.pz-score{grid-column:1}
+.pz-col .pz-side>.ctl,.pz-col .pz-side>.q-legend{grid-column:2}
+.pz-col .pz-side>.q-status{grid-row:1}.pz-col .pz-side>.pz-score{grid-row:2/5}
+.view.jeu .pz-board{max-width:calc((100svh - 110px)*var(--r))}
+.view.jeu .pz-col .pz-board{max-width:calc((100svh - 330px)*var(--r))}
+.view.jeu .pz-side .q-legend,.view.jeu #aw-app~.note,.view.jeu #ec-app~.note,.view.jeu #ca-app~.note{display:none}
+@media(max-width:860px){
+ .pz-wrap{flex-direction:column;align-items:stretch;gap:12px}
+ .pz-board{max-width:min(100%,calc(70svh*var(--r)));width:100%;margin:0 auto;flex:none}
+ .pz-side{min-width:0;flex:none}
+ .pz-col .pz-side{grid-template-columns:minmax(0,1fr)}
+ .pz-col .pz-side>*{grid-column:1!important;grid-row:auto!important}
+ .view.jeu .pz-board{max-width:min(100%,calc((100svh - 290px)*var(--r)))}
+ .view.jeu .pz-col .pz-board{max-width:100%}
+ .view.jeu .pz-l{display:none}
+ .view.jeu .pz-side .ctl{flex-wrap:nowrap}
+ .view.jeu .pz-side .ctl>*{flex:1 1 0;min-width:0}
+ .view.jeu .pz-side select{text-overflow:ellipsis}
+ .view.jeu .pz-tot,.view.jeu .pz-pl small{display:none}
+ .view.jeu .pz-side .q-status{font-size:18px;min-height:0;margin-bottom:6px}
+ .view.jeu .pz-pl{padding:4px 10px}
+ .view.jeu .pz-score{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ .view.jeu .pz-side .ctl{margin-top:6px;gap:6px}
+ .view.jeu .pz-side .btn{min-height:38px;padding:6px 12px}
+ .view.jeu .pz-side select{min-height:38px;padding:4px 8px;font-size:15px}
+}
+/* téléphone couché : plateau à gauche, panneau à droite */
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu .pz-wrap,.view.jeu .pz-col{flex-direction:row;align-items:flex-start}
+ .view.jeu .pz-board,.view.jeu .pz-col .pz-board{max-width:calc((100svh - 64px)*var(--r));flex:1 1 auto;margin:0}
+ .view.jeu .pz-col .pz-board{max-width:calc((100svh - 64px)*var(--r))}
+ .view.jeu .pz-side,.view.jeu .pz-col .pz-side{display:block;flex:0 1 300px;min-width:200px}
+ .view.jeu .pz-side .q-status{font-size:16px;min-height:0;margin-bottom:4px}
+ .view.jeu .pz-pl{padding:3px 8px}
+ .view.jeu .pz-side .btn,.view.jeu .pz-side select{min-height:34px;padding:4px 10px;font-size:14px}
+ .view.jeu .pz-l,.view.jeu .pz-tot,.view.jeu .ec-taken{display:none}
+ .view.jeu .pz-side .ctl{margin-top:6px;gap:6px}
+ .view.jeu .pz-side .pz-opts{display:grid;grid-template-columns:1fr 1fr}
+ .view.jeu .pz-side .pz-opts select{min-width:0;text-overflow:ellipsis}
+ .view.jeu .pz-score{gap:4px}
+ .view.jeu .pz-pl{font-size:14px}
+}
+/* boîtes et couvercles */
+.baw{background:#7a4a24}.bec{background:#2f4a3a}.bp4{background:#4a3468}
+.law{background:#7a4a24}.lec{background:#2f4a3a}.lp4{background:#4a3468}
+/* awalé */
+.aw-pit.can{cursor:pointer}
+.aw-pit.can .aw-hole{stroke:#ffd23f;stroke-width:3}
+.aw-pit.can:hover .aw-hole{fill:#6e4724}
+.aw-n{font:800 22px Nunito,sans-serif;fill:#fff3df;pointer-events:none}
+.aw-g{font-size:30px;fill:#ffd23f;paint-order:stroke;stroke:#3a2412;stroke-width:5px}
+/* Cascade */
+.ca-win{animation:bs-p 1.2s ease-in-out infinite}
+/* échecs */
+.ec-pc.w{fill:#fbf7ee;stroke:#2b2118;stroke-width:3.5;stroke-linejoin:round}
+.ec-pc.k{fill:#2f2722;stroke:#0d0906;stroke-width:3.5;stroke-linejoin:round}
+.ec-pc.w .ec-eye{fill:#2b2118;stroke:none}.ec-pc.k .ec-eye{fill:#fbf7ee;stroke:none}
+.ec-pc .ec-cut{fill:none}.ec-pc.k .ec-cut{stroke:#fbf7ee}
+.ec-co{font:800 17px Nunito,sans-serif;pointer-events:none}
+.ec-taken{display:grid;gap:2px;margin-bottom:6px}
+.ec-taken div{display:flex;flex-wrap:wrap;align-items:center}
+.ec-taken div:empty{display:none}
+.ec-taken svg{width:22px;height:22px;margin-right:-6px}
+.ec-taken b{margin-left:12px;font-size:14px;color:var(--mut)}
+.ec-moves{margin:0;padding:6px 10px 6px 2.6em;max-height:190px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:15px;columns:2;column-gap:20px;min-height:44px}
+.ec-moves li{break-inside:avoid}
+.ec-moves span{font-weight:700;margin-right:6px}
+.ec-promo{position:absolute;inset:0;display:grid;place-content:center;background:#0008;border-radius:6px;text-align:center;color:#fff}
+.ec-promo[hidden]{display:none}
+.ec-promo p{margin:0 0 10px;font-weight:800;font-size:18px}
+.ec-promo div{display:flex;gap:10px;justify-content:center}
+.ec-promo button{width:min(18vw,90px);aspect-ratio:1;border:0;border-radius:14px;background:#eef0d8;cursor:pointer;padding:6px}
+.ec-promo button svg{width:100%;height:100%}
+@media(max-width:860px){.ec-moves{max-height:120px}}
+/* en mode partie sur petit écran : coups joués sur une seule ligne qui défile */
+@media(max-width:860px),(orientation:landscape) and (max-height:520px){
+ .view.jeu .ec-moves{columns:auto;display:flex;overflow-x:auto;white-space:nowrap;min-height:0;max-height:none;padding:4px 10px;list-style:none;gap:10px}
+ .view.jeu .ec-moves li{display:inline;flex:none}
+ .view.jeu .ec-moves li::before{content:attr(value) ". ";color:var(--mut)}
+ .view.jeu .ec-moves:empty{display:none}
+}
