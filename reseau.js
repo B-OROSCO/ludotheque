@@ -26,13 +26,25 @@ const store={
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 
+/* Une salle de jeu.
+   - Le relais (api/salle.php ou serveur-local.py) annonce les arrivées et sert à la mise en relation.
+   - Dès que possible, les deux appareils ouvrent une liaison directe (WebRTC) et s'échangent les coups
+     sans passer par le serveur. Si elle ne s'ouvre pas, ou se coupe, les coups passent par le relais.
+   - Chaque appareil garde le journal des coups (localStorage) : recharger la page rejoue la partie,
+     et les deux journaux se complètent à chaque nouvelle liaison. */
+const STUN=[{urls:'stun:stun.l.google.com:19302'}];
 class Salle{
-  constructor(info,h){
+  constructor(info,h,srv){
     Object.assign(this,info);
-    this.h=h;this.vu=0;this.miens=new Set();this.actif=true;this.joueurs=[];this.arrives=0;this.pret=false;
-    this.file=Promise.resolve();this.ok=true;
+    this.h=h;this.vu=0;this.actif=true;this.joueurs=[];this.arrives=0;this.pret=false;this.rattrape=false;
+    this.file=Promise.resolve();this.ok=true;this.msg='';
+    this.journal=store.get('journal-'+this.code)||[];this.ids=new Set(this.journal.map(e=>e._id));
+    this.p2p=this.places===2&&typeof RTCPeerConnection==='function';
+    this.ice=srv==='local'?[]:STUN; // en réseau local, pas besoin de serveur extérieur
+    this.pc=null;this.dc=null;this.attente=new Map();
     this.boucle();
   }
+  get direct(){return !!(this.dc&&this.dc.readyState==='open');}
   async boucle(){
     while(this.actif){
       try{
@@ -40,38 +52,117 @@ class Salle{
         if(!this.actif)return;
         this.joueurs=r.joueurs;
         for(const c of r.coups){if(c.n<=this.vu)continue;this.vu=c.n;this.traiter(c);}
+        if(!this.rattrape){this.rattrape=true;if(this.pret)this.saluer();}
         this.etat(true);
       }catch(e){
         if(!this.actif)return;
         if(e.statut===404){this.etat(false,'Cette partie n’existe plus.');this.actif=false;return;}
         this.etat(false,'Connexion perdue, nouvel essai…');
       }
-      await pause(document.hidden?4000:900);
+      await pause(document.hidden?4000:this.direct?3000:900);
     }
   }
-  etat(ok,msg){const ch=this.ok!==ok||msg;this.ok=ok;this.msg=ok?'':msg;if(ch||ok)this.h.maj&&this.h.maj(this);}
+  etat(ok,msg){this.ok=ok;this.msg=ok?'':msg;this.h.maj&&this.h.maj(this);}
   traiter(c){
     const d=c.data||{};
     if(d.sys==='arrivee'){
       this.arrives++;
-      if(!this.pret&&this.arrives>=this.places){this.pret=true;this.h.debut&&this.h.debut(this);}
+      if(!this.pret&&this.arrives>=this.places){
+        this.pret=true;this.h.debut&&this.h.debut(this);
+        for(const e of this.journal)this.jouerCoup(e); // rechargement : on rejoue la partie
+        if(this.rattrape)this.saluer();
+      }
       return;
     }
-    if(d._id&&this.miens.has(d._id))return; // coup déjà appliqué sur cet appareil
-    try{this.h.coup&&this.h.coup(d,c.place,this);}catch(e){console.error(e);}
+    if(d.sig){if(this.rattrape&&c.place!==this.place)this.signal(d,c.place);return;} // signaux anciens ignorés
+    this.recevoir({_id:d._id,place:c.place,data:d});
   }
-  /* à appeler après avoir appliqué le coup localement */
-  envoyer(data){
-    const d={...data,_id:uid()};this.miens.add(d._id);
+  jouerCoup(e){try{this.h.coup&&this.h.coup(e.data,e.place,this);}catch(x){console.error(x);}}
+  noter(e){this.journal.push(e);this.ids.add(e._id);store.set('journal-'+this.code,this.journal);}
+  recevoir(e){
+    if(!e||!e._id||this.ids.has(e._id))return; // déjà joué sur cet appareil
+    this.noter(e);
+    if(this.pret)this.jouerCoup(e);
+  }
+  poster(data){
     this.file=this.file.then(async()=>{
       for(let t=0;this.actif;t++){
-        try{await req('jouer',{code:this.code,cle:this.cle,data:d});this.etat(true);return;}
+        try{await req('jouer',{code:this.code,cle:this.cle,data});return;}
         catch(e){if(!e.reseau){this.etat(false,e.message);return;}this.etat(false,'Envoi du coup… nouvel essai');await pause(Math.min(8000,800*(t+1)));}
       }
     });
   }
+  /* à appeler après avoir appliqué le coup localement */
+  envoyer(data){
+    const d={...data,_id:uid()},e={_id:d._id,place:this.place,data:d};
+    this.noter(e);
+    if(this.direct){
+      try{
+        this.dc.send(JSON.stringify({e}));
+        this.attente.set(e._id,setTimeout(()=>{this.attente.delete(e._id);this.poster(d);},4000)); // sans accusé : relais
+        return;
+      }catch(x){}
+    }
+    this.poster(d);
+  }
+  /* ---------- liaison directe ---------- */
+  saluer(){
+    if(!this.p2p||!this.actif)return;
+    this.nonce=uid();
+    this.poster({sig:'salut',id:this.nonce});
+  }
+  signal(d,place){
+    if(d.sig==='salut'){
+      if(this.place===0)this.offrir(d.id);
+      else if(place===0)this.saluer();
+    }else if(d.sig==='offre'&&d.pour===this.nonce)this.repondre(d);
+    else if(d.sig==='reponse'&&this.pc&&d.pour===this.offreId)
+      this.pc.setRemoteDescription({type:'answer',sdp:d.sdp}).catch(()=>{});
+  }
+  nouveauPc(){
+    if(this.pc)try{this.pc.close();}catch(x){}
+    const pc=new RTCPeerConnection({iceServers:this.ice});
+    pc.onconnectionstatechange=()=>{if(pc===this.pc&&/failed|closed/.test(pc.connectionState)){this.dc=null;this.etat(this.ok,this.msg);}};
+    this.pc=pc;return pc;
+  }
+  async sdpComplet(pc){ // on attend les candidats (au plus 3 s) pour tout envoyer en un message
+    if(pc.iceGatheringState!=='complete')await new Promise(ok=>{const t=setTimeout(ok,3000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});
+    return pc.localDescription.sdp;
+  }
+  async offrir(pour){
+    try{
+      const pc=this.nouveauPc();
+      this.canal(pc.createDataChannel('jeu'));
+      await pc.setLocalDescription(await pc.createOffer());
+      const sdp=await this.sdpComplet(pc);
+      if(pc!==this.pc)return;
+      this.offreId=uid();
+      this.poster({sig:'offre',pour,id:this.offreId,sdp});
+    }catch(x){console.warn('Liaison directe impossible',x);}
+  }
+  async repondre(d){
+    try{
+      const pc=this.nouveauPc();
+      pc.ondatachannel=e=>this.canal(e.channel);
+      await pc.setRemoteDescription({type:'offer',sdp:d.sdp});
+      await pc.setLocalDescription(await pc.createAnswer());
+      const sdp=await this.sdpComplet(pc);
+      if(pc!==this.pc)return;
+      this.poster({sig:'reponse',pour:d.id,sdp});
+    }catch(x){console.warn('Liaison directe impossible',x);}
+  }
+  canal(dc){
+    dc.onopen=()=>{this.dc=dc;dc.send(JSON.stringify({j:this.journal}));this.etat(this.ok,this.msg);};
+    dc.onclose=()=>{if(this.dc===dc){this.dc=null;this.etat(this.ok,this.msg);}};
+    dc.onmessage=ev=>{
+      let m;try{m=JSON.parse(ev.data);}catch(x){return;}
+      if(Array.isArray(m.j))for(const e of m.j)this.recevoir(e); // les journaux se complètent
+      if(m.e){this.recevoir(m.e);try{dc.send(JSON.stringify({ok:m.e._id}));}catch(x){}}
+      if(m.ok&&this.attente.has(m.ok)){clearTimeout(this.attente.get(m.ok));this.attente.delete(m.ok);}
+    };
+  }
   nom(p){const j=this.joueurs[p];return j?j.nom:'Joueur '+(p+1);}
-  fermer(){this.actif=false;}
+  fermer(){this.actif=false;if(this.pc)try{this.pc.close();}catch(x){}this.dc=null;}
 }
 
 const codeDuLien=vue=>{const m=location.hash.match(/^#([a-z]+)\/([A-Za-z]{4})$/);return m&&m[1]===vue?m[2].toUpperCase():null;};
@@ -81,22 +172,24 @@ const majLien=(vue,code)=>{try{history.replaceState(null,'','#'+vue+(code?'/'+co
 /* Panneau « jouer à distance » : créer ou rejoindre une partie.
    o = {vue, places, opts():options de la partie, debut(salle), coup(data,place,salle), fin()} */
 function panneau(el,o){
-  let salle=null,erreur='';
+  let salle=null,erreur='',srv=null;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   el.classList.add('n-pan');
   async function dessiner(){
     if(salle){
       const s=salle,attente=!s.pret;
       const ls=Array.from({length:s.places},(_,i)=>`<li class="${s.joueurs[i]?'':'vide'}${i===s.place?' moi':''}">${s.joueurs[i]?esc(s.nom(i))+(i===s.place?' (vous)':''):'en attente…'}</li>`).join('');
-      el.innerHTML=`<div class="n-tete"><span>Partie</span><b class="n-code">${s.code}</b>${s.ok?'':`<em class="n-err">${esc(s.msg)}</em>`}</div>
+      const html=`<div class="n-tete"><span>Partie</span><b class="n-code">${s.code}</b>${s.ok?'':`<em class="n-err">${esc(s.msg)}</em>`}${s.pret?`<em class="n-lia${s.direct?' on':''}">${s.direct?'Liaison directe':'Via le serveur'}</em>`:''}</div>
         ${attente?`<p class="n-txt">Donnez ce code, ou envoyez le lien, à ${s.places>2?'vos adversaires':'votre adversaire'} :</p>
         <div class="n-lien"><input readonly value="${esc(lien(o.vue,s.code))}" aria-label="Lien de la partie"><button class="btn alt" data-a="copier">${navigator.share?'Partager':'Copier'}</button></div>`:''}
         <ol class="n-joueurs">${ls}</ol>
         <button class="btn alt" data-a="quitter">Quitter la partie</button>`;
+      if(html!==el.dataset.h){el.innerHTML=html;el.dataset.h=html;}
       return;
     }
+    el.dataset.h='';
     el.innerHTML='<p class="n-txt">Recherche du serveur de parties…</p>';
-    const srv=await verifier();
+    srv=await verifier();
     if(salle)return;
     if(!srv){el.innerHTML='<p class="n-txt">Le jeu à distance fonctionne sur le site publié, ou sur un réseau local avec le petit serveur <code>serveur-local.py</code> lancé sur un ordinateur. Ici, aucun serveur de parties n’est joignable.</p>';return;}
     el.innerHTML=`<p class="n-txt">${srv==='local'?'Réseau local : les appareils du même Wi-Fi peuvent rejoindre la partie.':'Chaque joueur joue depuis son propre appareil, où qu’il soit.'}</p>
@@ -110,12 +203,13 @@ function panneau(el,o){
   const nom=()=>{const i=el.querySelector('input[id^=n-nom]');const v=i?i.value.trim():store.get('nom')||'';store.set('nom',v);return v;};
   function entrer(info){
     store.set('salle-'+info.code,{cle:info.cle});
-    salle=new Salle(info,{maj:dessiner,debut:s=>{dessiner();o.debut(s);},coup:o.coup});
+    salle=new Salle(info,{maj:dessiner,debut:s=>{dessiner();o.debut(s);},coup:o.coup},srv);
     o.entree&&o.entree(salle);
     majLien(o.vue,info.code);dessiner();
   }
   async function creer(){
     erreur='';
+    srv=await verifier();
     try{entrer(await req('creer',{jeu:o.vue,places:o.places||2,nom:nom(),opts:o.opts?o.opts():{}}));}
     catch(e){erreur=e.message;dessiner();}
   }
@@ -124,6 +218,7 @@ function panneau(el,o){
     if(!/^[A-Z]{4}$/.test(code)){erreur='Le code fait 4 lettres.';dessiner();return;}
     if(salle&&salle.code===code)return;
     quitter(true);
+    srv=await verifier();
     const m=store.get('salle-'+code);
     try{
       const info=await req('rejoindre',{code,nom:nom(),cle:m&&m.cle});

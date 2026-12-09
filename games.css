@@ -259,3 +259,5 @@
 .n-joueurs{margin:0 0 10px;padding-left:1.4em;font-weight:700}
 .n-joueurs li.vide{color:var(--mut);font-weight:600;font-style:italic}
 .n-joueurs li.moi{color:var(--ink)}
+.n-lia{font-style:normal;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.n-lia.on{color:#11694c;border-color:#11694c}

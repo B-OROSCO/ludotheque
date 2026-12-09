@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') exit;
 
 const DUREE = 86400;          // une salle vit 24 h après sa dernière activité
 const MAX_COUPS = 3000;
-const MAX_DONNEE = 8192;
+const MAX_DONNEE = 16384;  // une description WebRTC tient en quelques Ko
 const LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 $DIR = __DIR__ . '/salles';

@@ -44,6 +44,8 @@ Pour relancer un déploiement à la main : onglet **Actions > Déploiement sur L
 
 Dans Les Seize et Galets, choisir **« À distance, chacun son appareil »**, puis **Créer une partie** : un code de 4 lettres et un lien s'affichent. L'adversaire ouvre le lien (ou tape le code) sur son téléphone ou son ordinateur. Recharger la page remet la partie en l'état.
 
+Liaison directe : dès que les deux appareils sont là, ils tentent une liaison pair-à-pair (WebRTC) et s'envoient les coups directement, sans passer par le serveur (pastille « Liaison directe »). Le serveur ne sert alors qu'à la mise en relation. Si la liaison ne s'ouvre pas (certains réseaux la bloquent) ou se coupe, les coups passent par le serveur (« Via le serveur »), sans rien perdre : chaque appareil garde le journal de la partie et les journaux se complètent. Sur le site publié, la mise en relation utilise le serveur STUN public de Google pour traverser les box ; en réseau local, aucun serveur extérieur n'est contacté.
+
 Sur le site publié, les coups passent par `api/salle.php` (PHP, déjà fourni par l'hébergement LWS). Le dossier `api/salles/` est créé automatiquement et fermé à la lecture directe.
 
 ### Mode réseau local (sans internet)

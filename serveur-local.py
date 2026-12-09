@@ -16,7 +16,7 @@ from urllib.parse import urlparse, parse_qs
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 RACINE = os.path.dirname(os.path.abspath(__file__))
 LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-MAX_COUPS, MAX_DONNEE, DUREE = 3000, 8192, 86400
+MAX_COUPS, MAX_DONNEE, DUREE = 3000, 16384, 86400
 
 salles = {}
 verrou = threading.Lock()
