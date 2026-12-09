@@ -58,3 +58,7 @@ python3 serveur-local.py
 ```
 
 (sous Windows : double-clic sur `serveur-local.bat`). Le programme affiche une adresse du type `http://192.168.1.20:8000` : l'ouvrir sur les autres appareils du même Wi-Fi, puis créer et rejoindre la partie comme en ligne. Aucune donnée ne sort du réseau local. Si le pare-feu demande l'autorisation, l'accepter pour les réseaux privés.
+
+## Application (PWA)
+
+Le site s'installe comme une application (Android, iPhone, ordinateur) : `manifest.json`, icônes dans `icones/`, `app.js` (enregistrement et invitation à installer) et `sw.js` (hors ligne). Le service worker va d'abord au réseau puis garde une copie de chaque fichier pour jouer hors ligne ; il ne touche jamais à `api/` ni aux `.php` (jeu à distance). Pour forcer le renouvellement complet du cache, changer `VERSION` dans `sw.js`. Un nouveau jeu `.js` est mis en cache automatiquement à la première visite ; l'ajouter aussi à la liste `BASE` de `sw.js` pour qu'il soit disponible hors ligne dès l'installation.

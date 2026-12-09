@@ -1,6 +1,6 @@
 /* ---------- Les Seize (Quarto) ---------- */
 .q-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
-.q-board{aspect-ratio:1;max-width:560px;width:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4c62c4,#2c3f93 70%);padding:9%;box-shadow:inset 0 -10px 0 #1f2d6e,0 14px 24px -12px #0006;position:relative}
+.q-board{aspect-ratio:1;max-width:560px;width:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4c62c4,#2c3f93 70%);padding:13%;box-shadow:inset 0 -10px 0 #1f2d6e,0 14px 24px -12px #0006;position:relative}
 .q-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4%;width:100%;height:100%;transform:rotate(0deg)}
 .q-cell{border:0;padding:0;border-radius:50%;background:#22337a;box-shadow:inset 0 4px 8px #0007;cursor:pointer;position:relative;aspect-ratio:1;display:grid;place-items:center}
 .q-cell:hover:not(:disabled){background:#33479a}
@@ -299,3 +299,56 @@
 .n-joueurs li.moi{color:var(--ink)}
 .n-lia{font-style:normal;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
 .n-lia.on{color:#11694c;border-color:#11694c}
+
+/* ---------- Mobile : Les Seize en mode partie / plein écran ----------
+   Tout tient sur un écran de téléphone : plateau, pièce à poser et réserve. */
+@media(max-width:760px) and (orientation:portrait){
+ .view.jeu .q-wrap{gap:10px}
+ .view.jeu .q-board{width:min(100%,calc(100svh - 300px));min-width:220px;max-width:none;margin:0 auto}
+ .view.jeu .q-side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+ .view.jeu .q-status{grid-column:2;grid-row:1;font-size:17px;min-height:0;margin:0}
+ .view.jeu .q-hand{grid-column:1;grid-row:1;min-height:0;margin:0;padding:4px 8px;border-radius:12px}
+ .view.jeu .q-hand>div:last-child{display:none}
+ .view.jeu .q-hand svg,.view.jeu .q-hand .ph{width:34px;height:48px}
+ .view.jeu .q-side h3,.view.jeu .q-legend{display:none}
+ .view.jeu .q-res{grid-column:1/-1;gap:4px;margin:0}
+ .view.jeu .q-pc{padding:2px 0;min-height:0;border-radius:8px}
+ .view.jeu .q-pc svg{max-height:min(48px,6.5svh);width:auto;max-width:100%}
+ .view.jeu .q-side .ctl,.view.jeu #q-net{grid-column:1/-1}
+ .view.jeu #q-app~.note{display:none}
+}
+/* téléphone couché : plateau à gauche, pièces à droite */
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu .band.play{padding-top:6px;padding-bottom:8px}
+ .view.jeu .x-bar{margin-bottom:4px}
+ .view.jeu .q-wrap{grid-template-columns:auto minmax(0,1fr);gap:16px}
+ .view.jeu .q-board{width:calc(100svh - 70px);max-width:none}
+ .view.jeu .q-status{font-size:17px;min-height:0;margin-bottom:6px}
+ .view.jeu .q-hand{min-height:0;padding:4px 10px;margin-bottom:6px}
+ .view.jeu .q-hand svg,.view.jeu .q-hand .ph{width:30px;height:42px}
+ .view.jeu .q-side h3,.view.jeu .q-legend{display:none}
+ .view.jeu .q-res{gap:4px;margin-bottom:8px}
+ .view.jeu .q-pc{padding:2px 0;min-height:0}
+ .view.jeu .q-pc svg{max-height:13svh;width:auto;max-width:100%}
+ .view.jeu #q-app~.note{display:none}
+}
+
+/* ---------- Application installée ---------- */
+.app-inv{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;width:min(460px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 30px -10px #0006}
+.app-inv img{width:40px;height:40px;border-radius:10px;flex:none}
+.app-inv p{margin:0;flex:1;font-size:14px;line-height:1.35}
+.app-inv p svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-inv .app-ok{border:0;border-radius:999px;min-height:40px;padding:6px 16px;font-weight:800;background:#c8102e;color:#fff;cursor:pointer}
+.app-inv .app-x{border:0;background:none;color:var(--mut);font-size:24px;line-height:1;width:40px;height:40px;cursor:pointer;flex:none}
+/* dans l'application, le plein écran du navigateur n'existe pas toujours : le mode overlay prend le relais */
+html.appli body{overscroll-behavior-y:none}
+html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
+
+/* ---------- Mobile : tous les jeux en mode partie ---------- */
+@media(max-width:760px){.view.jeu .band.play .note{display:none}}
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu .band.play{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:8px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .view.jeu .x-bar{margin-bottom:4px}.view.jeu .x-bar .x-t{font-size:16px}
+ .view.jeu .x-bar button{min-height:34px;padding:4px 10px}.view.jeu .x-bar .x-lb{display:none}
+ .view.jeu .band.play .note{display:none}
+}
