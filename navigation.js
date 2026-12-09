@@ -22,7 +22,10 @@
     yams:{kw:'dés hasard combinaisons feuille de score yahtzee contre l’ordinateur'},
     backgammon:{kw:'dés plateau course stratégie jacquet trictrac contre l’ordinateur'},
     bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur'},
-    lemmings:{alias:'Pioupious',kw:'réflexion casse-tête poussins niveaux solo creuser construire'}
+    lemmings:{alias:'Pioupious',kw:'réflexion casse-tête poussins niveaux solo creuser construire'},
+    awale:{kw:'awélé oware wari mancala semailles graines afrique calcul réflexion contre l’ordinateur'},
+    echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur'},
+    puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'}
   };
   const CHIPS=['réflexion','coopératif','bluff','rapidité','équipes','contre l’ordinateur','à distance'];
   const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ');
