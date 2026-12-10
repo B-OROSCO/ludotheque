@@ -4,7 +4,7 @@
    tout seul dans les menus et la recherche ; EXTRA ne fait qu'ajouter des mots-clés ou corriger une valeur. */
 (function(){
   const EXTRA={
-    quarto:{alias:'Les Seize',kw:'abstrait logique réflexion pièces alignement contre l’ordinateur à distance en ligne'},
+    quarto:{alias:'Les Seize',kw:'abstrait logique réflexion pièces alignement contre l’ordinateur à distance en ligne différé compte'},
     pente:{alias:'Galets',kw:'alignement captures gomoku réflexion pierres contre l’ordinateur à distance en ligne'},
     trigon:{alias:'Triangula',kw:'placement territoire triangles pièces réflexion contre l’ordinateur'},
     sheep:{alias:'Transhumance',kw:'tuiles territoire moutons hexagones réflexion contre l’ordinateur'},
@@ -24,7 +24,7 @@
     bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur'},
     lemmings:{alias:'Pioupious',kw:'réflexion casse-tête poussins niveaux solo creuser construire'},
     awale:{kw:'awélé oware wari mancala semailles graines afrique calcul réflexion contre l’ordinateur'},
-    echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur'},
+    echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur en ligne différé compte'},
     puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'}
   };
   const CHIPS=['réflexion','coopératif','bluff','rapidité','équipes','contre l’ordinateur','à distance'];
