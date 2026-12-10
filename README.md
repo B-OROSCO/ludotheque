@@ -4,6 +4,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 
 - `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`, `#sheep`, `#sudoku`, `#yams`, `#backgammon`)
 - `games.css` : styles des versions jouables
+- `accueil.js` : mise en page de l'accueil (jeu à la une, « Reprendre » = derniers jeux ouverts sur l'appareil, nouveautés, tous les jeux en vignettes triables, sans défilement horizontal). Les boîtes restent écrites dans `index.html` par catégorie, car `navigation.js` y lit le catalogue. Pour un nouveau jeu, ajouter son id en tête de `NOUVEAUTES`.
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
 - `blocs.js` : « Empilo », jeu original de blocs qui tombent
