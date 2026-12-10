@@ -443,6 +443,14 @@ body.x-lock{overflow:hidden}
   </div></div>
 </div>
 
+<!-- ============ MES PARTIES (comptes, parties en différé) ============ -->
+<div class="view" id="v-parties" hidden>
+  <header class="band lid lcp"><div class="wrap">
+    <div><h1>Mes parties</h1><p>Jouez en différé : chacun joue son coup quand il veut, la partie reste gardée sur le site. Pour l'instant avec Les Seize (Quarto) et les échecs.</p></div>
+  </div></header>
+  <div class="band"><div class="wrap"><div id="cp-app"></div></div></div>
+</div>
+
 <!-- ============ QUARTO ============ -->
 <div class="view" id="v-quarto" hidden>
   <header class="band lid lq"><div class="wrap">
@@ -1870,6 +1878,7 @@ body.x-lock{overflow:hidden}
 
 <script src="navigation.js"></script>
 <script src="reseau.js"></script>
+<script src="comptes.js"></script>
 <script src="quarto.js"></script>
 <script src="belote.js"></script>
 <script src="blocs.js"></script>
@@ -1897,7 +1906,7 @@ body.x-lock{overflow:hidden}
 <script src="cascade.js"></script>
 <script>
 {
-  const views=['accueil','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','backgammon','bomberman','lemmings','awale','echecs','puissance4','quiestce','navale','poker'];
+  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','backgammon','bomberman','lemmings','awale','echecs','puissance4','quiestce','navale','poker'];
   const show=()=>{
     let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';

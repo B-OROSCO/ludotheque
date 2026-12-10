@@ -81,29 +81,35 @@ root.innerHTML=`<div class="q-wrap">
     <h3>Réserve</h3>
     <div class="q-res" id="q-res"></div>
     <div class="ctl">
-      <select id="q-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option><option value="net">À distance, chacun son appareil</option></select>
+      <select id="q-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option><option value="net">À distance, chacun son appareil</option><option value="diff">En différé, avec mon compte</option></select>
       <label class="chk"><input type="checkbox" id="q-sqv"> Variante carrés</label>
       <button class="btn" id="q-new">Nouvelle partie</button>
     </div>
     <div id="q-net" hidden></div>
+    <div id="q-diff" hidden></div>
     <p class="q-legend">Chaque pièce est haute ou basse, sable ou indigo, ronde ou carrée, creuse ou pleine.</p>
   </div></div>`;
 const $=id=>document.getElementById(id);
-let S,starter=0,thinking=false,net=null;
+let S,starter=0,thinking=false,net=null,D=null;
 const salle=()=>S.mode==='net'&&net&&net.salle;
-const names=()=>{const s=salle();if(s)return [0,1].map(p=>p===s.place?'Vous':s.nom(p));return S.mode==='ia'?['Vous','L’ordinateur']:['Joueur 1','Joueur 2'];};
+const dif=()=>S.mode==='diff'&&D&&D.partie;
+const names=()=>{const s=salle();if(s)return [0,1].map(p=>p===s.place?'Vous':s.nom(p));if(dif())return [0,1].map(p=>D.nom(p));return S.mode==='ia'?['Vous','L’ordinateur']:['Joueur 1','Joueur 2'];};
 function fresh(o){o=o||{};S={board:Array(16).fill(-1),avail:[...Array(16).keys()],sel:-1,turn:starter,phase:'give',mode:$('q-mode').value,sqv:'sqv' in o?!!o.sqv:$('q-sqv').checked,over:false,win:null,last:-1,attente:false};}
 const isAI=()=>S.mode==='ia'&&S.turn===1;
 /* à distance : on ne joue que pendant son tour, une fois l'adversaire arrivé */
-const bloque=()=>{if(S.mode!=='net')return false;const s=salle();return !s||!s.pret||S.turn!==s.place;};
+const bloque=()=>{if(S.mode==='diff')return !(D&&D.monTour());if(S.mode!=='net')return false;const s=salle();return !s||!s.pret||S.turn!==s.place;};
 function render(){
   const n=names();
   $('q-grid').innerHTML=S.board.map((p,i)=>`<button class="q-cell${S.win&&S.win.includes(i)?' win':''}${S.last===i?' last':''}" data-i="${i}" ${p>=0||S.phase!=='place'||S.over||isAI()||bloque()?'disabled':''} aria-label="${p>=0?'Case occupée : '+describe(p):'Case libre'}">${p>=0?pieceSVG(p):''}</button>`).join('');
   $('q-res').innerHTML=[...Array(16).keys()].map(p=>`<button class="q-pc${S.avail.includes(p)?'':' used'}" data-p="${p}" ${!S.avail.includes(p)||S.phase!=='give'||S.over||isAI()||bloque()?'disabled':''} aria-label="Donner la pièce ${describe(p)}" title="${describe(p)}">${pieceSVG(p)}</button>`).join('');
   $('q-sel').innerHTML=S.sel>=0?pieceSVG(S.sel):'<div class="ph"></div>';
   $('q-desc').textContent=S.sel>=0?describe(S.sel):'aucune pour l’instant';
-  let msg;
-  if(S.mode==='net'&&!(salle()&&salle().pret))msg=salle()?'En attente de votre adversaire…':'Créez une partie ou rejoignez-en une avec son code.';
+  let msg;const P=dif();
+  $('q-new').disabled=!!P;$('q-sqv').disabled=!!P;
+  if(S.mode==='diff'&&!P)msg='Choisissez une partie ci-dessous, ou lancez-en une.';
+  else if(P&&P.etat==='attente')msg='En attente d’un adversaire…';
+  else if(P&&P.etat==='finie'&&!S.over)msg=P.resultat?P.resultat.texte:'Partie terminée.';
+  else if(S.mode==='net'&&!(salle()&&salle().pret))msg=salle()?'En attente de votre adversaire…':'Créez une partie ou rejoignez-en une avec son code.';
   else if(S.over)msg=S.win?`Quarto ! ${n[S.turn]} ${n[S.turn]==='Vous'?'gagnez':'gagne'}.`:'Partie nulle : plateau plein.';
   else if(isAI())msg='L’ordinateur réfléchit…';
   else if(bloque())msg=`Au tour de ${n[S.turn]} : ${S.phase==='give'?'choix de la pièce à vous donner':'pose de la pièce'}…`;
@@ -130,15 +136,21 @@ function aiTurn(){
     setTimeout(()=>{const g=r.give>=0&&S.avail.includes(r.give)?r.give:aiGive(S.board,S.avail,S.sqv);thinking=false;give(g);},450);
   },550);
 }
-$('q-grid').addEventListener('click',e=>{const b=e.target.closest('.q-cell');if(!b||b.disabled)return;const i=+b.dataset.i;place(i);if(salle())salle().envoyer({t:'place',i});});
-$('q-res').addEventListener('click',e=>{const b=e.target.closest('.q-pc');if(!b||b.disabled)return;const p=+b.dataset.p;give(p);if(salle())salle().envoyer({t:'give',p});});
+$('q-grid').addEventListener('click',e=>{const b=e.target.closest('.q-cell');if(!b||b.disabled)return;const i=+b.dataset.i;place(i);if(salle())salle().envoyer({t:'place',i});else if(dif())D.envoyer({t:'place',i},suite());});
+$('q-res').addEventListener('click',e=>{const b=e.target.closest('.q-pc');if(!b||b.disabled)return;const p=+b.dataset.p;give(p);if(salle())salle().envoyer({t:'give',p});else if(dif())D.envoyer({t:'give',p},suite());});
+/* en différé : à qui le tour après ce coup, et fin de partie éventuelle */
+function suite(){
+  if(!S.over)return {tour:S.turn};
+  const P=dif(),nom=P&&P.joueurs[S.turn]?P.joueurs[S.turn].nom:'';
+  return {tour:S.turn,fin:S.win?{gagnant:S.turn,texte:'Quarto ! '+nom+' gagne.'}:{gagnant:-1,texte:'Partie nulle : plateau plein.'}};
+}
 function newGame(){
   if(S&&S.mode==='net'&&$('q-mode').value==='net'){const s=salle();if(s&&s.pret){const d={t:'new',starter:1-starter,sqv:$('q-sqv').checked};netCoup(d);s.envoyer(d);}return;}
   fresh();render();if(isAI())setTimeout(()=>{give(aiGive(S.board,S.avail,S.sqv));},500);
 }
 $('q-new').addEventListener('click',()=>{if($('q-mode').value!=='net')starter=1-starter;newGame();});
 $('q-mode').addEventListener('change',newGame);
-$('q-sqv').addEventListener('change',()=>{if($('q-mode').value!=='net')newGame();});
+$('q-sqv').addEventListener('change',()=>{if(!/net|diff/.test($('q-mode').value))newGame();});
 
 /* ---------- À distance ---------- */
 function netCoup(d){
@@ -154,6 +166,18 @@ net=Reseau.brancher($('q-mode'),$('q-net'),{vue:'quarto',places:2,
   debut:s=>{starter=0;$('q-sqv').checked=!!s.opts.sqv;fresh({sqv:s.opts.sqv});render();},
   coup:d=>netCoup(d),
   fin:()=>{starter=0;fresh();render();}
+});
+
+/* ---------- En différé (compte joueur) ---------- */
+D=Comptes.differe($('q-mode'),$('q-diff'),{vue:'quarto',
+  opts:()=>({sqv:$('q-sqv').checked}),
+  charger:p=>{
+    if(p){starter=p.premier?1:0;$('q-sqv').checked=!!(p.opts&&p.opts.sqv);fresh({sqv:!!(p.opts&&p.opts.sqv)});}
+    else{starter=0;fresh();}
+    render();
+  },
+  coup:d=>netCoup(d),
+  maj:()=>render()
 });
 
 /* Position de départ : une partie déjà entamée, pour montrer le jeu en action */

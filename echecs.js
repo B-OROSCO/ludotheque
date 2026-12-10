@@ -12,10 +12,11 @@ root.innerHTML=`<div class="pz-wrap" style="--r:1">
     <ol class="ec-moves" id="ec-moves"></ol>
     <div class="ctl"><button class="btn alt" id="ec-undo">Annuler<span class="pz-l"> le coup</span></button><button class="btn alt" id="ec-flip">Retourner</button><button class="btn" id="ec-new">Nouvelle<span class="pz-l"> partie</span></button></div>
     <div class="ctl pz-opts">
-      <select id="ec-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option></select>
+      <select id="ec-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option><option value="diff">En différé, avec mon compte</option></select>
       <select id="ec-lvl" aria-label="Niveau de l'ordinateur"><option value="0">Ordinateur débutant</option><option value="1" selected>Ordinateur moyen</option><option value="2">Ordinateur fort</option></select>
       <select id="ec-col" aria-label="Votre couleur"><option value="w">Je joue les Blancs</option><option value="b">Je joue les Noirs</option></select>
     </div>
+    <div id="ec-diff" hidden></div>
     <p class="q-legend">Touchez une pièce puis sa case d'arrivée (les cases possibles sont marquées d'un point). Pour roquer, déplacez le roi de deux cases.</p>
   </div>
 </div>`;
@@ -234,10 +235,17 @@ k:'<path d="M46 4h8v8h8v7h-8v8h-8v-8h-8v-7h8z"/><path d="M50 30c-10-8-26-4-24 10
 const pieceSVG=(p,x,y,sz)=>{const w=white(p);return `<g transform="translate(${x} ${y}) scale(${sz/100})" class="ec-pc ${w?'w':'k'}">${SHAPE[p.toLowerCase()]}<path d="${BASE}"/></g>`;};
 
 /* ---------- interface ---------- */
-let state,history,sel=-1,flipped=false,gen=0,over=null,pending=null;
+let state,history,sel=-1,flipped=false,gen=0,over=null,pending=null,D=null;
 const isAI=()=>$('ec-mode').value==='ia';
-const humanCol=()=>$('ec-col').value;
-const humanTurn=()=>!isAI()||state.t===humanCol();
+const isDiff=()=>$('ec-mode').value==='diff';
+const partie=()=>isDiff()&&D&&D.partie;
+/* en différé : la place « premier » a les Blancs */
+const placeDe=col=>{const P=partie();return col==='w'?P.premier:1-P.premier;};
+const maCouleur=()=>{const P=partie();return P&&P.place!=null?(P.place===P.premier?'w':'b'):null;};
+const humanCol=()=>isDiff()?maCouleur():$('ec-col').value;
+const humanTurn=()=>isDiff()?!!(D&&D.monTour()&&state.t===maCouleur()):!isAI()||state.t===humanCol();
+const aiTurn=()=>isAI()&&state.t!==humanCol();
+const nomCol=col=>{const P=partie();if(!P)return col==='w'?'Blancs':'Noirs';const pl=placeDe(col);return pl===P.place?'Vous':(P.joueurs[pl]||{}).nom||'?';};
 const CS=100;
 function view(i){const r=R(i),c=C(i);return flipped?[(7-c)*CS,(7-r)*CS]:[c*CS,r*CS];}
 function draw(){
@@ -265,7 +273,13 @@ function draw(){
 const VALS={p:1,n:3,b:3,r:5,q:9};
 function status(){
   const s=$('ec-status'),col=c=>c==='w'?'Blancs':'Noirs';
-  if(over)s.textContent=over;
+  const P=partie();
+  $('ec-undo').hidden=isDiff();$('ec-new').disabled=!!P;
+  if(isDiff()&&!P)s.textContent='Choisissez une partie ci-dessous, ou lancez-en une.';
+  else if(over)s.textContent=over;
+  else if(P&&P.etat==='attente')s.textContent='En attente d’un adversaire…';
+  else if(P&&P.etat==='finie')s.textContent=P.resultat?P.resultat.texte:'Partie terminée.';
+  else if(P){const c=inCheck(state,state.t)?' : échec au roi !':'.';s.textContent=(humanTurn()?'À vous de jouer':'Au tour de '+nomCol(state.t)+' ('+col(state.t)+')')+c;}
   else if(isAI()&&!humanTurn())s.textContent='L’ordinateur réfléchit…';
   else s.textContent=(isAI()?'À vous de jouer':'Au tour des '+col(state.t))+(inCheck(state,state.t)?' : échec au roi !':'.');
   /* coups joués */
@@ -288,19 +302,36 @@ function status(){
 function finish(){
   const ms=legal(state),chk=inCheck(state,state.t);
   over=null;
-  if(!ms.length)over=chk?'Échec et mat ! '+(isAI()?(state.t===humanCol()?'L’ordinateur gagne.':'Vous gagnez !'):'Les '+(state.t==='w'?'Noirs':'Blancs')+' gagnent.'):'Pat : la partie est nulle.';
+  if(!ms.length)over=chk?'Échec et mat ! '+(partie()?(nomCol(state.t==='w'?'b':'w')==='Vous'?'Vous gagnez !':nomCol(state.t==='w'?'b':'w')+' gagne.'):isAI()?(state.t===humanCol()?'L’ordinateur gagne.':'Vous gagnez !'):'Les '+(state.t==='w'?'Noirs':'Blancs')+' gagnent.'):'Pat : la partie est nulle.';
   else if(state.hm>=100)over='Partie nulle : cinquante coups sans prise ni mouvement de pion.';
   else if(insufficient(state.b))over='Partie nulle : il ne reste pas assez de pièces pour mater.';
   else{const k=posKey(state);if(history.filter(h=>posKey(h.s)===k).length>=2)over='Partie nulle : la même position est revenue trois fois.';}
 }
-function doMove(m){
+function doMove(m,recu){
   const all=legal(state);
   history.push({s:state,m,san:san(state,m,all)});
   state=make(state,m);sel=-1;finish();
+  if(!recu&&partie())envoyerDiff(m);
   draw();status();next();
 }
+/* en différé : le coup part au serveur avec le tour suivant et, s'il y a lieu, le résultat */
+function envoyerDiff(m){
+  const P=partie(),d={f:m.f,t:m.t};if(m.pr)d.pr=m.pr;
+  const suite={tour:placeDe(state.t)};
+  if(over){
+    const mat=!legal(state).length&&inCheck(state,state.t);
+    const g=mat?placeDe(state.t==='w'?'b':'w'):-1;
+    suite.fin={gagnant:g,texte:mat?'Échec et mat : '+((P.joueurs[g]||{}).nom||'?')+' gagne.':over};
+  }
+  D.envoyer(d,suite);
+}
+function coupRecu(d){
+  if(over)return;
+  const m=legal(state).find(x=>x.f===d.f&&x.t===d.t&&(x.pr||'')===(d.pr||''));
+  if(m)doMove(m,true);else console.warn('Coup refusé',d);
+}
 function next(){
-  if(over||humanTurn())return;
+  if(over||!aiTurn())return;
   const my=++gen;
   setTimeout(()=>{if(my!==gen||over)return;const m=aiMove();if(my!==gen)return;doMove(m);},60);
 }
@@ -328,7 +359,7 @@ const sqAt=e=>{const m=svg.getScreenCTM();if(!m)return -1;const x=(e.clientX-m.e
 svg.addEventListener('click',e=>{const i=sqAt(e);if(i>=0)clickSq(i);});
 function newGame(){
   gen++;state=startPos();history=[];sel=-1;over=null;pending=null;$('ec-promo').hidden=true;
-  flipped=isAI()&&humanCol()==='b';
+  flipped=(isAI()||isDiff())&&humanCol()==='b';
   draw();status();next();
 }
 function undo(){
@@ -343,6 +374,13 @@ $('ec-new').onclick=newGame;$('ec-undo').onclick=undo;
 $('ec-flip').onclick=()=>{flipped=!flipped;draw();};
 for(const id of['ec-mode','ec-col'])$(id).onchange=newGame;
 let started=false;
+/* ---------- En différé (compte joueur) ---------- */
+D=Comptes.differe($('ec-mode'),$('ec-diff'),{vue:'echecs',
+  opts:()=>({}),
+  charger:()=>{started=true;newGame();},
+  coup:d=>coupRecu(d),
+  maj:()=>{draw();status();}
+});
 window.addEventListener('view',e=>{if(e.detail==='echecs'&&!started){started=true;newGame();}});
 if(location.hash.slice(1).split('/')[0]==='echecs'){started=true;newGame();}
 window.__echecs={legal,make,startPos,san,inCheck,evaluate,search,get state(){return state;},set state(v){state=v;},aiMove,sqName};

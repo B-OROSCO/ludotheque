@@ -28,6 +28,8 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize et Galets
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
+- `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize et les échecs
+- `api/comptes.php` : comptes et parties en différé côté serveur (PHP, sans base de données : fichiers JSON dans `api/donnees/`)
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
 
@@ -64,6 +66,15 @@ python3 serveur-local.py
 ```
 
 (sous Windows : double-clic sur `serveur-local.bat`). Le programme affiche une adresse du type `http://192.168.1.20:8000` : l'ouvrir sur les autres appareils du même Wi-Fi, puis créer et rejoindre la partie comme en ligne. Aucune donnée ne sort du réseau local. Si le pare-feu demande l'autorisation, l'accepter pour les réseaux privés.
+
+## Parties en différé (comptes de joueurs)
+
+Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes parties** dans le bandeau. On lance ensuite une partie contre un joueur inscrit (par son nom) ou une partie **ouverte** (lien à envoyer, ou visible par tous dans « Parties ouvertes »). Chacun joue son coup quand il veut : la partie est gardée sur le serveur, la page « Mes parties » montre à qui c'est le tour, et une pastille rouge sur le bouton du bandeau compte les parties où c'est à vous. Dans le jeu, le mode s'appelle **« En différé, avec mon compte »** ; une partie s'ouvre aussi par son lien `#quarto/d<id>` ou `#echecs/d<id>`.
+
+- Le **premier compte créé** est administrateur : il voit la liste des joueurs et peut donner un mot de passe provisoire (mot de passe oublié), renommer, nommer d'autres administrateurs ou supprimer un compte. Créez votre compte juste après la mise en ligne.
+- Données dans `api/donnees/` (créé automatiquement, fermé à la lecture directe par `.htaccess`, jamais écrasé par le déploiement). Mots de passe hachés (`password_hash`), connexions par jeton.
+- Le serveur ne connaît pas les règles : il vérifie que c'est bien le tour du joueur et que son appareil a vu tous les coups ; chaque appareil rejoue la partie.
+- Ajouter un jeu : l'ajouter à `JEUX` dans `api/comptes.php` et `comptes.js`, une option `value="diff"` dans son sélecteur de mode, puis `Comptes.differe(select, div, {vue, opts, charger, coup, maj})` et `envoyer(coup, {tour, fin})` après chaque coup joué sur l'appareil.
 
 ## Application (PWA)
 
