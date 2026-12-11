@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
 <script src="app.js" defer></script>
-<meta name="claude:search" content="Ludothèque en ligne en français : vingt-cinq jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, Qui est-ce ?, la bataille navale, le poker, le backgammon, le yams, le sudoku, la belote, la scopa, le 8 américain, Dixit et 13 mots. L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
+<meta name="claude:search" content="Ludothèque en ligne en français : vingt-six jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, le Mastermind, Qui est-ce ?, la bataille navale, le poker, le backgammon, le yams, le sudoku, la belote, la scopa, le 8 américain, Dixit et 13 mots. L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -244,6 +244,21 @@ body.x-lock{overflow:hidden}
         <text x="150" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Cascade</text></svg>
       <div class="cap"><b>Puissance 4</b><span>2 joueurs · 10 min · dès 6 ans</span></div>
     </a>
+    <a class="box bmm" href="#mastermind">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Plateau de bois avec des rangées de pierres précieuses et des clés d’or et d’argent"><rect width="300" height="190" fill="#2c1f17"/>
+        <g transform="translate(150 22) scale(.86)"><rect width="166" height="168" rx="14" fill="#3b2a20" stroke="#6b4a2f" stroke-width="3"/>
+        <rect x="10" y="10" width="146" height="30" rx="8" fill="#8a6a3a"/><path d="M78 18h10v6h-10zM80 18v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fbe7bf" stroke-width="2.4"/>
+        <g stroke="#0006" stroke-width="1.5"><circle cx="26" cy="64" r="11" fill="#e63946"/><circle cx="54" cy="64" r="11" fill="#3a86ff"/><circle cx="82" cy="64" r="11" fill="#3a86ff"/><circle cx="110" cy="64" r="11" fill="#2bb673"/>
+        <circle cx="26" cy="96" r="11" fill="#ffd23f"/><circle cx="54" cy="96" r="11" fill="#e63946"/><circle cx="82" cy="96" r="11" fill="#9d4edd"/><circle cx="110" cy="96" r="11" fill="#3a86ff"/>
+        <circle cx="26" cy="128" r="11" fill="#9d4edd"/><circle cx="54" cy="128" r="11" fill="#3a86ff"/><circle cx="82" cy="128" r="11" fill="#e63946"/><circle cx="110" cy="128" r="11" fill="#ffd23f"/></g>
+        <g fill="#fff" opacity=".5"><circle cx="22" cy="60" r="3"/><circle cx="50" cy="60" r="3"/><circle cx="78" cy="60" r="3"/><circle cx="106" cy="60" r="3"/><circle cx="22" cy="92" r="3"/><circle cx="50" cy="92" r="3"/><circle cx="78" cy="92" r="3"/><circle cx="106" cy="92" r="3"/><circle cx="22" cy="124" r="3"/><circle cx="50" cy="124" r="3"/><circle cx="78" cy="124" r="3"/><circle cx="106" cy="124" r="3"/></g>
+        <g fill="#140d09"><circle cx="136" cy="58" r="4"/><circle cx="148" cy="58" r="4"/><circle cx="136" cy="70" r="4"/><circle cx="148" cy="70" r="4"/><circle cx="148" cy="102" r="4"/><circle cx="148" cy="122" r="4"/><circle cx="148" cy="134" r="4"/></g>
+        <g fill="#e0a800"><circle cx="136" cy="58" r="4"/><circle cx="136" cy="90" r="4"/><circle cx="136" cy="122" r="4"/><circle cx="148" cy="122" r="4"/></g>
+        <g fill="#d6dbe2"><circle cx="148" cy="58" r="4"/><circle cx="148" cy="90" r="4"/><circle cx="136" cy="102" r="4"/><circle cx="136" cy="134" r="4"/></g>
+        <circle cx="26" cy="154" r="9" fill="#140d09"/><circle cx="54" cy="154" r="9" fill="#140d09"/><circle cx="82" cy="154" r="9" fill="#140d09"/><circle cx="110" cy="154" r="9" fill="#140d09"/></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Sésame</text></svg>
+      <div class="cap"><b>Mastermind</b><span>1 ou 2 joueurs · 10 à 20 min · dès 8 ans</span></div>
+    </a>
     </div></section>
     <section class="cat"><h2>Jeux de cartes à 32 cartes</h2><div class="row">
     <a class="box bb" href="#belote">
@@ -421,6 +436,7 @@ body.x-lock{overflow:hidden}
           <tr><td><a href="#awale">Awalé</a></td><td>Plateau, semailles</td><td class="n">2</td><td class="n">30 min</td></tr>
           <tr><td><a href="#echecs">Échecs</a></td><td>Plateau, stratégie</td><td class="n">2</td><td class="n">10 à 60 min</td></tr>
           <tr><td><a href="#puissance4">Puissance 4</a></td><td>Plateau, alignement</td><td class="n">2</td><td class="n">10 min</td></tr>
+          <tr><td><a href="#mastermind">Mastermind</a></td><td>Déduction, code secret</td><td class="n">1 ou 2</td><td class="n">15 min</td></tr>
           <tr><td><a href="#yams">Yams</a></td><td>Dés, combinaisons</td><td class="n">1 à 4</td><td class="n">25 min</td></tr>
           <tr><td><a href="#sudoku">Sudoku</a></td><td>Casse-tête, logique</td><td class="n">1</td><td class="n">5 à 45 min</td></tr>
           <tr><td><a href="#dixit">Dixit</a></td><td>Ambiance, imagination</td><td class="n">3 à 6</td><td class="n">30 min</td></tr>
@@ -1027,6 +1043,60 @@ body.x-lock{overflow:hidden}
           <li>Les colonnes du centre font partie de beaucoup plus d’alignements possibles : les occuper tôt est un avantage.</li>
           <li>Avant chaque coup, vérifiez que l’adversaire n’a pas trois jetons alignés à compléter, et que votre jeton ne lui offre pas la case juste au-dessus.</li>
           <li>Préparez deux menaces à la fois : l’adversaire ne pourra en bloquer qu’une.</li>
+        </ul></section>
+    </div>
+  </div></div>
+</div>
+<!-- ============ MASTERMIND ============ -->
+<div class="view" id="v-mastermind" hidden>
+  <header class="band lid lmm"><div class="wrap">
+    <div><h1>Mastermind</h1><p>L’un cache une combinaison de quatre pions de couleur, l’autre doit la retrouver en un nombre limité d’essais. À chaque proposition, de petites fiches noires et blanches disent combien de couleurs sont justes, et combien sont à la bonne place.</p></div>
+    <ul class="tags"><li>1 ou 2 joueurs</li><li>dès 8 ans</li><li>10 à 20 min</li><li>Déduction</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="ss-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Sésame » : une adaptation originale de la mécanique du code à deviner, avec son coffre, ses pierres précieuses et ses clés d’or et d’argent. Mastermind est un jeu de Mordecai Meirowitz, édité à l’origine par Invicta Plastics ; la marque appartient aujourd’hui à ses ayants droit.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Mastermind a été inventé vers 1970 par Mordecai Meirowitz, un ingénieur en télécommunications israélien, et publié peu après au Royaume-Uni par la société Invicta Plastics. Il s’est vite vendu dans le monde entier, avec sa boîte célèbre montrant un homme en costume et une femme assise derrière lui.</p>
+        <p>Le principe reprend un vieux jeu de papier et crayon, « taureaux et vaches » (<i>Bulls and Cows</i>), où l’on devine un nombre secret de quatre chiffres. En 1977, l’informaticien Donald Knuth a montré qu’avec quatre pions et six couleurs, on peut toujours trouver le code en cinq essais au plus.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>Un plateau percé de 10 à 12 rangées de quatre trous, avec à côté de chaque rangée quatre petits trous de marque.</li>
+          <li>Une rangée cachée par un cache, au bout du plateau, pour le code secret.</li>
+          <li>Des pions de code de six couleurs, en assez grand nombre pour remplir le plateau.</li>
+          <li>Des fiches de marque, plus petites, noires (ou rouges) et blanches.</li>
+        </ul></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Super Mastermind</b> (ou Mastermind Deluxe) : cinq pions par code et huit couleurs, sur un plateau de 12 rangées.</li>
+          <li><b>Sans doublon</b> : le code ne peut pas contenir deux fois la même couleur, ce qui le rend plus facile à trouver.</li>
+          <li><b>Trous vides</b> : un trou laissé vide compte comme une septième « couleur ».</li>
+          <li><b>Taureaux et vaches</b> : la version d’origine sur papier, avec un nombre de quatre chiffres tous différents.</li>
+          <li><b>Versions pour enfants</b> : trois pions seulement, ou des images à la place des couleurs.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>But du jeu</h3>
+        <p>Le décodeur doit retrouver la combinaison secrète du codeur, couleurs et positions, en le moins d’essais possible.</p>
+        <h3>Déroulement</h3>
+        <ol>
+          <li>Le codeur compose en secret une combinaison de quatre pions parmi six couleurs (une même couleur peut revenir plusieurs fois) et la place derrière le cache.</li>
+          <li>Le décodeur pose une proposition de quatre pions sur la première rangée libre.</li>
+          <li>Le codeur répond avec les fiches de marque : une fiche noire pour chaque pion de la bonne couleur à la bonne place, une fiche blanche pour chaque pion de la bonne couleur mais mal placé. Il ne dit pas à quels pions correspondent les fiches.</li>
+          <li>Le décodeur recommence sur la rangée suivante, en tenant compte de toutes les réponses déjà reçues.</li>
+        </ol>
+        <h3>Fin de la manche</h3>
+        <p>La manche s’arrête quand le décodeur obtient quatre fiches noires, ou quand toutes les rangées sont remplies : le codeur retire alors le cache et montre son code.</p>
+        <h3>Décompte</h3>
+        <p>Le codeur marque un point par rangée utilisée par le décodeur, et un point de plus si le code n’a pas été trouvé. Les joueurs échangent les rôles à chaque manche et jouent un nombre pair de manches ; le plus haut total gagne.</p>
+        <h3>Conseils</h3>
+        <ul>
+          <li>Une première proposition à deux couleurs doublées (par exemple deux rouges et deux bleus) renseigne bien sur ces deux couleurs.</li>
+          <li>Ne proposez que des combinaisons qui respectent toutes les réponses déjà reçues : c’est la façon la plus simple de ne pas gaspiller d’essai.</li>
         </ul></section>
     </div>
   </div></div>
@@ -1905,9 +1975,10 @@ body.x-lock{overflow:hidden}
 <script src="awale.js"></script>
 <script src="echecs.js"></script>
 <script src="cascade.js"></script>
+<script src="sesame.js"></script>
 <script>
 {
-  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','backgammon','bomberman','lemmings','awale','echecs','puissance4','quiestce','navale','poker'];
+  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker'];
   const show=()=>{
     let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';
