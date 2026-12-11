@@ -118,12 +118,10 @@ body.x-lock{overflow:hidden}
 .view.jeu .mi-ring{width:min(100%,620px)}
 .view.jeu .d-hand{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 @media(min-width:900px) and (min-height:640px){
- .view.jeu .card,.view.jeu .c-slot,.view.jeu .c-back{width:84px;height:121px;border-radius:10px}
- .view.jeu .card .r{font-size:23px;left:8px;top:5px}.view.jeu .card .s1{font-size:18px;top:30px;left:9px}.view.jeu .card .s2{font-size:46px;right:8px;bottom:6px}
- .view.jeu .card.it .it-ic svg{width:40px;height:40px}.view.jeu .card.it .it-f{font-size:12px}
- .view.jeu .c-cols{grid-template-columns:repeat(5,minmax(0,84px));gap:12px}
+ .view.jeu .b-table,.view.jeu .c-table,.view.jeu .h-table,.view.jeu .s-table{--cw:84px}
+ .view.jeu .c-cols{gap:12px}
  .view.jeu .b-table{grid-template-columns:120px minmax(0,1fr) 120px;grid-template-rows:auto minmax(320px,auto) auto}
- .view.jeu .b-center{min-height:320px}
+ .view.jeu .b-center{min-height:calc(var(--cw)*3.4)}
  .view.jeu .b-hand,.view.jeu .s-board{min-height:130px}
  .view.jeu .b-backs i{width:28px;height:40px}.view.jeu .b-w .b-backs i,.view.jeu .b-e .b-backs i{width:40px;height:28px;margin-top:-28px}
  .view.jeu .b-w .b-backs i:first-child,.view.jeu .b-e .b-backs i:first-child{margin-top:0}
@@ -1987,11 +1985,32 @@ body.x-lock{overflow:hidden}
   /* ajustement : en mode partie, la zone de jeu est réduite (zoom) tant qu'elle dépasse de l'écran */
   const appOf=v=>v&&v.querySelector('.band.play>.wrap>[id$="-app"]');
   let fitQ=0;
+  /* mains de cartes : --n = nombre de cartes, pour les faire chevaucher plutôt que passer à la ligne */
+  const mains=()=>{for(const h of document.querySelectorAll('.view:not([hidden]) .b-hand')){const n=h.childElementCount;if(h.style.getPropertyValue('--n')!==String(n))h.style.setProperty('--n',n);}};
+  /* agrandissement : quand la zone de jeu laisse de la place, elle est grossie (zoom > 1) pour remplir l'écran.
+     Pas pour les jeux sur canevas, qui se dimensionnent seuls (hauteurJeu / largeurJeu). */
+  const ZMAX=()=>Math.min(1.7,Math.max(1.15,innerWidth/900));
+  function grow(a,availW,availH,natH){
+    const prev=parseFloat(a.dataset.zg||0);
+    a.style.zoom='';a.style.width='';
+    /* poker : sa table est déjà calée sur la hauteur de l'écran (svh), qu'un zoom fausserait */
+    if(a.querySelector('canvas')||a.id==='pk-app')return;
+    const at=z=>{a.style.width=(availW/z)+'px';a.style.zoom=z;
+      return Math.max(a.scrollHeight,a.offsetHeight)*z<=availH&&a.scrollWidth*z<=availW+1;};
+    let lo=1,hi=Math.min(ZMAX(),availH/natH);
+    if(hi<1.04){delete a.dataset.zg;a.style.zoom='';a.style.width='';return;}
+    if(at(hi))lo=hi;else for(let i=0;i<7;i++){const m=(lo+hi)/2;if(at(m))lo=m;else hi=m;}
+    lo=Math.floor(lo*100)/100;
+    /* pas de saut de taille à chaque coup : on garde la taille d'avant si elle tient et reste proche */
+    if(prev>1&&prev<=lo&&prev>=lo*.94)lo=prev;
+    if(lo<1.04){delete a.dataset.zg;a.style.zoom='';a.style.width='';return;}
+    a.dataset.zg=lo;a.style.width=(availW/lo)+'px';a.style.zoom=lo;
+  }
   function fit(){
-    fitQ=0;
+    fitQ=0;mains();
     for(const v of document.querySelectorAll('.view')){
       const a=appOf(v);if(!a)continue;
-      if(v.hidden||!v.classList.contains('jeu')){if(a.style.zoom){a.style.zoom='';a.style.width='';}continue;}
+      if(v.hidden||!v.classList.contains('jeu')){if(a.style.zoom){a.style.zoom='';a.style.width='';}delete a.dataset.zg;continue;}
       const band=a.closest('.band.play'),cs=getComputedStyle(band);
       a.style.zoom='';a.style.width='';
       const top=a.getBoundingClientRect().top-band.getBoundingClientRect().top;
@@ -1999,7 +2018,9 @@ body.x-lock{overflow:hidden}
       const availW=a.parentElement.clientWidth;
       const natH=Math.max(a.scrollHeight,a.offsetHeight),natW=Math.max(a.scrollWidth,a.offsetWidth);
       let z=Math.min(1,availH/natH,availW/natW);
-      if(!(z>0)||z>.995)continue;
+      if(z>.995){grow(a,availW,availH,natH);continue;}
+      delete a.dataset.zg;
+      if(!(z>0))continue;
       /* largeur figée : le contenu garde sa mise en page et rétrécit d'un bloc */
       a.style.width=availW+'px';
       for(let i=0;i<3;i++){

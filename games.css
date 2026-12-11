@@ -25,7 +25,7 @@
 
 /* ---------- Belote ---------- */
 .b-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(14px,2.5vw,28px);align-items:start}
-.b-table{background:radial-gradient(ellipse at 50% 40%,#178a63,#11694c 60%,#0c513a);border-radius:28px;padding:14px;color:#fff;display:grid;grid-template-columns:90px minmax(0,1fr) 90px;grid-template-rows:auto minmax(220px,auto) auto;gap:8px;box-shadow:inset 0 0 0 10px #0b4d37,0 16px 30px -16px #0008}
+.b-table{background:radial-gradient(ellipse at 50% 40%,#178a63,#11694c 60%,#0c513a);border-radius:28px;padding:14px;color:#fff;display:grid;grid-template-columns:90px minmax(0,1fr) 90px;grid-template-rows:auto minmax(calc(var(--cw,64px)*3.4),auto) auto;gap:8px;box-shadow:inset 0 0 0 10px #0b4d37,0 16px 30px -16px #0008}
 .b-seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px;text-align:center}
 .b-seat .nm{background:#0007;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .b-seat .nm.turn{background:#ffb400;color:#1a1a22}
@@ -36,17 +36,21 @@
 .b-w .b-backs,.b-e .b-backs{flex-direction:column}
 .b-w .b-backs i,.b-e .b-backs i{margin:-22px 0 0;width:32px;height:22px}
 .b-w .b-backs i:first-child,.b-e .b-backs i:first-child{margin-top:0}
-.b-center{grid-column:2;grid-row:2;position:relative;min-height:220px}
+.b-center{grid-column:2;grid-row:2;position:relative;min-height:calc(var(--cw,64px)*3.4)}
 .b-center .card{position:absolute;left:50%;top:50%;transition:transform .2s}
 .b-center .p0{transform:translate(-50%,-6%)}.b-center .p2{transform:translate(-50%,-94%)}.b-center .p1{transform:translate(10%,-50%) rotate(6deg)}.b-center .p3{transform:translate(-110%,-50%) rotate(-6deg)}
 .b-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;border-radius:12px;padding:10px 16px;font-weight:800;text-align:center;max-width:90%;z-index:5}
-.card{width:64px;height:92px;border-radius:8px;background:#fff;color:#1a1a22;box-shadow:0 2px 4px #0005;position:relative;font-family:Nunito,sans-serif;font-weight:800;user-select:none;flex:none}
+/* Cartes : tout se règle avec --cw (largeur de la carte), posé sur la table du jeu. L'index (valeur + couleur)
+   est en haut à gauche et reste lisible quand les cartes de la main se chevauchent. */
+.card{width:var(--cw,64px);height:calc(var(--cw,64px)*1.44);border-radius:calc(var(--cw,64px)*.12);background:#fff;color:#1a1a22;box-shadow:0 2px 4px #0005;position:relative;font-family:Nunito,sans-serif;font-weight:800;user-select:none;flex:none}
 .card.red{color:#c8102e}
-.card .r{position:absolute;left:6px;top:3px;font-size:18px;line-height:1}
-.card .s1{position:absolute;left:7px;top:22px;font-size:14px;line-height:1}
-.card .s2{position:absolute;right:6px;bottom:4px;font-size:34px;line-height:1}
+.card .r{position:absolute;left:calc(var(--cw,64px)*.08);top:calc(var(--cw,64px)*.05);font-size:calc(var(--cw,64px)*.36);line-height:1;letter-spacing:-.04em}
+.card .s1{position:absolute;left:calc(var(--cw,64px)*.1);top:calc(var(--cw,64px)*.44);font-size:calc(var(--cw,64px)*.27);line-height:1}
+.card .s2{position:absolute;right:calc(var(--cw,64px)*.08);bottom:calc(var(--cw,64px)*.06);font-size:calc(var(--cw,64px)*.56);line-height:1}
 .card.trump{box-shadow:0 2px 4px #0005,inset 0 0 0 3px #ffb400}
-.b-hand{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding-top:4px;min-height:96px}
+/* main : une seule rangée ; si elle ne tient pas, les cartes se chevauchent (--n = nombre de cartes, posé par le mode partie) */
+.b-hand{display:flex;justify-content:center;flex-wrap:nowrap;gap:0;width:100%;box-sizing:border-box;align-self:stretch;padding-top:calc(var(--cw,64px)*.16);min-height:calc(var(--cw,64px)*1.6)}
+.b-hand>.card+.card{margin-left:min(5px,calc((100% - var(--n,8)*var(--cw,64px))/(var(--n,8) - 1)))}
 .b-hand .card{cursor:default;border:0;padding:0}
 .b-hand .card.ok{cursor:pointer;transform:translateY(-8px);box-shadow:0 6px 10px #0006}
 .b-hand .card.ok:hover{transform:translateY(-14px)}
@@ -64,7 +68,7 @@
 .b-log{font-size:14px;max-height:180px;overflow:auto}
 .b-log table td{padding:4px 6px}
 @media(max-width:860px){.b-wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.b-table{grid-template-columns:44px minmax(0,1fr) 44px;padding:8px;border-radius:18px}.card{width:44px;height:64px;border-radius:6px}.card .r{font-size:14px;left:4px}.card .s1{font-size:11px;top:18px;left:5px}.card .s2{font-size:22px;right:4px}.b-center{min-height:170px}.b-hand{gap:2px}.b-seat{font-size:12px}}
+@media(max-width:520px){.b-table{grid-template-columns:40px minmax(0,1fr) 40px;padding:8px;border-radius:18px;--cw:min(56px,14.5vw)}.b-center{min-height:calc(var(--cw)*3.2)}.b-seat{font-size:12px}}
 /* belote : choix de la variante avant la partie */
 .b-setup{background:radial-gradient(ellipse at 50% 40%,#178a63,#11694c 60%,#0c513a);border-radius:28px;padding:clamp(16px,3vw,28px);color:#fff;box-shadow:inset 0 0 0 10px #0b4d37,0 16px 30px -16px #0008;display:flex;flex-direction:column;gap:14px}
 .b-setup .big{font:800 24px/1.2 "Baloo 2",sans-serif}
@@ -151,8 +155,8 @@
 .c-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(14px,2.5vw,28px);align-items:start}
 .c-table{background:radial-gradient(ellipse at 50% 50%,#2a77ad,#1f5f8b 65%,#174a6d);border-radius:28px;padding:16px;color:#fff;display:grid;gap:14px;box-shadow:inset 0 0 0 10px #163f5c,0 16px 30px -16px #0008}
 .c-row{display:flex;gap:12px;align-items:center;justify-content:center}
-.c-cols{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:8px}
-.c-slot{width:64px;height:92px;border-radius:8px;border:2px dashed #ffffff55;position:relative}
+.c-cols{display:grid;grid-template-columns:repeat(5,minmax(0,var(--cw,64px)));gap:8px}
+.c-slot{width:var(--cw,64px);height:calc(var(--cw,64px)*1.44);border-radius:calc(var(--cw,64px)*.12);border:2px dashed #ffffff55;position:relative}
 .c-slot:has(.card){border:0}
 .c-slot.target{border-color:#ffd23f}
 .c-under{position:absolute;right:-4px;top:-8px;background:#0009;border-radius:999px;font-size:12px;padding:0 6px;font-weight:800}
@@ -160,14 +164,14 @@
 .c-bot .card.ok:hover{transform:translateY(-6px)}
 .card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px #ffd23f,0 8px 12px #0006}
 .c-stock{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700}
-.c-back{width:64px;height:92px;border-radius:8px;background:repeating-linear-gradient(45deg,#c8102e 0 5px,#a50d26 5px 10px);border:3px solid #fff;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;text-shadow:0 1px 3px #000}
+.c-back{width:var(--cw,64px);height:calc(var(--cw,64px)*1.44);border-radius:calc(var(--cw,64px)*.12);background:repeating-linear-gradient(45deg,#c8102e 0 5px,#a50d26 5px 10px);border:3px solid #fff;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;text-shadow:0 1px 3px #000}
 .c-mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
 .c-pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px;padding:6px}
 .c-pile.target{box-shadow:0 0 0 3px #ffd23f}
 .c-pile .card{transform:scale(1.12)}
 .c-msg{text-align:center;font-weight:800;min-height:2.5em}
 @media(max-width:860px){.c-wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.c-table{padding:10px;border-radius:18px}.c-cols{gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}.c-slot,.c-back{width:min(54px,15vw);height:calc(min(54px,15vw)*1.44)}.c-table .card{width:min(54px,15vw);height:calc(min(54px,15vw)*1.44)}.c-row{gap:6px}.c-back{font-size:16px}}
+@media(max-width:520px){.c-table{padding:10px;border-radius:18px;--cw:min(58px,calc((100vw - 96px)/6.3))}.c-cols{gap:4px}.c-row{gap:6px}.c-back{font-size:16px}}
 
 /* ---------- Filon ---------- */
 .f-wrap{display:flex;flex-direction:column;align-items:center}
@@ -247,14 +251,15 @@
 .s-empty{opacity:.7;font-weight:700}
 .s-me{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:700}
 .card.it .it-ic{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
-.card.it .it-f{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px;color:#555}
+.card.it .it-f{position:absolute;left:0;right:0;bottom:3px;text-align:center;color:#555}
 .card.sel{box-shadow:0 0 0 3px #ffd23f}
 /* ---------- Rebond ---------- */
 .r-screen{position:relative;border-radius:12px;padding:6px;background:#06110f;box-shadow:0 0 0 4px #1d4a47,0 18px 30px -14px #000;max-width:100%}
 .r-screen canvas{display:block;outline:none;touch-action:none}
 .r-screen .t-over h3{color:#ffd23f}
 .r-screen .t-over .btn{background:#ffd23f;color:#0d2b2a}
-@media(max-width:520px){.card.it .it-ic svg{width:22px;height:22px}}
+.card.it .it-ic svg{width:calc(var(--cw,64px)*.47);height:calc(var(--cw,64px)*.47)}
+.card.it .it-f{font-size:calc(var(--cw,64px)*.16)}
 
 /* ---------- Triangula ---------- */
 :root{--gcell:light-dark(#efe9f7,#2a2540);--gline:light-dark(#d4c9e6,#3d3557)}
@@ -419,9 +424,26 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
  .view.jeu .yz-sheet tbody th small{display:none}
  .view.jeu .yz-sheet th,.view.jeu .yz-sheet td{padding:1px 6px}
  .view.jeu .yz-opt{min-height:22px;min-width:36px}.view.jeu .yz-sheet table{font-size:13px}.view.jeu .yz-sheet tr.tot{font-size:15px}
- .view.jeu .card,.view.jeu .c-slot,.view.jeu .c-back{width:46px;height:66px;border-radius:6px}
- .view.jeu .card .r{font-size:14px;left:4px}.view.jeu .card .s1{font-size:11px;top:18px;left:5px}.view.jeu .card .s2{font-size:22px;right:4px}
+ .view.jeu .b-table,.view.jeu .c-table,.view.jeu .h-table,.view.jeu .s-table{--cw:min(54px,calc((100svh - 70px)/6.4))}
+ .view.jeu .b-info>span,.view.jeu .c-help{display:none}
  .view.jeu .b-center{min-height:0}
+}
+/* téléphone debout : cartes plus grandes en mode partie (la main se chevauche au lieu de passer à la ligne) */
+@media(max-width:760px) and (orientation:portrait){
+ .view.jeu .b-table,.view.jeu .h-table,.view.jeu .s-table{--cw:min(64px,16vw)}
+ .view.jeu .h-table,.view.jeu .s-table{padding:10px;border-radius:18px;gap:8px}
+ .view.jeu .b-info>span,.view.jeu .c-help{display:none}
+}
+/* téléphone couché : poker avec la table à gauche, la main et les boutons à droite */
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu #pk-app:has(.pk-table){display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,32%);gap:2px 12px;align-items:center;--cw:40px;--cw-s:22px}
+ .view.jeu #pk-app>.pk-top{grid-column:1/3;margin-bottom:2px}
+ .view.jeu #pk-app>.pk-top .q-status{font-size:15px}
+ .view.jeu #pk-app .pk-table{grid-column:1;width:min(100%,calc((100svh - 84px)*2.1))}
+ .view.jeu #pk-app>.pk-me{grid-column:2;margin-top:0;flex-direction:column;gap:6px}
+ .view.jeu #pk-app .pk-seat{min-width:0}.view.jeu #pk-app .pk-seat .pk-nm{font-size:10px;padding:1px 6px}.view.jeu #pk-app .pk-seat .pk-nm b{font-size:11px}
+ .view.jeu #pk-app .pk-btns .btn{min-width:0;min-height:34px;padding:4px 10px;font-size:14px}
+ .view.jeu #pk-app .pk-raise input[type=range]{width:100px}
 }
 /* téléphone couché : jeux vidéo avec l'écran à gauche, compteurs et commandes à droite */
 @media(orientation:landscape) and (max-height:520px){
