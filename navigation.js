@@ -28,6 +28,7 @@
     puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'},
     quiestce:{alias:'Trombines',kw:'déduction questions visages personnages devinette enfants guess who contre l’ordinateur à deux'},
     navale:{kw:'bataille navale déduction grille navires touché coulé battleship contre l’ordinateur à deux'},
+    sixquiprend:{alias:'Piments',max:10,kw:'6 nimmt take 5 six qui prend cartes numérotées têtes de bœuf piments famille simultané contre l’ordinateur à distance en ligne'},
     poker:{max:10,kw:'texas hold’em holdem poker fermé bluff mises jetons cartes contre l’ordinateur'}
   };
   const CHIPS=['réflexion','coopératif','bluff','rapidité','équipes','contre l’ordinateur','à distance'];
