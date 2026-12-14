@@ -2150,8 +2150,8 @@ body.x-lock{overflow:hidden}
   function grow(a,availW,availH,natH){
     const prev=parseFloat(a.dataset.zg||0);
     a.style.zoom='';a.style.width='';
-    /* poker : sa table est déjà calée sur la hauteur de l'écran (svh), qu'un zoom fausserait */
-    if(a.querySelector('canvas')||a.id==='pk-app')return;
+    /* poker et Piments : leur table est déjà calée sur la hauteur de l'écran (svh), qu'un zoom fausserait */
+    if(a.querySelector('canvas')||a.id==='pk-app'||a.id==='sq-app')return;
     const at=z=>{a.style.width=(availW/z)+'px';a.style.zoom=z;
       return Math.max(a.scrollHeight,a.offsetHeight)*z<=availH&&a.scrollWidth*z<=availW+1;};
     let lo=1,hi=Math.min(ZMAX(),availH/natH);
