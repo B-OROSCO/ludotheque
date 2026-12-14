@@ -45,6 +45,10 @@ const css=`
 .sq-pc .sq-c{--cw:calc(var(--cw-p))}
 .sq-pc.done{opacity:.35}.sq-pc.cur .sq-c{box-shadow:0 0 0 3px #ffd23f}
 .sq-back{width:var(--cw-p);height:calc(var(--cw-p)*1.4);border-radius:calc(var(--cw-p)*.12);background:repeating-linear-gradient(45deg,#3d0f15 0 5px,#5a1720 5px 10px);box-shadow:inset 0 0 0 2px #ffd23f88}
+.sq-reg{display:none}
+.sq-main.cote .sq-table{display:flex;align-items:flex-start}
+.sq-main.cote .sq-played{flex-direction:column;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;margin:0 0 0 calc(var(--cw)*.14);min-height:0;max-height:calc(var(--cw)*6.6);gap:4px 8px}
+.sq-main.cote .sq-played:empty{display:none}
 .sq-side{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0}
 .sq-hand{display:grid;grid-template-columns:repeat(var(--hc,10),var(--cw));gap:calc(var(--cw)*.1);justify-content:center}
 .sq-hand .sq-c{cursor:pointer;transition:transform .12s}
@@ -58,6 +62,11 @@ const css=`
 #sq-app .ctl{margin-top:14px;justify-content:center}
 .view.jeu #sq-app .ctl{margin-top:8px}
 .view.jeu #sq-app .q-legend{display:none}
+ @media(max-height:520px),(max-width:700px){
+.view.jeu #sq-app .sq-reg{display:inline-flex;font-size:13px;padding:3px 10px;min-height:0}
+.view.jeu #sq-app:not(.reg) .ctl{display:none}
+.view.jeu #sq-app .sq-pl{font-size:12px;padding:1px 6px}
+.view.jeu #sq-app .sq-head{gap:4px 8px}}
  @media(max-height:520px){
 .view.jeu #sq-app .sq-head{margin-bottom:4px;flex-wrap:nowrap}
 .view.jeu #sq-app .sq-head .q-status{font-size:15px;flex:1 1 auto}
@@ -65,7 +74,7 @@ const css=`
 .view.jeu #sq-app .ctl{margin-top:4px;gap:4px 6px}
 .view.jeu #sq-app .ctl select,.view.jeu #sq-app .ctl .btn{font-size:13px;padding:4px 10px;min-height:0}
 .view.jeu #sq-app .ctl .chk{font-size:13px}
-.view.jeu #sq-app .sq-played{margin-top:4px;min-height:0}}
+.view.jeu #sq-app .sq-main.col .sq-played{margin-top:4px;min-height:0}}
 .bsq{background:#7a1f2b}.lsq{background:#7a1f2b}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 
@@ -115,7 +124,7 @@ function aiCard(p){
 
 /* ---------- état ---------- */
 const root=document.getElementById('sq-app');
-root.innerHTML=`<div class="sq-head"><div class="q-status" id="sq-status" aria-live="polite"></div><div class="sq-score" id="sq-score"></div></div>
+root.innerHTML=`<div class="sq-head"><div class="q-status" id="sq-status" aria-live="polite"></div><div class="sq-score" id="sq-score"></div><button class="btn alt sq-reg" data-a="reg" aria-expanded="false">Réglages</button></div>
   <div class="sq-main" id="sq-main">
     <div class="sq-table"><div class="sq-rows" id="sq-rows"></div><div class="sq-played" id="sq-played"></div></div>
     <div class="sq-side"><div id="sq-hand"></div><div class="sq-act" id="sq-act"></div></div>
@@ -313,27 +322,31 @@ function fit(){
   const v=root.closest('.view'),big=v&&v.classList.contains('jeu');
   const W=root.clientWidth||600;
   const band=root.closest('.band.play'),ctl=root.querySelector('.ctl');
-  const top=main.getBoundingClientRect().top-(band?band.getBoundingClientRect().top:0);
-  const H=big?Math.max(200,innerHeight-top-(ctl?ctl.offsetHeight:50)-26):Math.max(420,Math.min(innerHeight*.82,900));
-  const rowsW=cw=>cw*6.86+cw*.32+14, rowsH=cw=>cw*1.54*4+cw*.36+cw*.98+30;
-  const nh=G&&G.hands.length?10:0;
-  // A : main sous le plateau
+  const z=parseFloat(root.style.zoom)||1,rt=root.getBoundingClientRect().top;
+  const top=rt-(band?band.getBoundingClientRect().top:0)+(main.getBoundingClientRect().top-rt)/z;
+  const bh=band?band.clientHeight-parseFloat(getComputedStyle(band).paddingBottom):innerHeight;
+  const H=big?Math.max(200,bh-top-(ctl?ctl.offsetHeight+parseFloat(getComputedStyle(ctl).marginTop):50)-8):Math.max(420,Math.min(innerHeight*.82,900));
+  const n=G?G.n:4,nh=G&&G.hands.length?10:0;
+  const TW=7.44,TH=6.84; // plateau (4 rangées de 6 places) en largeurs de carte
   let best={cw:0};
+  /* A : cartes jouées sous les rangées, main dessous */
   for(const lines of [1,2]){
     const per=Math.ceil(10/lines);
-    const cw=Math.min((W-4)/ (6.86+.32+.1), (W-4)/(per*1.1), (H-50)/(1.54*4+.36+.98+(nh?lines*1.5+.2:0)));
-    if(cw>best.cw)best={cw,col:true,hc:per};
+    const cw=Math.min((W-6)/TW,(W-6)/(per*1.1),(H-18-(nh?58:0))/(TH+1.12+(nh?lines*1.5:0)));
+    if(cw>best.cw)best={cw,col:true,hc:per,pc:0};
   }
-  // B : main à droite, en colonnes
+  /* B : cartes jouées en colonne à droite des rangées, main à côté */
   for(const cols of [2,3,4,5]){
-    const rowsLines=Math.ceil(10/cols);
-    const cw=Math.min((W-30)/(6.86+.32+.1+cols*1.1),(H-10)/Math.max(1.54*4+.36+.98,rowsLines*1.5+1));
-    if(cw>best.cw*1.04)best={cw,col:false,hc:cols};
+    const lines=Math.ceil(10/cols);
+    let cw=Math.min((H-8)/TH,(H-58)/(lines*1.5));
+    const pc=Math.max(1,Math.ceil(n*(.62*1.4*cw+18)/(TH*cw)));
+    cw=Math.min(cw,(W-40-pc*14)/(TW+pc*.78+cols*1.1));
+    if(cw>best.cw*1.04)best={cw,col:false,hc:cols,pc};
   }
-  const cw=Math.max(34,Math.min(big?132:104,Math.floor(best.cw)));
+  const cw=Math.max(28,Math.min(big?132:104,Math.floor(best.cw)));
   root.style.setProperty('--cw',cw+'px');
-  root.style.setProperty('--cw-p',Math.max(30,Math.round(cw*.62))+'px');
-  main.classList.toggle('col',best.col);main.dataset.hc=best.hc;
+  root.style.setProperty('--cw-p',Math.max(22,Math.round(cw*.62))+'px');
+  main.classList.toggle('col',best.col);main.classList.toggle('cote',!best.col);main.dataset.hc=best.hc;
   const h=main.querySelector('.sq-hand');if(h&&G){const n=h.children.length;h.style.setProperty('--hc',Math.min(n,best.hc));}
 }
 let fq=0;addEventListener('resize',()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(fit);});
@@ -351,7 +364,8 @@ root.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');
   if(a){
     const x=a.dataset.a;
-    if(x==='voir'){shown=curPicker();render();}
+    if(x==='reg'){root.classList.toggle('reg');a.setAttribute('aria-expanded',root.classList.contains('reg'));fit();}
+    else if(x==='voir'){shown=curPicker();render();}
     else if(x==='jouer')playSel();
     else if(x==='suite')nextRound();
     else if(x==='rejouer')newGame();
