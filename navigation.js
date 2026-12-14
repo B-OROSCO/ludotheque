@@ -26,6 +26,7 @@
     awale:{kw:'awélé oware wari mancala semailles graines afrique calcul réflexion contre l’ordinateur'},
     echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur en ligne différé compte'},
     puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'},
+    mastermind:{alias:'Sésame',kw:'mastermind code secret déduction couleurs logique coffre bulls and cows taureaux et vaches réflexion contre l’ordinateur à deux'},
     quiestce:{alias:'Trombines',kw:'déduction questions visages personnages devinette enfants guess who contre l’ordinateur à deux'},
     navale:{kw:'bataille navale déduction grille navires touché coulé battleship contre l’ordinateur à deux'},
     poker:{max:10,kw:'texas hold’em holdem poker fermé bluff mises jetons cartes contre l’ordinateur'}
