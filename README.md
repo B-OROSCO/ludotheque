@@ -25,8 +25,9 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `trombines.js` : « Trombines », jeu original de déduction dans l'esprit de Qui est-ce ? (24 visages dessinés par le code), contre l'ordinateur ou à deux sur le même écran
 - `navale.js` : bataille navale contre l'ordinateur (facile ou malin) ou à deux sur le même écran avec écran caché
 - `poker.js` : poker Texas Hold'em ou poker fermé, jetons fictifs, contre 1 à 5 ordinateurs ou de 2 à 6 joueurs sur le même écran
+- `piments.js` : « Piments », version originale sur la mécanique de 6 qui prend ! (cartes 1 à 104 avec des piments), contre 1 à 9 ordinateurs, à plusieurs sur le même écran (écran caché) ou à distance de 2 à 8 joueurs
 
-- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize et Galets
+- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets et Piments
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
 - `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize et les échecs
