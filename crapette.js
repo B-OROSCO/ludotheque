@@ -15,7 +15,7 @@ root.innerHTML=`<div class="c-wrap">
   </div>
   <div class="b-side">
     <div class="b-score"><div><span>Vous</span><b id="c-n0">26</b></div><div><span>Ordinateur</span><b id="c-n1">26</b></div></div>
-    <div class="b-info">Cliquez une de vos cartes visibles : elle se pose seule sur la pile qui convient. Si elle va sur les deux piles, cliquez ensuite la pile choisie. Une colonne vidée est aussitôt remplie avec une carte de votre plus haute colonne.</div>
+    <div class="b-info c-help">Cliquez une de vos cartes visibles : elle se pose seule sur la pile qui convient. Si elle va sur les deux piles, cliquez ensuite la pile choisie. Une colonne vidée est aussitôt remplie avec une carte de votre plus haute colonne.</div>
     <div class="ctl"><select id="c-speed" aria-label="Vitesse de l'ordinateur"><option value="lent">Ordinateur lent</option><option value="moyen" selected>Ordinateur moyen</option><option value="rapide">Ordinateur rapide</option></select>
     <button class="btn" id="c-new">Nouvelle partie</button></div>
   </div></div>`;
