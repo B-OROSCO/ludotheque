@@ -7,7 +7,7 @@
    à chaque coup à qui est le tour suivant et si la partie est finie. */
 window.Comptes=(()=>{
 const API='api/comptes.php';
-const JEUX={quarto:{nom:'Les Seize',sous:'Quarto'},echecs:{nom:'Échecs'}};
+const JEUX={quarto:{nom:'Les Seize',sous:'Quarto'},echecs:{nom:'Échecs'},abalone:{nom:'Pousse-pousse',sous:'Abalone'}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -133,6 +133,8 @@ function etatTexte(p){
 function options(p){
   const o=p.opts||{},x=[];
   if(p.jeu==='quarto'&&o.sqv)x.push('variante carrés');
+  if(p.jeu==='abalone'&&o.dep&&o.dep!=='std')x.push(o.dep==='bel'?'départ en marguerites':'marguerites serrées');
+  if(p.jeu==='abalone'&&p.place!=null)x.push(p.place===p.premier?'vous avez Jade':'vous avez Ambre');
   if(p.jeu==='echecs'&&p.place!=null)x.push(p.place===p.premier?'vous avez les Blancs':'vous avez les Noirs');
   return x.length?' · '+x.join(', '):'';
 }
@@ -150,7 +152,7 @@ function formNouvelle(jeu,valeurs){
     :'<select name="premier"><option value="0">Je commence</option><option value="1">L’adversaire commence</option><option value="-1">Au hasard</option></select>';
   return `<form class="cp-f" data-f="nouvelle" data-jeu="${jeu}" autocomplete="off">
     <label>Adversaire <input name="adversaire" list="cp-noms" placeholder="Son nom (vide : partie ouverte)" maxlength="20" value="${esc(v.adversaire||'')}"></label>
-    <div class="ctl">${qui}${jeu==='quarto'?`<label class="chk" style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" name="sqv"${v.sqv?' checked':''}> Variante carrés</label>`:''}
+    <div class="ctl">${qui}${jeu==='quarto'?`<label class="chk" style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" name="sqv"${v.sqv?' checked':''}> Variante carrés</label>`:''}${jeu==='abalone'?`<select name="dep" aria-label="Position de départ"><option value="std">Départ classique</option><option value="bel"${v.dep==='bel'?' selected':''}>Départ en marguerites</option><option value="all"${v.dep==='all'?' selected':''}>Marguerites serrées</option></select>`:''}
     <button class="btn">Lancer la partie</button></div>
   </form>`;
 }
@@ -164,7 +166,7 @@ async function chercherNoms(q){
 document.addEventListener('input',e=>{if(e.target.name==='adversaire'&&e.target.closest('.cp-f'))chercherNoms(e.target.value);});
 async function creerDepuis(form){
   const f=new FormData(form),jeu=form.dataset.jeu;
-  const opts=jeu==='quarto'?{sqv:!!f.get('sqv')}:{};
+  const opts=jeu==='quarto'?{sqv:!!f.get('sqv')}:jeu==='abalone'?{dep:String(f.get('dep')||'std')}:{};
   return (await api('creer',{jeu,opts,adversaire:String(f.get('adversaire')||'').trim(),premier:+f.get('premier')})).partie;
 }
 
@@ -332,7 +334,7 @@ function differe(select,el,o){
     const mes=(liste||[]).filter(p=>p.jeu===o.vue&&p.etat!=='finie');
     el.innerHTML=`<p class="n-txt">Connecté en tant que <b>${esc(session.moi.nom)}</b>. Chacun joue son coup quand il veut ; <a href="#parties">Mes parties</a> montre à qui c’est le tour.</p>
       ${liste===null?'<p class="cp-mut">Chargement…</p>':mes.length?`<ul class="cp-liste">${mes.map(p=>ligne(p,'')).join('')}</ul>`:'<p class="cp-mut">Aucune partie en cours à ce jeu.</p>'}
-      <p class="cp-quoi" style="margin-top:8px">Nouvelle partie</p>${formNouvelle(o.vue,{sqv:o.opts&&o.opts().sqv})}
+      <p class="cp-quoi" style="margin-top:8px">Nouvelle partie</p>${formNouvelle(o.vue,o.opts?o.opts():{})}
       ${erreur?`<p class="n-err">${esc(erreur)}</p>`:''}`;
   }
   async function lister(){

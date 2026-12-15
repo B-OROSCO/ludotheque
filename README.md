@@ -26,6 +26,9 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `navale.js` : bataille navale contre l'ordinateur (facile ou malin) ou à deux sur le même écran avec écran caché
 - `poker.js` : poker Texas Hold'em ou poker fermé, jetons fictifs, contre 1 à 5 ordinateurs ou de 2 à 6 joueurs sur le même écran
 - `piments.js` : « Piments », version originale sur la mécanique de 6 qui prend ! (cartes 1 à 104 avec des piments), contre 1 à 9 ordinateurs, à plusieurs sur le même écran (écran caché) ou à distance de 2 à 8 joueurs
+- `demineur.js` : démineur (3 niveaux, premier coup sans mine, option « sans hasard » : grilles vérifiées par un résolveur, meilleurs temps sur l'appareil)
+- `pousse.js` : « Pousse-pousse », version originale sur la mécanique d'Abalone (billes jade et ambre, 3 départs), contre l'ordinateur, à deux, à distance ou en différé
+- `archipels.js` : « Archipels », version originale sur la mécanique de Risk (carte inventée de 6 archipels et 30 territoires), 2 à 6 joueurs contre l'ordinateur, sur le même écran ou à distance
 
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets et Piments
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
