@@ -12,7 +12,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-const JEUX = ['quarto', 'echecs'];
+const JEUX = ['quarto', 'echecs', 'abalone'];
 const MAX_COUPS = 2000;
 const MAX_DONNEE = 4096;
 const MAX_JETONS = 8;

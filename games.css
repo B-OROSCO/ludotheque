@@ -668,3 +668,6 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
  .view.jeu .ec-moves li::before{content:attr(value) ". ";color:var(--mut)}
  .view.jeu .ec-moves:empty{display:none}
 }
+.bab{background:#5a3826}.brk{background:#1d5c7a}.bdm{background:#3f6e4a}
+.lab{background:#5a3826}.lrk{background:#1d5c7a}.ldm{background:#3f6e4a}
+.view.jeu #ps-app~.note,.view.jeu #ar-app~.note,.view.jeu #dm-app~.note{display:none}
