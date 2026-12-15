@@ -104,6 +104,19 @@ button,.btn,select,a,label{touch-action:manipulation}
 .band.play.fs{position:fixed;inset:0;z-index:100;overflow:auto;min-height:0!important;padding:10px max(2vw,10px) 16px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .band.play:fullscreen{overflow:auto}
 body.x-lock{overflow:hidden}
+/* mode plateau : infos repliées pendant la donne (bouton Infos pour les revoir) */
+.x-bar [data-x=pl]{display:none}
+.view.jeu .x-bar [data-x=pl]{display:inline-flex}
+.x-bar [data-x=pl][aria-pressed=true]{background:#c8102e;color:#fff}
+.x-bar [data-x=rot]{display:none}
+@media(pointer:coarse),(max-width:900px){.x-bar [data-x=rot]{display:inline-flex}}
+.view.pl .x-info{display:none!important}
+/* panneau d'à côté entièrement replié : le plateau prend toute la largeur */
+.view.pl [class*="-wrap"]:has(>.x-info){grid-template-columns:minmax(0,1fr)!important}
+.view.pl .x-bar .x-t{visibility:hidden}
+.x-bulle{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:5;width:min(420px,calc(100% - 24px));padding:10px 14px;border-radius:14px;background:#1d1d1f;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 10px 30px -10px #0008}
+.x-bulle[hidden]{display:none}
+.band.play{position:relative}
 /* le jeu tient dans l'écran : bande de la hauteur de l'écran, zone de jeu réduite (zoom) si elle dépasse */
 .view.jeu .band.play{height:100vh;height:100svh;min-height:0!important;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
 .band.play.fs,.band.play:fullscreen{height:100%;overflow:hidden}
@@ -2077,7 +2090,10 @@ body.x-lock{overflow:hidden}
 
 {
   /* mode partie : barre d'outils, agrandissement automatique au premier geste, plein écran */
-  const ICO={big:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',small:'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',fs:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9H6v2M16 9h2v2M8 15H6v-2M16 15h2v-2"/></svg>'};
+  const ICO={big:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',small:'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',fs:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9H6v2M16 9h2v2M8 15H6v-2M16 15h2v-2"/></svg>',
+    pl:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/></svg>',
+    info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+    rot:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="16" rx="2" transform="rotate(-35 12 11)"/><path d="M3 14a9 9 0 0 0 7 7M21 10a9 9 0 0 0-7-7M10 21l-2.5-.5.5-2.5M14 3l2.5.5-.5 2.5"/></svg>'};
   const canFs=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
   const cur=()=>document.querySelector('.view:not([hidden])');
   const nudge=()=>{window.dispatchEvent(new Event('resize'));requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));};
@@ -2089,19 +2105,24 @@ body.x-lock{overflow:hidden}
       bar.querySelector('[data-x=big]').innerHTML=on?ICO.small+'<span class="x-lb">Réduire</span>':ICO.big+'<span class="x-lb">Agrandir</span>';
       bar.querySelector('[data-x=fs]').innerHTML=ICO.fs+'<span class="x-lb">'+(fs?'Quitter le plein écran':'Plein écran')+'</span>';
       bar.querySelector('[data-x=fs]').setAttribute('aria-pressed',fs);
+      const pl=v.classList.contains('pl');
+      bar.querySelector('[data-x=pl]').innerHTML=pl?ICO.info+'<span class="x-lb">Infos</span>':ICO.pl+'<span class="x-lb">Plateau</span>';
+      bar.querySelector('[data-x=pl]').title=pl?'Afficher les scores, réglages et explications':'Replier les infos pour agrandir le plateau, les pions et les cartes';
+      bar.querySelector('[data-x=pl]').setAttribute('aria-pressed',pl);
+      bar.querySelector('[data-x=rot]').innerHTML=ICO.rot+'<span class="x-lb">'+(innerWidth>innerHeight?'Debout':'Couché')+'</span>';
     }
   }
   function setBig(v,on,scroll){
     if(!v||v.id==='v-accueil')return;
     if(v.classList.contains('jeu')===on)return;
-    v.classList.toggle('jeu',on);sync();nudge();
+    v.classList.toggle('jeu',on);if(!on){v.classList.remove('pl');delete v.dataset.ent;}sync();nudge();
     if(on&&scroll!==false){const p=v.querySelector('.band.play');const top=p.getBoundingClientRect().top+scrollY;window.scrollTo({top:Math.max(0,top),behavior:'instant'});}
   }
   function setFs(v,on){
     const p=v&&v.querySelector('.band.play');if(!p)return;
     if(on){
       setBig(v,true,false);p.classList.add('fs');document.body.classList.add('x-lock');
-      if(canFs&&!fsEl()){const r=(p.requestFullscreen||p.webkitRequestFullscreen).call(p,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}
+      if(canFs&&!fsEl()){const r=(p.requestFullscreen||p.webkitRequestFullscreen).call(p,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});sync();nudge();return r;}
     }else{
       p.classList.remove('fs');document.body.classList.remove('x-lock');
       if(fsEl()){const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{});}
@@ -2112,7 +2133,7 @@ body.x-lock{overflow:hidden}
     const w=v.querySelector('.band.play>.wrap');if(!w)continue;
     const t=v.querySelector('h1');
     const bar=document.createElement('div');bar.className='x-bar';
-    bar.innerHTML='<span class="x-t"></span><button type="button" data-x="big"></button><button type="button" data-x="fs"></button>';
+    bar.innerHTML='<span class="x-t"></span><button type="button" data-x="pl"></button><button type="button" data-x="rot" title="Tourner l’écran (jouer en paysage ou en portrait)"></button><button type="button" data-x="big"></button><button type="button" data-x="fs"></button>';
     bar.querySelector('.x-t').textContent=t?t.textContent:'';
     bar.querySelector('[data-x=big]').title='Agrandir ou réduire la zone de jeu';
     bar.querySelector('[data-x=fs]').title='Afficher le jeu en plein écran';
@@ -2120,9 +2141,70 @@ body.x-lock{overflow:hidden}
     bar.addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;
       if(b.dataset.x==='big'){const on=!v.classList.contains('jeu');if(!on)setFs(v,false);setBig(v,on);}
+      else if(b.dataset.x==='pl'){setPl(v,!v.classList.contains('pl'));}
+      else if(b.dataset.x==='rot')tourner(v);
       else setFs(v,!v.querySelector('.band.play.fs'));
     });
   }
+  /* mode plateau (.pl) : pendant une donne, les infos (scores, réglages, explications, Nouvelle partie) sont repliées
+     pour laisser la place au plateau, aux pions et aux cartes ; entre deux donnes ou parties, elles reviennent. */
+  function setPl(v,on){
+    if(!v||v.classList.contains('pl')===on)return;
+    if(on&&!v.classList.contains('jeu'))setBig(v,true,false);
+    v.classList.toggle('pl',on);sync();nudge();
+  }
+  /* ce qui est replié en mode plateau : marqué .x-info d'après la page du jeu (refait à chaque rendu) */
+  const INFO='.note,select,label.chk,.b-info,.b-log,.b-score,.c-help,.q-legend,.sq-score,.sq-reg,.sq-hint,.yz-sheet tfoot,[class*="-side"]>p,.pz-side>p,.p-side>.ctl,.f-wrap>.ctl';
+  const NOUV=/^(Nouvelle (partie|grille)|Nouveau duel|Menu)\b/i;
+  function marque(a){
+    for(const e of a.querySelectorAll('.x-info'))e.classList.remove('x-info');
+    for(const e of a.querySelectorAll(INFO)){
+      /* une liste déroulante seule dans son étiquette : l'étiquette entière */
+      const l=e.tagName==='SELECT'&&e.closest('label');(l&&a.contains(l)?l:e).classList.add('x-info');
+    }
+    for(const b of a.querySelectorAll('button'))if(NOUV.test(b.textContent.trim())||/-(new|quit)$/.test(b.id))b.classList.add('x-info');
+    /* rangée de boutons ou de réglages dont tout est replié : repliée aussi */
+    for(const c of a.querySelectorAll('.ctl,.b-opts,.sd-opts,[class*="-side"]')){const k=[...c.children].filter(x=>!x.hidden&&x.tagName!=='SCRIPT');if(k.length&&k.every(x=>x.classList.contains('x-info')))c.classList.add('x-info');}
+  }
+  /* entre deux donnes ou parties : bouton « Donne suivante », « Rejouer », « Commencer »… ou message de fin */
+  const FIN_BTN=/^(Donne suivante|Manche suivante|Nouvelle donne|Rejouer|Commencer|Jouer$|Jouer seul|Nouveau duel|Recommencer au niveau|Lancer la partie|Continuer)/i;
+  const FIN_TXT=/(partie (gagnée|perdue|nulle|terminée)|la partie est nulle|gagnez la partie|gagne la partie|gagnez le duel|gagne le duel|échec et mat|fin de (la )?(partie|donne|manche)|donne terminée|grille terminée|(vous gagnez|gagnent|gagne)( par [a-zé]+| avec [^.!]*)?\s*[!.,]|égalité|a coulé toute|flotte adverse est coulée|tous les poulaillers)/i;
+  const STAT='[class*="status"],[id*="status"],[class*="msg"],[id*="msg"],.big,.d-big,[class*="-ov"] h2,[class*="-ov"] h3,[class*="over"] h2,[class*="over"] h3,[id$="-ot"]';
+  const vu=e=>!e.closest('[hidden]')&&(e.getClientRects().length>0||!!e.closest('.x-info'));
+  function entracte(a){
+    for(const b of a.querySelectorAll('button'))if(!b.disabled&&FIN_BTN.test(b.textContent.trim())&&vu(b))return true;
+    for(const e of a.querySelectorAll(STAT))if(vu(e)&&FIN_TXT.test(e.textContent))return true;
+    return false;
+  }
+  /* le repli automatique ne joue que sur téléphone et tablette ; ailleurs, bouton « Plateau » à la demande */
+  const mobile=()=>matchMedia('(pointer:coarse),(max-width:900px),(max-height:520px)').matches;
+  function phase(v,a){
+    marque(a);
+    const e=entracte(a)?'1':'0';
+    if(v.dataset.ent===e)return;
+    v.dataset.ent=e;
+    if(mobile())setPl(v,e==='0');
+  }
+  /* passage en paysage (ou retour en portrait) : verrouillage d'orientation en plein écran quand le navigateur le permet
+     (Android) ; sinon (iPhone), une bulle rappelle de tourner le téléphone. */
+  function bulle(v,txt){
+    const p=v.querySelector('.band.play');let b=p.querySelector('.x-bulle');
+    if(!b){b=document.createElement('div');b.className='x-bulle';b.setAttribute('role','status');p.append(b);}
+    b.textContent=txt;b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true;},5000);
+  }
+  async function tourner(v){
+    const so=screen.orientation,couche=innerWidth>innerHeight;
+    if(so&&so.lock){
+      try{
+        if(!fsEl()&&canFs)await setFs(v,true);
+        await so.lock(couche?'portrait':'landscape');
+        v.dataset.rot='1';setTimeout(()=>{sync();nudge();},400);return;
+      }catch(e){}
+    }
+    if(!v.classList.contains('jeu'))setBig(v,true);
+    bulle(v,couche?'Tournez le téléphone debout pour revenir en portrait.':'Tournez le téléphone sur le côté : le jeu passe en paysage. S’il ne pivote pas, désactivez le verrouillage de la rotation (centre de contrôle sur iPhone, volet rapide sur Android).');
+  }
+  window.addEventListener('resize',()=>{sync();const b=document.querySelector('.view:not([hidden]) .x-bulle:not([hidden])');if(b&&b._o!==(innerWidth>innerHeight)){if(b._o!==undefined)b.hidden=true;b._o=innerWidth>innerHeight;}});
   sync();
   /* une partie commence : premier geste dans la zone de jeu */
   const start=e=>{
@@ -2138,7 +2220,7 @@ body.x-lock{overflow:hidden}
   document.addEventListener('fullscreenchange',()=>{offFs();nudge();});
   document.addEventListener('webkitfullscreenchange',()=>{offFs();nudge();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.querySelector('.band.play.fs');if(p&&!fsEl())setFs(p.closest('.view'),false);}});
-  window.addEventListener('view',()=>{for(const v of document.querySelectorAll('.view.jeu'))if(v!==cur()){const p=v.querySelector('.band.play.fs');if(p)setFs(v,false);v.classList.remove('jeu');delete v.dataset.auto;}sync();});
+  window.addEventListener('view',()=>{for(const v of document.querySelectorAll('.view.jeu'))if(v!==cur()){const p=v.querySelector('.band.play.fs');if(p)setFs(v,false);v.classList.remove('jeu','pl');delete v.dataset.auto;delete v.dataset.ent;}sync();});
   /* ajustement : en mode partie, la zone de jeu est réduite (zoom) tant qu'elle dépasse de l'écran */
   const appOf=v=>v&&v.querySelector('.band.play>.wrap>[id$="-app"]');
   let fitQ=0;
@@ -2146,7 +2228,10 @@ body.x-lock{overflow:hidden}
   const mains=()=>{for(const h of document.querySelectorAll('.view:not([hidden]) .b-hand')){const n=h.childElementCount;if(h.style.getPropertyValue('--n')!==String(n))h.style.setProperty('--n',n);}};
   /* agrandissement : quand la zone de jeu laisse de la place, elle est grossie (zoom > 1) pour remplir l'écran.
      Pas pour les jeux sur canevas, qui se dimensionnent seuls (hauteurJeu / largeurJeu). */
-  const ZMAX=()=>Math.min(1.7,Math.max(1.15,innerWidth/900));
+  const ZMAX=v=>Math.min(1.7,Math.max(v&&v.classList.contains('pl')?1.45:1.15,innerWidth/900));
+  /* largeur pour l'app : toute la ligne, moins la barre d'outils quand elle est posée à côté (téléphone couché) */
+  const largeurApp=a=>{const w=a.parentElement,bar=w.querySelector(':scope>.x-bar');let x=w.clientWidth;
+    if(bar&&getComputedStyle(w).flexDirection==='row')x-=bar.offsetWidth+parseFloat(getComputedStyle(w).columnGap||0);return x;};
   function grow(a,availW,availH,natH){
     const prev=parseFloat(a.dataset.zg||0);
     a.style.zoom='';a.style.width='';
@@ -2154,7 +2239,8 @@ body.x-lock{overflow:hidden}
     if(a.querySelector('canvas')||a.id==='pk-app'||a.id==='sq-app')return;
     const at=z=>{a.style.width=(availW/z)+'px';a.style.zoom=z;
       return Math.max(a.scrollHeight,a.offsetHeight)*z<=availH&&a.scrollWidth*z<=availW+1;};
-    let lo=1,hi=Math.min(ZMAX(),availH/natH);
+    /* pas plus étroit que 290 px de mise en page : en dessous, les panneaux des jeux se chevauchent */
+    let lo=1,hi=Math.min(ZMAX(a.closest('.view')),availH/natH,availW/290);
     if(hi<1.04){delete a.dataset.zg;a.style.zoom='';a.style.width='';return;}
     if(at(hi))lo=hi;else for(let i=0;i<7;i++){const m=(lo+hi)/2;if(at(m))lo=m;else hi=m;}
     lo=Math.floor(lo*100)/100;
@@ -2168,11 +2254,12 @@ body.x-lock{overflow:hidden}
     for(const v of document.querySelectorAll('.view')){
       const a=appOf(v);if(!a)continue;
       if(v.hidden||!v.classList.contains('jeu')){if(a.style.zoom){a.style.zoom='';a.style.width='';}delete a.dataset.zg;continue;}
+      phase(v,a);
       const band=a.closest('.band.play'),cs=getComputedStyle(band);
       a.style.zoom='';a.style.width='';
       const top=a.getBoundingClientRect().top-band.getBoundingClientRect().top;
       const availH=band.clientHeight-parseFloat(cs.paddingBottom)-top-2;
-      const availW=a.parentElement.clientWidth;
+      const availW=largeurApp(a);
       const natH=Math.max(a.scrollHeight,a.offsetHeight),natW=Math.max(a.scrollWidth,a.offsetWidth);
       let z=Math.min(1,availH/natH,availW/natW);
       if(z>.995){grow(a,availW,availH,natH);continue;}

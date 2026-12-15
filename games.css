@@ -396,6 +396,20 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
  .view.jeu .x-bar button{min-height:34px;padding:4px 10px}.view.jeu .x-bar .x-lb{display:none}
  .view.jeu .band.play .note{display:none}
 }
+/* téléphone couché, mode plateau (infos repliées) : cartes plus grandes, la table prend la hauteur libérée */
+@media(orientation:landscape) and (max-height:520px){
+ .view.pl .b-table,.view.pl .h-table,.view.pl .s-table{--cw:min(72px,calc((100svh - 40px)/5.4))}
+ .view.pl .c-table{--cw:min(64px,calc((100svh - 40px)/6))}
+}
+/* téléphone couché : la barre d'outils passe en colonne à droite, toute la hauteur va au jeu */
+@media(orientation:landscape) and (max-height:520px){
+ .view.jeu .band.play>.wrap{flex-direction:row;align-items:flex-start;gap:8px}
+ .view.jeu .band.play>.wrap>.x-bar{order:2;flex-direction:column;flex-wrap:nowrap;width:40px;margin:0;gap:6px}
+ .view.jeu .band.play>.wrap>.x-bar .x-t{display:none}
+ .view.jeu .x-bar button{width:40px;height:40px;min-height:0;padding:0;justify-content:center}
+ .view.jeu .band.play>.wrap>[id$="-app"]{width:calc(100% - 48px);margin-left:auto;margin-right:auto}
+ .view.jeu .x-bulle{top:12px}
+}
 /* Écran agrandi / plein écran : chaque jeu tient dans l'écran (le reste est réduit par le script du mode partie).
    Téléphone couché : plateau à gauche, panneau à droite, comme sur ordinateur, plateau calé sur la hauteur. */
 @media(orientation:landscape) and (max-height:520px){
@@ -549,6 +563,8 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
 .bg-score{display:grid;gap:8px;margin:12px 0 6px}
 .bg-pl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .bg-pl.on{box-shadow:inset 0 0 0 2px var(--ink)}
+/* colonne étroite (téléphone, plateau agrandi) : le décompte passe sous le nom au lieu de le chevaucher */
+.bg-pl{display:flex;flex-wrap:wrap;row-gap:2px}.bg-pl b{flex:1 1 auto}.bg-pl .bs-sc{flex:1 1 auto;margin-left:auto}
 .bg-dot{width:20px;height:20px;border-radius:50%;display:inline-block;border:2px solid #9c8f74}
 .bg-dot.w{background:#f4ede0}.bg-dot.k{background:#2a1a12;border-color:#000}
 .view.jeu .bg-board svg{max-height:calc(100svh - 110px)}
