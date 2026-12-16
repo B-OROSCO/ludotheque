@@ -28,6 +28,8 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `piments.js` : « Piments », version originale sur la mécanique de 6 qui prend ! (cartes 1 à 104 avec des piments), contre 1 à 9 ordinateurs, à plusieurs sur le même écran (écran caché) ou à distance de 2 à 8 joueurs
 - `demineur.js` : démineur (3 niveaux, premier coup sans mine, option « sans hasard » : grilles vérifiées par un résolveur, meilleurs temps sur l'appareil)
 - `pousse.js` : « Pousse-pousse », version originale sur la mécanique d'Abalone (billes jade et ambre, 3 départs), contre l'ordinateur, à deux, à distance ou en différé
+- `mahjong.js` : mahjong solitaire (144 tuiles dessinées en SVG, dispositions Tortue, Pyramide et Temple, donnes toujours faisables, indice, annuler, mélanger, meilleurs temps sur l'appareil)
+- `bulles.js` : « Bulles », version originale du genre Bubble Shooter (canevas, niveaux ou sans fin, 4 à 6 couleurs, visée à la souris, au doigt ou au clavier)
 - `archipels.js` : « Archipels », version originale sur la mécanique de Risk (carte inventée de 6 archipels et 30 territoires), 2 à 6 joueurs contre l'ordinateur, sur le même écran ou à distance
 
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets et Piments
