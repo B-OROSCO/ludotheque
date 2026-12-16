@@ -7,7 +7,7 @@
    à chaque coup à qui est le tour suivant et si la partie est finie. */
 window.Comptes=(()=>{
 const API='api/comptes.php';
-const JEUX={quarto:{nom:'Les Seize',sous:'Quarto'},echecs:{nom:'Échecs'},abalone:{nom:'Pousse-pousse',sous:'Abalone'}};
+const JEUX={quarto:{nom:'Les Seize',sous:'Quarto'},echecs:{nom:'Échecs'},abalone:{nom:'Pousse-pousse',sous:'Abalone'},scrabble:{nom:'Croisemots',sous:'Scrabble'}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);

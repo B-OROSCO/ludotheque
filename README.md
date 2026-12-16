@@ -32,12 +32,16 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `bulles.js` : « Bulles », version originale du genre Bubble Shooter (canevas, niveaux ou sans fin, 4 à 6 couleurs, visée à la souris, au doigt ou au clavier)
 - `estoc.js` : « Estoc », duel d'escrime original à deux au fleuret, à l'épée ou au sabre (touches valables et priorité propres à chaque arme). Chacun prépare en secret une phrase d'armes de 1 à 3 temps (marcher, rompre, garde, arrêt, attaque, fente, feinte, parade dans une ligne : sixte, quarte, octave, septime ; tierce, quarte, quinte au sabre), jouée temps par temps ; enchaînements tout prêts et enchaînements retenus (localStorage `ludo-estoc-mes`). Contre l'ordinateur (3 niveaux, équilibre calculé sur des phrases types), à deux sur le même écran ou à distance (phrases scellées par empreinte puis dévoilées)
 - `pixelons.js` : « Pixelons » (fiche Space Invaders, `#invaders`), jeu de tir original à formation d'envahisseurs, abris qui s'effritent, soucoupe et vagues ; onglet « Atelier pixel » pour redessiner les trois envahisseurs (deux images chacun), la soucoupe et le canon, gardés dans le navigateur et partagés par un lien `#invaders/d=CODE`
+- `mots.js` + `mots-fr.txt` : dictionnaire français des jeux de lettres (311 000 mots de 2 à 15 lettres sans accents, dont 18 000 marqués courants), chargé à la première partie ; `outils/mots-fr.py` le refabrique (mots : an-array-of-french-words, licence MIT ; fréquences : wordfreq, données CC BY-SA 4.0)
+- `lettres.js` : « Lettres en vrac » (`#anagrammes`), jeu d'anagrammes original : grille de mots à remplir par niveaux, contre la montre, ou le mot le plus long sur neuf lettres
+- `croisemots.js` : « Croisemots » (fiche Scrabble, `#scrabble`), jeu de lettres sur plateau original (cases bonus à sa façon) contre l'ordinateur (1 à 3, trois niveaux), à plusieurs sur un écran (chevalets cachés), à distance (2 à 4) et en différé
+- `taupes.js` : « Les Taupes » (fiche Codenames, `#codenames`), jeu d'équipes à mots-indices original ; la partie tient dans un code, que les chefs ouvrent sur leur téléphone (`#codenames/c1234`) pour voir la carte secrète
 - `archipels.js` : « Archipels », version originale sur la mécanique de Risk (carte inventée de 6 archipels et 30 territoires), 2 à 6 joueurs contre l'ordinateur, sur le même écran ou à distance
 
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets, Piments, Pousse-pousse, Archipels et Estoc
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
-- `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize et les échecs
+- `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize, les échecs, Pousse-pousse et Croisemots
 - `api/comptes.php` : comptes et parties en différé côté serveur (PHP, sans base de données : fichiers JSON dans `api/donnees/`)
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
