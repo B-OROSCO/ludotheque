@@ -85,108 +85,187 @@ const PRETS={
 
 const css=document.createElement('style');
 css.textContent=`
-.es-wrap{display:flex;flex-direction:column;gap:12px}
-.es-board{width:100%;max-width:min(1000px,calc(58svh*${800/320}));margin:0 auto}
-.view.jeu .es-board{max-width:1000px}
+#es-app [hidden]{display:none!important}
+.es-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 22px;max-width:1120px;margin:0 auto;align-items:start}
+.view.jeu .es-wrap{max-width:none}
+.es-scene{display:flex;flex-direction:column;gap:6px;min-width:0;container-type:inline-size}
+.es-board{width:100%;max-width:min(1000px,calc(52svh*${800/290}));margin:0 auto}
+.view.jeu .es-board{max-width:none}
 .es-board svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
 .es-f{transition:transform .38s cubic-bezier(.3,.7,.3,1)}
 .es-lab{font:800 17px "Baloo 2",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#14161c;stroke-width:5px;fill:#fff}
-.es-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px 24px;max-width:1000px;width:100%;margin:0 auto}
-#es-app .es-side>.q-status{grid-column:1/-1;grid-row:auto;margin:0}
-.es-col{display:flex;flex-direction:column;gap:8px;min-width:0}
-.es-pl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
-.es-pl .pz-dot{width:20px;height:20px}
-.es-pl b{display:block}.es-pl small{font-weight:600;color:var(--mut)}
-.es-pl .es-sc{font:800 30px/1 "Baloo 2",sans-serif}
-.es-souf{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
-.es-souf i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+/* sous la piste : les tireurs et leur souffle, puis le type de duel */
+.es-bande{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;align-items:center}
+.es-j{display:flex;align-items:center;gap:6px;min-width:0}
+.es-j.d{flex-direction:row-reverse;text-align:right}
+.es-j .pz-dot{width:16px;height:16px;flex:none}
+.es-j b{font:800 17px/1.1 "Baloo 2",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.es-souf{display:inline-flex;gap:3px;flex:none}
+.es-souf i{width:10px;height:10px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1px #0001}
 .es-souf i.on{background:#4aa3df}
-.es-ok{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#fff;background:#2b2f3a;border-radius:8px;padding:1px 7px}
-.es-qui{font-weight:800;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.es-qui small{font-weight:600;color:var(--mut)}
-.es-slots{display:grid;grid-template-columns:repeat(var(--es-nt,3),minmax(0,1fr));gap:6px}
-.es-slot{position:relative;font:inherit;border:2px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:5px 4px;min-height:54px;cursor:pointer;text-align:center;touch-action:manipulation}
-.es-slot i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--mut)}
-.es-slot b{display:block;font:800 15px/1.15 "Baloo 2",sans-serif}
+.es-j em{font-style:normal;font-size:12px;font-weight:800;color:#b5522b}
+.es-ok{font-size:12px;font-weight:800;color:#fff;background:#2b2f3a;border-radius:8px;padding:1px 7px}
+@container (max-width:470px){.es-j{flex-wrap:wrap;row-gap:3px}.es-j .es-souf{flex-basis:100%;padding:0 22px}.es-j.d .es-souf{justify-content:flex-end}}
+.es-type{grid-column:1/-1;text-align:center;font-size:13.5px;font-weight:700;color:var(--mut)}
+.es-type b{color:var(--ink)}
+#es-app .q-status{font-size:18px;min-height:2.4em;margin:2px 0 0}
+/* panneau de droite (ou du dessous) */
+.es-pan{display:flex;flex-direction:column;gap:10px;min-width:0}
+.es-h{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 18px/1.2 "Baloo 2",sans-serif}
+.es-h small{font:600 13px Nunito,sans-serif;color:var(--mut)}
+/* --- configuration du duel --- */
+.es-cfg{display:flex;flex-direction:column;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
+.es-opt{display:flex;flex-direction:column;gap:5px}
+.es-opt>span{font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.es-seg{display:flex;flex-wrap:wrap;gap:6px}
+.es-seg button,.es-armes button{font:inherit;font-weight:800;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:7px 12px;min-height:42px;cursor:pointer;flex:1 1 0;touch-action:manipulation}
+.es-seg button[aria-pressed=true],.es-armes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.es-armes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.es-armes button{text-align:left;padding:8px 10px}
+.es-armes button b{display:block;font:800 18px/1.1 "Baloo 2",sans-serif}
+.es-armes button small{display:block;font-size:12px;font-weight:600;line-height:1.25;opacity:.8;margin-top:2px}
+.es-cfg #es-start{align-self:stretch;font-size:18px;min-height:50px}
+/* --- phrase d'armes --- */
+.es-jeu{display:flex;flex-direction:column;gap:9px}
+.es-tps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--es-nt,3),minmax(0,1fr));gap:14px}
+.es-tps li{position:relative}
+.es-tps li+li::before{content:"›";position:absolute;left:-12px;top:50%;transform:translateY(-55%);font:800 20px "Baloo 2",sans-serif;color:var(--mut)}
+.es-slot{width:100%;font:inherit;border:2px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:4px 6px 5px;min-height:56px;cursor:pointer;text-align:center;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.es-slot i{font-style:normal;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.es-slot b{font:800 15.5px/1.1 "Baloo 2",sans-serif}
 .es-slot.plein{border-style:solid}
 .es-slot.cur{border-style:solid;border-color:var(--es-c,#2b2f3a);box-shadow:inset 0 0 0 2px var(--es-c,#2b2f3a)}
-.es-slot:disabled{cursor:default;opacity:.55}
-.es-pad,.es-lig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.es-lig.l3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.es-pad button,.es-lig button{position:relative;font:inherit;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 4px 5px;cursor:pointer;text-align:center;min-height:50px;touch-action:manipulation}
-.es-pad button b,.es-lig button b{display:block;font:800 15.5px/1.1 "Baloo 2",sans-serif}
-.es-pad button small,.es-lig button small{display:block;font-size:10.5px;color:var(--mut);line-height:1.15;margin-top:2px}
-.es-pad button kbd,.es-lig button kbd{position:absolute;top:3px;right:5px;font:700 9.5px sans-serif;color:var(--mut);opacity:.75}
+.es-slot:disabled{cursor:default;opacity:.6}
+.es-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.es-pad button{position:relative;font:inherit;border:2px solid var(--line);border-top:4px solid var(--es-f);background:var(--bg);color:var(--ink);border-radius:12px;padding:13px 3px 5px;cursor:pointer;text-align:center;min-height:52px;touch-action:manipulation}
+.es-pad button.dep{--es-f:#7d8aa0}.es-pad button.def{--es-f:#2bb673}.es-pad button.off{--es-f:#e0703a}
+.es-pad b{display:block;font:800 15.5px/1.1 "Baloo 2",sans-serif}
+.es-pad small{display:block;font-size:10.5px;color:var(--mut);line-height:1.15;margin-top:2px}
+.es-pad kbd{position:absolute;top:2px;left:5px;font:700 9.5px sans-serif;color:var(--mut);opacity:.7}
+.es-c{position:absolute;top:2px;right:4px;font:800 10.5px Nunito,sans-serif;color:#2f7fb6}
+.es-c.m{color:#b5522b}
 .es-pad button:hover:not(:disabled),.es-lig button:hover:not(:disabled){border-color:var(--ink)}
-.es-pad button:disabled,.es-lig button:disabled{opacity:.33;cursor:default}
-.es-pad button.pris{border-color:var(--es-c,#2b2f3a);box-shadow:inset 0 0 0 2px var(--es-c,#2b2f3a)}
-.es-lig{padding:6px;border-radius:12px;background:var(--bg);border:1px dashed var(--line)}
-.es-lig.on{border:2px solid var(--es-c,#2b2f3a)}
-.es-lig>p{grid-column:1/-1;margin:0;font-size:12.5px;font-weight:700;color:var(--mut)}
-.es-go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.es-go select{flex:1 1 180px;min-width:0}
-.es-go .btn{white-space:nowrap}
-.es-go #es-ok{font-weight:800}
-.es-log{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--mut)}
+.es-pad button:disabled{opacity:.3;cursor:default}
+.es-lig{display:grid;grid-template-columns:repeat(var(--es-nl,4),minmax(0,1fr));gap:6px;align-items:stretch}
+.es-lig>p{grid-column:1/-1;margin:0;font-weight:800;display:flex;align-items:center;gap:8px;line-height:1.2}
+.es-lig>p>span{flex:1;min-width:0}
+.es-lig>p small{font-weight:600;color:var(--mut)}
+.es-lig button{font:inherit;border:2px solid var(--es-c,#2b2f3a);background:var(--bg);color:var(--ink);border-radius:12px;padding:5px 4px;cursor:pointer;text-align:center;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:manipulation;position:relative}
+.es-lig button svg{width:22px;height:26px}
+.es-lig button b{font:800 15px/1.05 "Baloo 2",sans-serif}
+.es-lig button small{font-size:10.5px;color:var(--mut);line-height:1.1}
+.es-lig kbd{position:absolute;top:2px;left:5px;font:700 9.5px sans-serif;color:var(--mut);opacity:.7}
+.es-lig .es-back{flex:none;min-height:34px!important;border-color:var(--line);font-weight:800;padding:3px 12px;border-radius:999px}
+.es-go{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.es-go select{flex:1 1 150px;min-width:0;min-height:44px}
+.es-go .btn{white-space:nowrap;padding:8px 14px;flex:none}
+.es-go #es-ok{flex:1 1 130px;font-size:17px;padding:8px 18px;background:var(--es-c,#2b2f3a);color:#fff}
+.es-go #es-ok:disabled,.es-go .btn:disabled{opacity:.4;cursor:default}
+.es-fin{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.es-fin p{margin:0;font:800 22px/1.2 "Baloo 2",sans-serif}
+.es-fin div{display:flex;gap:8px}.es-fin .btn{flex:1}
+.es-bas{display:flex;flex-direction:column;gap:6px}
+.es-hist summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--mut)}
+.es-log{margin:4px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--mut)}
 .es-log li{padding:2px 0;border-top:1px dashed var(--line)}
-.es-log li:first-child{border-top:0;color:var(--ink);font-weight:700}
-.es-side .ctl{margin-top:2px}
-.es-arme{font-size:13.5px;margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-#es-app [hidden]{display:none!important}
-@media(max-width:720px){
- .es-side{grid-template-columns:minmax(0,1fr)}
- .es-pad button,.es-lig button{min-height:46px;padding:5px 3px}.es-pad button small,.es-lig button small{font-size:9.5px}
- .view.jeu #es-app .q-status{font-size:16px}
- .view.jeu .es-log li+li{display:none}
- .view.jeu .es-col:last-child{order:-1}
- .view.jeu #es-app .es-side>.q-status{order:-2}
+.es-log li:first-child{border-top:0;color:var(--ink)}
+.es-bas .q-legend{margin:0;font-size:13px}
+.es-bas #es-quit{align-self:flex-start}
+/* écran large ou couché : la piste à gauche, la phrase d'armes à droite */
+@media (min-aspect-ratio:5/4) and (min-width:620px){
+ .es-wrap{grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr)}
+ .es-wrap.cfg{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}
+ .view.jeu .es-wrap{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}
+ .view.jeu .es-wrap.cfg{grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr)}
+ .es-board{max-width:none}
+}
+@media (max-width:520px){
+ .es-pad small,.es-lig button small{font-size:9.5px}
+ .es-souf{gap:2px}.es-souf i{width:8px;height:8px}
+ .es-j b{font-size:15.5px}
+ .es-armes button small{font-size:11px}
+ .es-go #es-ret{display:none}
 }
 .view.jeu #es-app~.note{display:none}
-.view.jeu #es-app .q-legend,.view.jeu #es-app .es-qui small{display:none}
-@media(max-width:720px),(max-height:520px){
- .view.jeu #es-app .ctl select,.view.jeu #es-app .es-arme{display:none}
- .view.jeu #es-app .es-pad button small{display:none}
- .view.jeu #es-app .es-pad button,.view.jeu #es-app .es-lig button{min-height:38px}
-}
-@media(max-height:520px){
- .view.jeu #es-app .es-side{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
- .view.jeu #es-app .es-log{display:none}
+.view.jeu #es-app .q-legend{display:none}
+/* mode plateau : seulement la piste, les tireurs, la phrase d'armes */
+.view.pl #es-app .es-bas,.view.pl #es-net{display:none}
+.view.pl #es-app .es-pad small{display:none}
+.view.pl #es-app .es-pad button,.view.pl #es-app .es-lig button{min-height:44px}
+.view.pl #es-app .es-h small{display:none}
+.view.pl #es-app #es-ench{display:block!important}
+@media (max-height:520px){
+ .view.jeu #es-app .es-wrap{gap:6px 14px}
+ .view.jeu #es-app .q-status{font-size:15px;min-height:0}
+ .view.jeu #es-app .es-pad small{display:none}
+ .view.jeu #es-app .es-pad button,.view.jeu #es-app .es-lig button{min-height:42px}
+ .view.jeu #es-app .es-slot{min-height:46px}
+ .view.jeu #es-app .es-cfg{padding:10px;gap:8px}
+ .view.jeu #es-app .es-armes button small{display:none}
+ .view.jeu #es-app .es-lig button small,.view.jeu #es-app .es-lig>p small{display:none}
+ .view.jeu #es-app .es-tps{gap:12px}
+ .view.jeu #es-app .es-wrap{grid-template-columns:minmax(0,2.1fr) minmax(250px,1fr)}
+ .view.jeu #es-app .es-wrap.cfg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+ .view.jeu #es-app .es-cfg>.es-h{display:none}
+ .view.jeu #es-app .es-seg button,.view.jeu #es-app .es-armes button{min-height:36px;padding:4px 6px;font-size:14px}
+ .view.jeu #es-app .es-armes button b{font-size:16px}
+ .view.jeu #es-app .es-opt{flex-direction:row;align-items:center;gap:8px}
+ .view.jeu #es-app .es-opt>span{flex:0 0 92px;font-size:11px;line-height:1.15}
+ .view.jeu #es-app .es-opt>div{flex:1}
+ .view.jeu #es-app .es-pad b{font-size:14px}
+ .view.jeu #es-app .es-pad button{padding-left:1px;padding-right:1px}
+ .view.jeu #es-app #es-qui,.view.jeu #es-app #es-ret{display:none}
+ .view.jeu #es-app .es-go select{flex-basis:90px}
+ .view.jeu #es-app .es-go #es-ok{flex-basis:100px}
+ .view.jeu #es-app .es-pad button{padding-top:12px}
 }
 `;
 document.head.append(css);
 
 const root=document.getElementById('es-app');
 root.innerHTML=`<div class="es-wrap">
-  <div class="es-board"><svg id="es-svg" viewBox="0 0 800 320" role="img" aria-label="Piste d’escrime d’Estoc"></svg></div>
-  <div class="es-side">
+  <div class="es-scene">
+    <div class="es-board"><svg id="es-svg" viewBox="0 0 800 290" role="img" aria-label="Piste d’escrime d’Estoc"></svg></div>
+    <div class="es-bande" id="es-bande"></div>
     <div class="q-status" id="es-status" aria-live="polite"></div>
-    <div class="es-col">
-      <div id="es-score"></div>
-      <p class="es-arme" id="es-regle"></p>
-      <ol class="es-log" id="es-log"></ol>
-    </div>
-    <div class="es-col">
-      <div class="es-qui" id="es-qui"></div>
-      <div class="es-slots" id="es-slots"></div>
+  </div>
+  <div class="es-pan">
+    <section class="es-cfg" id="es-cfg" aria-label="Réglages du duel">
+      <h3 class="es-h">Préparer le duel</h3>
+      <div class="es-opt"><span>Adversaire</span><div class="es-seg" data-o="mode">
+        <button data-v="ia">L’ordinateur</button><button data-v="duo">À deux sur cet écran</button><button data-v="net">À distance</button></div></div>
+      <div class="es-opt" id="es-o-niv"><span>Niveau de l’ordinateur</span><div class="es-seg" data-o="niv">
+        <button data-v="0">Débutant</button><button data-v="1">Fine lame</button><button data-v="2">Maître d’armes</button></div></div>
+      <div class="es-opt"><span>Arme</span><div class="es-armes" data-o="arme">
+        <button data-v="fleuret"><b>Fleuret</b><small>Pointe, sur le tronc · priorité</small></button>
+        <button data-v="epee"><b>Épée</b><small>Pointe, tout le corps · coup double</small></button>
+        <button data-v="sabre"><b>Sabre</b><small>Pointe et tranchant, haut du corps · priorité</small></button></div></div>
+      <div class="es-opt"><span>Longueur des phrases d’armes</span><div class="es-seg" data-o="nT">
+        <button data-v="1">1 temps</button><button data-v="2">2 temps</button><button data-v="3">3 temps</button></div></div>
+      <div class="es-opt"><span>Touches pour gagner</span><div class="es-seg" data-o="but">
+        <button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button></div></div>
+      <div id="es-net" hidden></div>
+      <button class="btn" id="es-start">Commencer le duel</button>
+      <select id="es-mode" hidden aria-hidden="true" tabindex="-1"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option><option value="net">À distance</option></select>
+    </section>
+    <section class="es-jeu" id="es-jeu" aria-label="Phrase d’armes">
+      <h3 class="es-h" id="es-qui"></h3>
+      <ol class="es-tps" id="es-slots"></ol>
       <div class="es-pad" id="es-pad"></div>
-      <div class="es-lig" id="es-lig"></div>
-      <div class="es-go">
-        <select id="es-ench" aria-label="Enchaînements"></select>
-        <button class="btn ghost" id="es-eff">Effacer</button>
-        <button class="btn ghost" id="es-ret" title="Garder cette phrase dans vos enchaînements">Retenir</button>
+      <div class="es-lig" id="es-lig" hidden></div>
+      <div class="es-go" id="es-go">
+        <select id="es-ench" aria-label="Enchaînements tout prêts"></select>
+        <button class="btn alt" id="es-ret" title="Garder cette phrase dans vos enchaînements">Retenir</button>
+        <button class="btn alt" id="es-eff" title="Effacer la phrase">Effacer</button>
         <button class="btn" id="es-ok">En garde !</button>
       </div>
-      <div class="ctl">
-        <button class="btn" id="es-new">Nouveau duel</button>
-        <select id="es-mode" aria-label="Adversaire"><option value="ia">Contre l'ordinateur</option><option value="duo">À deux sur cet écran</option><option value="net">À distance, chacun son appareil</option></select>
-        <select id="es-arme" aria-label="Arme"><option value="fleuret">Fleuret</option><option value="epee">Épée</option><option value="sabre">Sabre</option></select>
-        <select id="es-nt" aria-label="Longueur des phrases"><option value="1">Phrases d’1 temps</option><option value="2">Phrases de 2 temps</option><option value="3" selected>Phrases de 3 temps</option></select>
-        <select id="es-niv" aria-label="Niveau de l'ordinateur"><option value="0">Ordinateur débutant</option><option value="1" selected>Ordinateur fine lame</option><option value="2">Ordinateur maître d’armes</option></select>
-        <select id="es-but" aria-label="Touches pour gagner"><option value="3">En 3 touches</option><option value="5" selected>En 5 touches</option><option value="10">En 10 touches</option><option value="15">En 15 touches</option></select>
+      <div class="es-fin" id="es-fin" hidden><p id="es-fin-t"></p><div><button class="btn" id="es-again">Rejouer</button><button class="btn alt" id="es-new">Nouveau duel</button></div></div>
+      <div class="es-bas">
+        <details class="es-hist"><summary>Déroulé des assauts</summary><ol class="es-log" id="es-log"></ol></details>
+        <p class="q-legend" id="es-legende"></p>
+        <button class="btn alt" id="es-quit">Changer d’arme ou d’adversaire</button>
       </div>
-      <p class="q-legend" id="es-legende"></p>
-      <div id="es-net" hidden></div>
-    </div>
+    </section>
   </div>
 </div>`;
 const $=id=>document.getElementById(id);
@@ -446,12 +525,17 @@ function retenir(arme,ph){
 }
 
 /* ---------- état de la partie ---------- */
-let S,net=null,gen=0,anim=null;
+/* réglages du duel (écran « Préparer le duel »), gardés d'une visite à l'autre */
+const RKEY='ludo-estoc-reglages';
+const R=(()=>{let r={};try{r=JSON.parse(localStorage.getItem(RKEY))||{};}catch(e){}
+  return {mode:['ia','duo'].includes(r.mode)?r.mode:'ia',niv:[0,1,2].includes(r.niv)?r.niv:1,arme:ARMES[r.arme]?r.arme:'fleuret',nT:[1,2,3].includes(r.nT)?r.nT:3,but:BUTS.includes(r.but)?r.but:5};})();
+const garderR=()=>{try{localStorage.setItem(RKEY,JSON.stringify({...R,mode:R.mode==='net'?'ia':R.mode}));}catch(e){}};
+let S,net=null,gen=0,anim=null,phase='cfg';
 const salle=()=>S&&S.mode==='net'&&net&&net.salle;
 const moi=()=>{const s=salle();return s?s.place:0;};
-const reglages=()=>({but:+$('es-but').value,arme:$('es-arme').value,nT:+$('es-nt').value});
+const reglages=()=>({but:R.but,arme:R.arme,nT:R.nT});
 function fresh(o){
-  S={mode:$('es-mode').value,niv:+$('es-niv').value,st:neuf(o||reglages()),ch:[null,null],h:[null,null],rv:[null,null],b:S?S.b:0,histo:[],log:[],B:null};
+  S={mode:R.mode,niv:R.niv,st:neuf(o||reglages()),ch:[null,null],h:[null,null],rv:[null,null],b:S?S.b:0,histo:[],log:[],B:null};
   anim=null;gen++;
 }
 const noms=()=>{
@@ -466,7 +550,8 @@ function jouer(ph){
   if(S.histo.length>30)S.histo.shift();
   S.st=r.st;S.ch=[null,null];S.h=[null,null];S.rv=[null,null];S.B=null;
   const nm=noms();
-  S.log.unshift(`${r.st.k}. ${nm[0]} : ${phrase(arme,ph[0])} · ${nm[1]} : ${phrase(arme,ph[1])}. `+recit(r,nm,arme));
+  S.der=recit(r,nm,arme);
+  S.log.unshift(`${r.st.k}. ${nm[0]} : ${phrase(arme,ph[0])} · ${nm[1]} : ${phrase(arme,ph[1])}. `+S.der);
   if(S.log.length>40)S.log.length=40;
   const g=++gen;
   const etape=f=>{
@@ -614,7 +699,7 @@ function tireur(pose,c,arme){
 function decor(){
   let h=`<defs><linearGradient id="es-fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232838"/><stop offset="1" stop-color="#3a3350"/></linearGradient>
     <radialGradient id="es-spot" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
-  h+=`<rect width="800" height="320" rx="16" fill="url(#es-fond)"/><rect width="800" height="320" rx="16" fill="url(#es-spot)"/>`;
+  h+=`<rect width="800" height="290" rx="16" fill="url(#es-fond)"/><rect width="800" height="290" rx="16" fill="url(#es-spot)"/>`;
   h+=`<rect x="12" y="${SOL}" width="776" height="26" rx="4" fill="#7b8794"/><rect x="12" y="${SOL}" width="776" height="5" fill="#a7b2bd"/>`;
   h+=`<rect x="12" y="${SOL+5}" width="${X(1.5)-12}" height="21" fill="#c4565455"/><rect x="${X(10.5)}" y="${SOL+5}" width="${788-X(10.5)}" height="21" fill="#c4565455"/>`;
   for(let p=0;p<=FIN;p++)h+=`<line x1="${X(p)}" y1="${SOL+8}" x2="${X(p)}" y2="${SOL+22}" stroke="${p===6?'#fff':'#ffffff66'}" stroke-width="${p===6?3:1.5}"/>`;
@@ -626,7 +711,6 @@ function decor(){
   h+=`<text x="28" y="40" id="es-temps" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#ffd166"></text>`;
   h+=`<text x="772" y="40" id="es-prio" text-anchor="end" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#c8cbe0"></text>`;
   for(const s of[0,1])h+=`<g class="es-f" id="es-f${s}"><g id="es-p${s}"></g><text class="es-lab" id="es-l${s}" x="0" y="${s?-170:-150}"></text></g>`;
-  for(const s of[0,1])h+=`<g id="es-sf${s}"></g>`;
   svg.innerHTML=h;
 }
 decor();
@@ -636,6 +720,17 @@ function etiquette(fr,s,arme){
   if(k==='attaque'&&fr.rip[s])return 'Riposte en '+fr.l[s];
   return libelle(arme,t);
 }
+/* ordre des actions à l'écran (et des touches 1 à 8) : se déplacer, se défendre, attaquer */
+const ORDRE=['garde','marcher','rompre','parade','attaque','fente','feinte','arret'];
+const FAM={garde:'dep',marcher:'dep',rompre:'dep',parade:'def',attaque:'off',fente:'off',feinte:'off',arret:'off'};
+/* petite silhouette : la zone visée par une ligne */
+function zone(l){
+  const z={sixte:[11,9,7,8],quarte:[4,9,7,8],octave:[11,17,7,8],septime:[4,17,7,8],tierce:[11,9,7,16]}[l];
+  return `<svg viewBox="0 0 22 26" aria-hidden="true"><circle cx="11" cy="4.5" r="3.6" fill="${l==='quinte'?'var(--es-c,#2b2f3a)':'none'}" stroke="currentColor" stroke-width="1.4"/>`+
+    `<rect x="4" y="9" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/>`+
+    (z?`<rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="1.5" fill="var(--es-c,#2b2f3a)"/>`:'')+`</svg>`;
+}
+const souffle=(n,cls)=>`<span class="es-souf${cls?' '+cls:''}" title="Souffle : ${Math.max(0,n)} sur ${MAXS}">${Array.from({length:MAXS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 function render(){
   const st=S.st,nm=noms(),A=ARMES[st.arme],fr=anim&&anim.r.T[anim.f],r=anim&&anim.r;
   const pos=fr?fr.vis:st.pos;
@@ -652,81 +747,101 @@ function render(){
     const lit=(fr&&anim.touche&&(fr.hit===s||fr.hit>=2))||(!fr&&fini(st)&&st.score[s]>=st.but);
     $('es-lamp'+s).setAttribute('fill',lit?COUL[s]:'#2c303b');
     $('es-lamp'+s).setAttribute('filter',lit?'drop-shadow(0 0 10px '+COUL[s]+')':'');
-    $('es-sf'+s).innerHTML=Array.from({length:MAXS},(_,i)=>`<circle cx="${(s?600:40)+i*26}" cy="298" r="8" fill="${i<st.souf[s]?'#4aa3df':'#ffffff22'}"/>`).join('')+
-      `<text x="${s?580:200}" y="303" text-anchor="${s?'end':'start'}" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#c8cbe0">souffle${st.des[s]&&!fr?' · déséquilibré':''}</text>`;
   }
   $('es-tab').textContent=`${st.score[0]} – ${st.score[1]}`;
   const D=st.pos[1]-st.pos[0];
   $('es-temps').textContent=fr&&st.nT>1?`Temps ${anim.f+1}/${st.nT}`:'';
   $('es-prio').textContent=fr&&A.conv&&fr.prio>=0&&fr.hit<0?`Priorité : ${NOMS[fr.prio]}`:'';
   $('es-prio').setAttribute('fill',fr&&fr.prio>=0?COUL[fr.prio]:'#c8cbe0');
-  $('es-dist').textContent=fr?'':`${A.nom} · distance : ${D} case${D>1?'s':''}${allez(st)&&!fini(st)?' · « Allez ! » : on ne rompt plus':''}`;
-  // panneau des scores
-  const net=S.mode==='net',s=salle();
-  const pret=sd=>S.mode==='duo'?!!S.ch[sd]:net?!!S.h[sd]:false;
-  $('es-score').innerHTML=[0,1].map(sd=>`<div class="es-pl"><span class="pz-dot" style="background:${COUL[sd]}"></span>
-    <div><b>${nm[sd]}${S.mode!=='duo'?` <small>(${NOMS[sd]})</small>`:''}${pret(sd)&&!anim?'<span class="es-ok">prêt</span>':''}</b>
-    <small>souffle <span class="es-souf">${Array.from({length:MAXS},(_,i)=>`<i class="${i<st.souf[sd]?'on':''}"></i>`).join('')}</span>${st.des[sd]?' · déséquilibré':''}</small></div>
-    <span class="es-sc">${st.score[sd]}</span></div>`).join('');
-  $('es-regle').innerHTML=`<b>${A.nom}</b> : ${A.touches}. ${A.conv?'Avec priorité (convention).':'Sans priorité : coup double possible.'}`;
-  $('es-log').innerHTML=S.log.slice(0,4).map(t=>`<li>${t}</li>`).join('');
-  $('es-legende').textContent=`${A.regle} Une parade arrête l’attaque ou la fente de sa ligne, et sa riposte part d’elle-même si la phrase s’arrête là. Une feinte qui attire la parade la met en retard au temps suivant. ${A.arretNom} : touche l’adversaire qui marche ou attaque à 2 cases. Au clavier : 1 à 8 pour l’action, 1 à ${A.lignes.length} pour la ligne, Entrée pour valider.`;
+  $('es-dist').textContent=fr||phase!=='duel'?'':`distance : ${D} case${D>1?'s':''}${allez(st)&&!fini(st)?' · « Allez ! » : on ne rompt plus':''}`;
+  // sous la piste : les tireurs et leur souffle, puis le type de duel
+  const netm=S.mode==='net',s=salle();
+  const pret=sd=>phase==='duel'&&!anim&&(S.mode==='duo'?!!S.ch[sd]:netm?!!S.h[sd]:false);
+  $('es-bande').innerHTML=[0,1].map(sd=>`<div class="es-j ${sd?'d':'g'}"><span class="pz-dot" style="background:${COUL[sd]}"></span><b>${nm[sd]}</b>${pret(sd)?'<span class="es-ok">prêt</span>':''}${st.des[sd]&&!fr?'<em>déséquilibré</em>':''}${souffle(st.souf[sd])}</div>`).join('')+
+    `<div class="es-type"><b>${A.nom}</b> · phrases ${st.nT===1?'d’1 temps':`de ${st.nT} temps`} · en ${st.but} touches</div>`;
+  $('es-log').innerHTML=S.log.slice(0,8).map(t=>`<li>${t}</li>`).join('');
+  $('es-legende').textContent=`${A.regle} Une parade arrête l’attaque ou la fente de sa ligne, et sa riposte part d’elle-même si la phrase s’arrête là. Une feinte qui attire la parade la met en retard au temps suivant. ${A.arretNom} : touche l’adversaire qui marche ou attaque à 2 cases. Au clavier : 1 à 8 pour l’action, puis 1 à ${A.lignes.length} pour la ligne, Entrée pour valider.`;
+  $('es-cfg').hidden=phase!=='cfg';
+  root.firstElementChild.classList.toggle('cfg',phase==='cfg');
+  $('es-jeu').hidden=phase!=='duel';
+  root.style.setProperty('--es-c',COUL[moi()]);
+  if(phase==='cfg'){renderCfg();return;}
   // préparation de la phrase
   const qui=quiPrepare(),libre=qui!=null&&!anim;
-  const pad=$('es-pad'),lig=$('es-lig'),slots=$('es-slots');
+  const fin=fini(st)&&!anim;
   root.style.setProperty('--es-c',COUL[qui!=null?qui:moi()]);
+  const pad=$('es-pad'),lig=$('es-lig'),slots=$('es-slots');
   slots.style.setProperty('--es-nt',st.nT);
   let B=null,ok=[];
-  const pris=net&&s?secret.get(s.code):null;
-  const monPris=net&&s&&S.h[s.place]&&pris&&pris.b===S.b&&pris.k===st.k?pris.ph:null;
+  const pris=netm&&s?secret.get(s.code):null;
+  const monPris=netm&&s&&S.h[s.place]&&pris&&pris.b===S.b&&pris.k===st.k?pris.ph:null;
   if(libre){B=bloc(qui);ok=possibles(st,qui,B.ph,B.cur);}
-  const montre=B?B.ph:monPris||Array(st.nT).fill(null);
+  const montre=B?B.ph:monPris||(S.mode==='ia'&&r?r.ph[0]:null)||Array(st.nT).fill(null);
+  for(const id of['es-qui','es-slots','es-go'])$(id).hidden=fin;
+  $('es-fin').hidden=!fin;
   slots.innerHTML=montre.map((t,i)=>{
     const verrou=i===0&&B&&st.des[qui];
-    const sf=B?soufAvant(st,qui,B.ph,i):null;
-    return `<button class="es-slot${t?' plein':''}${B&&B.cur===i?' cur':''}" data-i="${i}"${!libre||verrou?' disabled':''}><i>${st.nT>1?'Temps '+(i+1):'Action'}${sf!=null?' · souffle '+Math.max(0,sf):''}</i><b>${verrou?'Remise en garde':t?libelle(st.arme,t):'…'}</b></button>`;
+    const joue=r&&anim.f===i;
+    const k=t&&t.split(':')[0];
+    const c=k&&!verrou?`<span class="es-c${COUT[k]>0?' m':''}" aria-hidden="true">${COUT[k]>0?'−'+COUT[k]:'+1'}</span>`:'';
+    return `<li><button class="es-slot${t?' plein':''}${(B&&B.cur===i)||joue?' cur':''}" data-i="${i}"${!libre||verrou?' disabled':''}><i>${st.nT>1?'Temps '+(i+1):'Action'}</i><b>${verrou?'Remise en garde':t?libelle(st.arme,t):'…'}</b></button></li>`.replace('<i>',c+'<i>');
   }).join('');
-  pad.innerHTML=KINDS.map((k,i)=>{
+  const choixLigne=!!(B&&B.kind);
+  pad.hidden=choixLigne||fin;lig.hidden=!choixLigne||fin;
+  if(!choixLigne)pad.innerHTML=ORDRE.map((k,i)=>{
     const nom=k==='arret'?A.arretNom:NOMK[k];
-    const c=COUT[k]>0?` · ${COUT[k]} souffle`:' · +1 souffle';
-    return `<button data-k="${k}"${libre&&ok.includes(k)?'':' disabled'} class="${B&&B.kind===k?'pris':''}"><kbd>${i+1}</kbd><b>${nom}</b><small>${AIDE[k]}${c}</small></button>`;
+    return `<button data-k="${k}" class="${FAM[k]}"${libre&&ok.includes(k)?'':' disabled'}><kbd>${i+1}</kbd><span class="es-c${COUT[k]>0?' m':''}" title="souffle">${COUT[k]>0?'−'+COUT[k]:'+1'}</span><b>${nom}</b><small>${AIDE[k]}</small></button>`;
   }).join('');
-  lig.classList.toggle('l3',A.lignes.length===3);
-  lig.classList.toggle('on',!!(B&&B.kind));
-  lig.innerHTML=`<p>${B&&B.kind?`${NOMK[B.kind]} : dans quelle ligne ?`:'Lignes (après Attaque, Fente, Feinte ou Parade)'}</p>`+A.lignes.map((l,i)=>`<button data-l="${l}"${B&&B.kind?'':' disabled'}><kbd>${i+1}</kbd><b>${maj(l)}</b><small>${[LIGNE_AIDE[l],A.cible[l].replace(/^à (la |l’|le )?|^au /,'')].filter((x,j,t)=>t.indexOf(x)===j).join(' · ')}</small></button>`).join('');
+  else{
+    lig.style.setProperty('--es-nl',A.lignes.length);
+    lig.innerHTML=`<p><span>${NOMK[B.kind]} : dans quelle ligne ? <small>${B.kind==='parade'?'elle arrête l’attaque de sa ligne':'visez là où l’autre ne pare pas'}</small></span><button class="es-back" data-l="">‹ Retour</button></p>`+
+      A.lignes.map((l,i)=>`<button data-l="${l}"><kbd>${i+1}</kbd>${zone(l)}<b>${maj(l)}</b><small>${B.kind==='parade'?LIGNE_AIDE[l]:A.cible[l].replace(/^à (la |l’|le )?|^au /,'')}</small></button>`).join('');
+  }
   // enchaînements
   const sel=$('es-ench');
   if(libre){
     const tient=ph=>{if(ph.length>st.nT)return null;const p=ph.concat(Array(st.nT-ph.length).fill('garde'));if(st.des[qui]){if(p[0]!=='garde')p.unshift('garde');p.length=st.nT;}return valide(st,qui,p)?p:null;};
     const opt=(n,ph,j)=>{const p=tient(ph);return p||ph.length<=st.nT?`<option value="${j}"${p?'':' disabled'}>${n}</option>`:'';};
     const m=(mes()[st.arme]||[]).filter(p=>p.length===st.nT);
-    sel.innerHTML=`<option value="">Enchaînements tout prêts…</option><optgroup label="Tout prêts">${PRETS[st.arme].map(([n,ph],j)=>opt(n,ph,'p'+j)).join('')}</optgroup>`+
+    sel.innerHTML=`<option value="">Enchaînements…</option><optgroup label="Tout prêts">${PRETS[st.arme].map(([n,ph],j)=>opt(n,ph,'p'+j)).join('')}</optgroup>`+
       (m.length?`<optgroup label="Mes enchaînements">${m.map((ph,j)=>opt(phrase(st.arme,ph),ph,'m'+j)).join('')}</optgroup>`:'');
-  }else sel.innerHTML='<option value="">Enchaînements tout prêts…</option>';
+  }else sel.innerHTML='<option value="">Enchaînements…</option>';
   sel.disabled=!libre;
   $('es-ok').disabled=$('es-eff').disabled=!libre;
   $('es-ret').disabled=!libre||!B.ph.some(x=>x&&x!=='garde');
-  $('es-qui').innerHTML=qui!=null?`<span class="pz-dot" style="background:${COUL[qui]}"></span>${S.mode==='duo'?`${NOMS[qui]} prépare sa phrase en secret`:'Votre phrase d’armes'} <small>${st.nT>1?'(choisissez une action par temps)':''}</small>`:monPris?'Votre phrase est prête':'';
+  $('es-qui').innerHTML=anim?'Les phrases se jouent…':qui!=null?`<span class="pz-dot" style="background:${COUL[qui]}"></span>${S.mode==='duo'?`${NOMS[qui]} prépare sa phrase en secret`:'Votre phrase d’armes'} <small>souffle après la phrase ${souffle(soufAvant(st,qui,B.ph,st.nT))}</small>`:monPris?'Votre phrase est scellée':S.mode==='duo'?'Les deux phrases sont prêtes':'';
   // message
   let msg;
   const w=st.score[0]>=st.but?0:st.score[1]>=st.but?1:-1;
   if(w>=0&&!anim)msg=nm[w]==='Vous'?`Vous gagnez le duel ${st.score[w]} à ${st.score[1-w]} !`:`${nm[w]} gagne le duel ${st.score[w]} à ${st.score[1-w]}.`;
   else if(anim)msg=recitTemps(r,anim.f,nm,st.arme);
-  else if(net&&!s)msg='Créez une partie ou rejoignez-en une avec son code.';
-  else if(net&&!s.pret)msg='En attente de votre adversaire…';
-  else if(net){
+  else if(netm&&!s)msg='La partie à distance est fermée : changez d’adversaire ou recréez une partie.';
+  else if(netm&&!s.pret)msg='En attente de votre adversaire…';
+  else if(netm){
     const o=1-s.place;
     msg=S.h[s.place]?`Votre phrase est scellée. En attente de ${nm[o]}…`:S.h[o]?`${nm[o]} a préparé sa phrase. À vous !`:'En garde ! Préparez votre phrase d’armes.';
   }
   else if(S.mode==='duo')msg=qui===0?'Rouge prépare sa phrase (Vert, ne regardez pas).':'Vert prépare sa phrase (Rouge, ne regardez pas).';
-  else msg=st.k===0?'En garde ! Préparez votre phrase d’armes : l’ordinateur prépare la sienne en même temps.':'Préparez votre prochaine phrase.';
+  else msg=st.k===0?'En garde ! Préparez votre phrase d’armes : l’ordinateur prépare la sienne en même temps.':S.der||'Préparez votre prochaine phrase.';
   $('es-status').textContent=msg;
-  $('es-niv').hidden=S.mode!=='ia';
+  if(fin)$('es-fin-t').textContent=`Score final : ${st.score[0]} – ${st.score[1]}`;
+}
+function renderCfg(){
+  for(const g of root.querySelectorAll('[data-o]'))for(const b of g.children)b.setAttribute('aria-pressed',String(b.dataset.v)===String(R[g.dataset.o]));
+  $('es-o-niv').hidden=R.mode!=='ia';
+  const s=salle();
+  $('es-start').hidden=R.mode==='net'&&!(s&&s.pret);
+  $('es-start').textContent=R.mode==='net'?'Commencer le duel à distance':'Commencer le duel';
+  $('es-status').textContent=R.mode==='net'?(!s?'Choisissez l’arme, la longueur des phrases et les touches, puis créez une partie (ou rejoignez-en une avec son code).':!s.pret?'En attente de votre adversaire…':'Votre adversaire est là : commencez le duel quand vous voulez.')
+    :'Choisissez votre adversaire, l’arme, la longueur des phrases d’armes et le nombre de touches.';
 }
 
 /* ---------- commandes ---------- */
 $('es-pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)action(b.dataset.k);});
-$('es-lig').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b&&!b.disabled)ligne(b.dataset.l);});
+$('es-lig').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-l]');if(!b||b.disabled)return;
+  if(b.dataset.l)ligne(b.dataset.l);else{const side=quiPrepare();if(side==null)return;bloc(side).kind=null;render();}
+});
 $('es-slots').addEventListener('click',e=>{
   const b=e.target.closest('button[data-i]');if(!b||b.disabled)return;
   const side=quiPrepare();if(side==null||anim)return;
@@ -753,13 +868,13 @@ $('es-ench').addEventListener('change',e=>{
   const B=bloc(side);B.ph=p;B.kind=null;B.cur=st.nT-1;render();
 });
 document.addEventListener('keydown',e=>{
-  if(location.hash.split('/')[0]!=='#escrime'||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest('input,select,textarea')))return;
+  if(phase!=='duel'||location.hash.split('/')[0]!=='#escrime'||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest('input,select,textarea')))return;
   const side=quiPrepare();if(side==null||anim)return;
   const B=bloc(side),dg=/^(?:Digit|Numpad)([1-8])$/.exec(e.code);
   if(dg){
     e.preventDefault();
     const i=+dg[1]-1,L=ARMES[S.st.arme].lignes;
-    if(B.kind){if(i<L.length)ligne(L[i]);}else action(KINDS[i]);
+    if(B.kind){if(i<L.length)ligne(L[i]);}else action(ORDRE[i]);
   }else if(e.key==='Enter'){e.preventDefault();valider();}
   else if(e.key==='Escape'){B.kind=null;render();}
   else if(e.key==='Backspace'){
@@ -768,27 +883,39 @@ document.addEventListener('keydown',e=>{
     if(i>=0&&!(i===0&&S.st.des[side])){B.ph[i]=null;B.cur=i;B.kind=null;render();}
   }
 });
-const nouveau=()=>{
-  if(S&&S.mode==='net'&&$('es-mode').value==='net'){
+/* lancer un duel avec les réglages choisis (à distance : proposé aux deux appareils) */
+function lancer(){
+  if(R.mode==='net'){
     const s=salle();
-    if(s&&s.pret){const o=reglages(),d={t:'new',b:S.b+1,but:o.but,arme:o.arme,nt:o.nT};netCoup(d,s.place);s.envoyer(d);}else render();
+    if(s&&s.pret){const o=reglages(),d={t:'new',b:S.b+1,but:o.but,arme:o.arme,nt:o.nT};netCoup(d,s.place);s.envoyer(d);}
+    else render();
     return;
   }
-  fresh();render();
-};
-$('es-new').addEventListener('click',nouveau);
-$('es-mode').addEventListener('change',nouveau);
-$('es-niv').addEventListener('change',()=>{S.niv=+$('es-niv').value;});
-for(const id of['es-but','es-arme','es-nt'])$(id).addEventListener('change',()=>{if($('es-mode').value!=='net'){fresh();render();}});
+  fresh();phase='duel';render();
+}
+/* écran des réglages */
+root.querySelector('.es-cfg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-o]>button');if(!b)return;
+  const o=b.parentElement.dataset.o,v=b.dataset.v;
+  if(o==='mode'){if($('es-mode').value!==v){$('es-mode').value=v;$('es-mode').dispatchEvent(new Event('change'));}return;}
+  R[o]=o==='arme'?v:+v;garderR();
+  if(!salle()){fresh();}
+  render();
+});
+$('es-mode').addEventListener('change',()=>{R.mode=$('es-mode').value;garderR();phase='cfg';fresh();render();});
+$('es-start').addEventListener('click',lancer);
+$('es-again').addEventListener('click',()=>{if(R.mode!=='net'){R.arme=S.st.arme;R.nT=S.st.nT;R.but=S.st.but;}lancer();});
+$('es-new').addEventListener('click',()=>{phase='cfg';render();});
+$('es-quit').addEventListener('click',()=>{gen++;anim=null;phase='cfg';if(!salle())fresh();render();});
 
 /* ---------- à distance ---------- */
 const optsSures=o=>({but:o&&BUTS.includes(o.but)?o.but:5,arme:o&&ARMES[o.arme]?o.arme:'fleuret',nT:o&&[1,2,3].includes(o.nT)?o.nT:3});
-function appliquer(o){$('es-but').value=String(o.but);$('es-arme').value=o.arme;$('es-nt').value=String(o.nT);}
+function appliquer(o){R.but=o.but;R.arme=o.arme;R.nT=o.nT;}
 function netCoup(d,place){
   if(!d||(place!==0&&place!==1))return;
   if(d.t==='new'){
     if(!(d.b>S.b))return;
-    const b=d.b,o=optsSures({but:d.but,arme:d.arme,nT:d.nt});appliquer(o);fresh(o);S.b=b;render();return;
+    const b=d.b,o=optsSures({but:d.but,arme:d.arme,nT:d.nt});appliquer(o);fresh(o);S.b=b;phase='duel';render();return;
   }
   if(d.b!==S.b||d.k!==S.st.k||fini(S.st))return;
   if(d.t==='pris'&&typeof d.h==='string'&&!S.h[place]){
@@ -811,13 +938,14 @@ function netCoup(d,place){
     if(S.rv[0]&&S.rv[1])jouer(S.rv.slice());
   }
 }
-const debutNet=o=>{const x=optsSures(o||reglages());appliquer(x);fresh(x);S.b=0;render();};
+const debutNet=(o,ph)=>{const x=optsSures(o||reglages());appliquer(x);fresh(x);S.b=0;phase=ph;render();};
+$('es-mode').value=R.mode;
 net=Reseau.brancher($('es-mode'),$('es-net'),{vue:'escrime',places:2,
   opts:()=>reglages(),
-  entree:()=>debutNet(),
-  debut:s=>debutNet(s.opts),
+  entree:()=>debutNet(null,'cfg'),
+  debut:s=>debutNet(s.opts,'duel'),
   coup:(d,place)=>netCoup(d,place),
-  fin:()=>debutNet()
+  fin:()=>debutNet(null,'cfg')
 });
 
 fresh();render();
