@@ -30,9 +30,11 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `pousse.js` : « Pousse-pousse », version originale sur la mécanique d'Abalone (billes jade et ambre, 3 départs), contre l'ordinateur, à deux, à distance ou en différé
 - `mahjong.js` : mahjong solitaire (144 tuiles dessinées en SVG, dispositions Tortue, Pyramide et Temple, donnes toujours faisables, indice, annuler, mélanger, meilleurs temps sur l'appareil)
 - `bulles.js` : « Bulles », version originale du genre Bubble Shooter (canevas, niveaux ou sans fin, 4 à 6 couleurs, visée à la souris, au doigt ou au clavier)
+- `estoc.js` : « Estoc », duel d'escrime original à deux (choix secrets simultanés sur une piste de 13 cases : marcher, rompre, parade, attaque, fente, feinte ; souffle et déséquilibre), contre l'ordinateur (3 niveaux), à deux sur le même écran ou à distance (choix scellés par empreinte puis dévoilés)
+- `outils/estoc-valeurs.js` : recalcule la table de valeurs de l'ordinateur d'Estoc (`node outils/estoc-valeurs.js`) après tout changement de ses règles
 - `archipels.js` : « Archipels », version originale sur la mécanique de Risk (carte inventée de 6 archipels et 30 territoires), 2 à 6 joueurs contre l'ordinateur, sur le même écran ou à distance
 
-- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets et Piments
+- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets, Piments, Pousse-pousse, Archipels et Estoc
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
 - `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize et les échecs
