@@ -673,5 +673,7 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
 .lab{background:#5a3826}.lrk{background:#1d5c7a}.ldm{background:#3f6e4a}
 .view.jeu #ps-app~.note,.view.jeu #ar-app~.note,.view.jeu #dm-app~.note{display:none}
 .bmj{background:#123b33}.bbu{background:#1b1538}.bpx{background:#07091a}
+.blt{background:#3b2d6b}.bcr{background:#1f4d4a}.btp{background:#2a2433}
+.llt{background:#3b2d6b}.lcr{background:#1f4d4a}.ltp{background:#2a2433}
 .lmj{background:#123b33}.lbu{background:#2b2153}.lpx{background:#11163a}
 .view.jeu #mj-app~.note,.view.jeu #bu-app~.note{display:none}
