@@ -22,7 +22,7 @@
     bubble:{alias:'Bulles',kw:'bubble shooter puzzle bobble bulles tir couleurs arcade adresse solo'},
     demineur:{kw:'démineur minesweeper mines drapeaux logique grille casse-tête solo chronomètre'},
     abalone:{alias:'Pousse-pousse',kw:'abalone billes pousser hexagonal stratégie abstraite sumito contre l’ordinateur à deux à distance'},
-    escrime:{alias:'Estoc',kw:'escrime duel épée fleuret fente parade riposte feinte choix simultanés original contre l’ordinateur à deux à distance réseau'},
+    escrime:{alias:'Estoc',kw:'escrime duel épée fleuret sabre fente parade sixte quarte octave septime tierce quinte riposte feinte arrêt priorité phrase d’armes enchaînement choix simultanés original contre l’ordinateur à deux à distance réseau'},
     risk:{alias:'Archipels',kw:'risk conquête territoires armées dés stratégie carte îles continents contre l’ordinateur à plusieurs à distance'},
     sudoku:{kw:'logique chiffres grille casse-tête réflexion solo notes'},
     yams:{kw:'dés hasard combinaisons feuille de score yahtzee contre l’ordinateur'},

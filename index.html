@@ -300,7 +300,7 @@ body.x-lock{overflow:hidden}
         </g>
         <circle cx="250" cy="30" r="10" fill="#e63946"/><circle cx="276" cy="30" r="10" fill="#2c303b"/>
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Estoc</text></svg>
-      <div class="cap"><b>Estoc</b><span>2 joueurs · 5 à 15 min · dès 8 ans</span></div>
+      <div class="cap"><b>Estoc</b><span>2 joueurs · 10 à 20 min · dès 9 ans</span></div>
     </a>
     </div></section>
     <section class="cat"><h2>Jeux de cartes à 32 cartes</h2><div class="row">
@@ -526,7 +526,7 @@ body.x-lock{overflow:hidden}
           <tr><td><a href="#puissance4">Puissance 4</a></td><td>Plateau, alignement</td><td class="n">2</td><td class="n">10 min</td></tr>
           <tr><td><a href="#abalone">Abalone</a></td><td>Plateau, poussée de billes</td><td class="n">2</td><td class="n">30 min</td></tr>
           <tr><td><a href="#risk">Risk</a></td><td>Plateau, conquête aux dés</td><td class="n">2 à 6</td><td class="n">1 à 3 h</td></tr>
-          <tr><td><a href="#escrime">Estoc</a></td><td>Duel d’escrime, choix simultanés</td><td class="n">2</td><td class="n">5 à 15 min</td></tr>
+          <tr><td><a href="#escrime">Estoc</a></td><td>Duel d’escrime, fleuret, épée, sabre</td><td class="n">2</td><td class="n">10 à 20 min</td></tr>
           <tr><td><a href="#demineur">Démineur</a></td><td>Casse-tête, logique</td><td class="n">1</td><td class="n">2 à 20 min</td></tr>
           <tr><td><a href="#mahjong">Mahjong solitaire</a></td><td>Casse-tête, tuiles</td><td class="n">1</td><td class="n">5 à 30 min</td></tr>
           <tr><td><a href="#mastermind">Mastermind</a></td><td>Déduction, code secret</td><td class="n">1 ou 2</td><td class="n">15 min</td></tr>
@@ -1361,32 +1361,35 @@ body.x-lock{overflow:hidden}
 <!-- ============ ESTOC (duel d'escrime) ============ -->
 <div class="view" id="v-escrime" hidden>
   <header class="band lid les"><div class="wrap">
-    <div><h1>Estoc</h1><p>Un duel d’escrime à deux, en assauts courts : chacun choisit son action en secret, puis les deux se dévoilent ensemble. Marcher, rompre, attaquer, se fendre, parer ou feinter : il faut régler la distance et deviner l’adversaire. Le premier à cinq touches gagne.</p></div>
-    <ul class="tags"><li>2 joueurs</li><li>dès 8 ans</li><li>5 à 15 min</li><li>Duel, choix simultanés</li></ul>
+    <div><h1>Estoc</h1><p>Un duel d’escrime à deux, au fleuret, à l’épée ou au sabre. Chacun prépare en secret sa phrase d’armes, jusqu’à trois actions enchaînées : marcher, rompre, parer en sixte ou en quarte, feinter, se fendre, riposter… Puis les deux phrases se dévoilent et se jouent temps par temps.</p></div>
+    <ul class="tags"><li>2 joueurs</li><li>dès 9 ans</li><li>10 à 20 min</li><li>Duel, choix simultanés</li></ul>
   </div></header>
   <div class="band play"><div class="wrap">
     <div id="es-app"></div>
-    <p class="note" style="margin-top:14px">Estoc est un jeu original de la Ludothèque. Contre l’ordinateur, il choisit en même temps que vous, sans voir votre action. À distance, chaque action part scellée et n’est dévoilée qu’une fois les deux choix faits : personne ne peut tricher en attendant l’autre.</p>
+    <p class="note" style="margin-top:14px">Estoc est un jeu original de la Ludothèque. Contre l’ordinateur, il prépare sa phrase en même temps que vous, sans voir la vôtre. À distance, chaque phrase part scellée et n’est dévoilée qu’une fois les deux prêtes : personne ne peut tricher en attendant l’autre.</p>
   </div></div>
   <div class="band"><div class="wrap cols">
     <div>
       <section><h2>Présentation</h2>
-        <p>Estoc reprend le vocabulaire et l’esprit de l’escrime sportive : la marche et la rompue pour régler la distance, la fente pour toucher de loin, la parade suivie d’une riposte, la feinte qui fait réagir l’adversaire pour mieux le surprendre. En escrime, « frapper d’estoc », c’est toucher de la pointe.</p>
-        <p>Comme sur une vraie piste, tout se joue sur la distance et sur la lecture de l’autre. Chaque action en bat une autre et perd contre une troisième, mais aucune ne porte de partout : à quatre cases, seule la fente menace ; au contact, attaque, parade et feinte se tiennent tête, comme à pierre-feuille-ciseaux. Le souffle empêche d’attaquer sans arrêt.</p></section>
+        <p>Estoc reprend le vocabulaire et l’esprit de l’escrime sportive : la marche et la rompue pour régler la distance, les lignes (sixte, quarte, octave, septime ; tierce et quinte au sabre), la parade suivie de la riposte, la feinte qui attire la parade pour toucher ailleurs, le coup d’arrêt sur l’adversaire qui avance. En escrime, « frapper d’estoc », c’est toucher de la pointe.</p>
+        <p>On n’y choisit pas un coup isolé mais une <b>phrase d’armes</b> : « feinte de quarte, dégagement en sixte », « parade de sixte, riposte », « rompre et contre-attaque »… Chaque arme a ses touches valables et sa règle de priorité, comme sur une vraie piste.</p></section>
       <section><h2>Matériel</h2>
         <ul>
           <li>Une piste de 13 cases, avec une ligne de mise en garde pour chaque tireur et une zone d’alerte à chaque bout.</li>
-          <li>Deux tireurs, Rouge et Vert.</li>
-          <li>Pour chaque joueur, six cartes action : Marcher, Rompre, Parade, Attaque, Fente, Feinte.</li>
-          <li>Cinq jetons de souffle par joueur.</li>
+          <li>Deux tireurs, Rouge et Vert, et une arme commune : fleuret, épée ou sabre.</li>
+          <li>Pour chaque joueur, huit cartes action (Garde, Marcher, Rompre, Arrêt, Attaque, Fente, Feinte, Parade) en trois exemplaires, et des cartes ligne (sixte, quarte, octave, septime ; tierce, quarte, quinte au sabre).</li>
+          <li>Six jetons de souffle par joueur.</li>
           <li>Un tableau des touches (sur le site, l’appareil de signalisation avec ses deux lampes).</li>
         </ul>
-        <p>Sur table, chacun pose sa carte face cachée, puis on les retourne ensemble.</p></section>
+        <p>Sur table, chacun aligne face cachée les cartes de sa phrase, une par temps, avec la carte ligne sous chaque attaque, fente, feinte ou parade, puis on les retourne ensemble, temps après temps.</p></section>
       <section><h2>Variantes</h2>
         <ul>
-          <li><b>Duel court ou long</b> : en 3, 5 ou 10 touches.</li>
-          <li><b>Contre l’ordinateur</b> : trois niveaux. Le « maître d’armes » repère vos habitudes à chaque distance.</li>
-          <li><b>À deux sur un écran</b> : chacun choisit à son tour sans regarder, ou les deux en même temps au clavier (A Z E / Q S D et U I O / J K L).</li>
+          <li><b>Trois armes</b> : fleuret (pointe, tronc, priorité), épée (pointe, tout le corps, coup double), sabre (pointe et tranchant au-dessus de la ceinture, priorité, trois lignes).</li>
+          <li><b>Longueur des phrases</b> : 1, 2 ou 3 temps. À un temps, le jeu redevient un duel de pierre-feuille-ciseaux très vif.</li>
+          <li><b>Enchaînements</b> : une douzaine d’enchaînements classiques tout prêts par arme, et les vôtres, que le site retient.</li>
+          <li><b>Duel court ou long</b> : en 3, 5, 10 ou 15 touches.</li>
+          <li><b>Contre l’ordinateur</b> : trois niveaux. Le « maître d’armes » repère vos phrases préférées à chaque distance.</li>
+          <li><b>À deux sur un écran</b> : chacun prépare sa phrase à son tour sans regarder.</li>
           <li><b>À distance</b> : chacun sur son appareil, avec un code de partie à partager.</li>
         </ul></section>
     </div>
@@ -1395,31 +1398,39 @@ body.x-lock{overflow:hidden}
         <h3>But du jeu</h3>
         <p>Être le premier à marquer le nombre de touches choisi (cinq en général).</p>
         <h3>Mise en place</h3>
-        <p>Les tireurs se mettent en garde sur leurs lignes, à six cases l’un de l’autre, avec cinq jetons de souffle chacun.</p>
-        <h3>Un assaut</h3>
+        <p>On choisit l’arme. Les tireurs se mettent en garde sur leurs lignes, à six cases l’un de l’autre, avec six jetons de souffle chacun.</p>
+        <h3>La phrase d’armes</h3>
         <ol>
-          <li>Chacun choisit une action en secret, puis les deux sont dévoilées en même temps.</li>
-          <li>Les déplacements se font d’abord : <b>Marcher</b> avance d’une case, <b>Rompre</b> recule d’une case ; les deux rendent un souffle. On ne traverse pas l’adversaire et on ne sort pas de la piste : au bout, on ne peut plus rompre.</li>
-          <li>Puis on regarde la distance (le nombre de cases entre les deux tireurs) : l’<b>Attaque</b> et la <b>Feinte</b> portent jusqu’à 2, la <b>Fente</b> jusqu’à 4.</li>
-          <li>Une attaque ou une fente qui porte touche, sauf si l’adversaire a choisi <b>Parade</b> : il pare et riposte, et c’est lui qui marque.</li>
-          <li>Une feinte qui porte trompe une parade et marque. Contre une attaque ou une fente, la feinte perd.</li>
-          <li>Si les deux attaques portent en même temps, c’est un <b>coup double</b> : personne ne marque.</li>
+          <li>Chacun prépare en secret une action pour chaque temps de la phrase (trois en général). Attaque, fente, feinte et parade se font dans une <b>ligne</b> : sixte (haut, dehors), quarte (haut, dedans), octave (bas, dehors), septime (bas, dedans) ; au sabre tierce (flanc), quarte (poitrine), quinte (tête).</li>
+          <li>Les deux phrases sont dévoilées, puis jouées temps par temps. À chaque temps, les déplacements se font d’abord : <b>Marcher</b> avance d’une case, <b>Rompre</b> recule d’une case. On ne traverse pas l’adversaire et on ne sort pas de la piste.</li>
+          <li>Puis on regarde la distance : l’<b>Attaque</b>, la <b>Feinte</b> et l’<b>Arrêt</b> portent jusqu’à 2 cases, la <b>Fente</b> jusqu’à 4.</li>
+          <li>Une attaque ou une fente qui porte touche, sauf si l’adversaire pare <b>dans la même ligne</b>. Une parade dans une autre ligne ne sert à rien.</li>
+          <li>Après une parade réussie, le tireur qui a paré a le droit de riposter : s’il a prévu une attaque au temps suivant, c’est sa <b>riposte</b> ; si la phrase s’arrête sur la parade, la riposte part d’elle-même et touche. L’attaquant paré peut encore contre-parer.</li>
+          <li>Une <b>feinte</b> dans la ligne où l’adversaire pare attire sa parade : au temps suivant, sa parade arrive trop tard.</li>
+          <li>L’<b>arrêt</b> (contre-attaque au fleuret, arrêt au bras à l’épée, coupé au bras au sabre) touche l’adversaire qui marche, attaque, se fend ou feinte à portée. Contre un tireur qui attend, pare ou rompt, il ne trouve rien.</li>
+          <li>La première touche arrête la phrase. Les tireurs reviennent en garde sur leurs lignes et reprennent 2 souffles. Sans touche, la phrase suivante repart de là où sont les tireurs.</li>
         </ol>
+        <h3>Les armes et les touches valables</h3>
+        <ul>
+          <li><b>Fleuret</b> : on touche de la pointe, sur le tronc seulement. <b>Priorité</b> : celui qui lance son attaque (ou sa feinte) le premier a la priorité ; une parade réussie la donne au tireur qui pare ; une attaque qui tombe court la perd. Si les deux touchent dans le même temps, seul celui qui a la priorité marque ; sans priorité, ce sont des attaques simultanées et la touche est annulée. Un arrêt ne prend jamais la priorité.</li>
+          <li><b>Épée</b> : on touche de la pointe, sur tout le corps, du masque au pied. Pas de priorité : deux touches dans le même temps font un <b>coup double</b>, un point pour chacun (sauf sur la touche décisive des deux, où il est annulé). L’arrêt au bras devance une fente.</li>
+          <li><b>Sabre</b> : on touche de la pointe ou du tranchant, au-dessus de la ceinture : tête, bras et tronc. Trois lignes seulement (tierce, quarte, quinte). Priorité comme au fleuret.</li>
+        </ul>
         <h3>Souffle et déséquilibre</h3>
         <ul>
-          <li>Coûts : Attaque, Parade et Feinte 1 souffle, Fente 2 ; Marcher et Rompre rendent 1 souffle (5 au plus).</li>
-          <li>Une fente qui tombe court emmène le tireur deux cases plus loin, mais le laisse <b>déséquilibré</b> : à l’assaut suivant, il ne peut que marcher, rompre ou parer.</li>
-          <li>Après chaque touche (ou coup double), les tireurs reviennent en garde sur leurs lignes et reprennent 2 souffles.</li>
+          <li>Coûts : Attaque, Feinte, Parade et Arrêt 1 souffle, Fente 2 ; Garde, Marcher et Rompre rendent 1 souffle (6 au plus). Une phrase doit pouvoir se payer temps par temps.</li>
+          <li>Une fente qui tombe court emmène le tireur jusqu’à deux cases plus loin ; une fente qui tombe court ou qui est parée le laisse <b>déséquilibré</b> : son temps suivant est une remise en garde, sans rien d’autre.</li>
         </ul>
         <h3>« Allez ! »</h3>
         <ul>
-          <li>Après quatre assauts de suite sans touche, l’arbitre lance « Allez ! » : plus personne ne peut rompre jusqu’à la prochaine touche. Il faut alors se rencontrer.</li>
+          <li>Après deux phrases de suite sans touche (quatre à un temps), l’arbitre lance « Allez ! » : jusqu’à la prochaine touche, on ne peut plus rompre ni rester en garde. Il faut se rencontrer.</li>
         </ul>
         <h3>Conseils</h3>
         <ul>
           <li>À trois ou quatre cases, l’adversaire qui marche entre dans votre fente… et votre parade attend celui qui se fend.</li>
+          <li>Contre un tireur qui pare toujours dans la même ligne, feintez dans cette ligne puis attaquez dans une autre.</li>
+          <li>Au fleuret et au sabre, prendre la priorité tôt dans la phrase protège votre attaque finale contre un arrêt. À l’épée, l’arrêt au bras punit la fente.</li>
           <li>Coincé au bout de la piste, on ne peut plus rompre : gardez de la place derrière vous.</li>
-          <li>Économisez votre souffle : sans souffle, on ne peut plus que marcher ou rompre, et l’adversaire le voit.</li>
         </ul></section>
     </div>
   </div></div>
