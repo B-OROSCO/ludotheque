@@ -28,9 +28,11 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `piments.js` : « Piments », version originale sur la mécanique de 6 qui prend ! (cartes 1 à 104 avec des piments), contre 1 à 9 ordinateurs, à plusieurs sur le même écran (écran caché) ou à distance de 2 à 8 joueurs
 - `demineur.js` : démineur (3 niveaux, premier coup sans mine, option « sans hasard » : grilles vérifiées par un résolveur, meilleurs temps sur l'appareil)
 - `pousse.js` : « Pousse-pousse », version originale sur la mécanique d'Abalone (billes jade et ambre, 3 départs), contre l'ordinateur, à deux, à distance ou en différé
+- `estoc.js` : « Estoc », duel d'escrime original à deux (choix secrets simultanés sur une piste de 13 cases : marcher, rompre, parade, attaque, fente, feinte ; souffle et déséquilibre), contre l'ordinateur (3 niveaux), à deux sur le même écran ou à distance (choix scellés par empreinte puis dévoilés)
+- `outils/estoc-valeurs.js` : recalcule la table de valeurs de l'ordinateur d'Estoc (`node outils/estoc-valeurs.js`) après tout changement de ses règles
 - `archipels.js` : « Archipels », version originale sur la mécanique de Risk (carte inventée de 6 archipels et 30 territoires), 2 à 6 joueurs contre l'ordinateur, sur le même écran ou à distance
 
-- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets et Piments
+- `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets, Piments, Pousse-pousse, Archipels et Estoc
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
 - `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize et les échecs
