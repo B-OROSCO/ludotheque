@@ -31,6 +31,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `mahjong.js` : mahjong solitaire (144 tuiles dessinées en SVG, dispositions Tortue, Pyramide et Temple, donnes toujours faisables, indice, annuler, mélanger, meilleurs temps sur l'appareil)
 - `bulles.js` : « Bulles », version originale du genre Bubble Shooter (canevas, niveaux ou sans fin, 4 à 6 couleurs, visée à la souris, au doigt ou au clavier)
 - `estoc.js` : « Estoc », duel d'escrime original à deux (choix secrets simultanés sur une piste de 13 cases : marcher, rompre, parade, attaque, fente, feinte ; souffle et déséquilibre), contre l'ordinateur (3 niveaux), à deux sur le même écran ou à distance (choix scellés par empreinte puis dévoilés)
+- `pixelons.js` : « Pixelons » (fiche Space Invaders, `#invaders`), jeu de tir original à formation d'envahisseurs, abris qui s'effritent, soucoupe et vagues ; onglet « Atelier pixel » pour redessiner les trois envahisseurs (deux images chacun), la soucoupe et le canon, gardés dans le navigateur et partagés par un lien `#invaders/d=CODE`
 - `outils/estoc-valeurs.js` : recalcule la table de valeurs de l'ordinateur d'Estoc (`node outils/estoc-valeurs.js`) après tout changement de ses règles
 - `archipels.js` : « Archipels », version originale sur la mécanique de Risk (carte inventée de 6 archipels et 30 territoires), 2 à 6 joueurs contre l'ordinateur, sur le même écran ou à distance
 
