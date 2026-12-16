@@ -9,7 +9,7 @@ const BASE=[
   'app.js','navigation.js','accueil.js','navigation.css','reseau.js','comptes.js','quarto.js','belote.js','blocs.js','pente.js','transhumance.js','crapette.js','filon.js','huit.js',
   'scopa.js','rebond.js','trigon.js','reveries.js','bobard.js','memeidee.js',
   'sudoku.js','yams.js','backgammon.js','petarade.js','pioupious.js','awale.js','echecs.js','cascade.js','sesame.js',
-  'trombines.js','navale.js','poker.js','piments.js','demineur.js','pousse.js','archipels.js','estoc.js'
+  'trombines.js','navale.js','poker.js','piments.js','demineur.js','pousse.js','archipels.js','mahjong.js','bulles.js','estoc.js'
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(BASE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));

@@ -18,6 +18,8 @@
     blocs:{alias:'Empilo',kw:'tetris adresse réflexes solo arcade'},
     filon:{alias:'Filon',kw:'plateformes aventure solo arcade niveaux'},
     pong:{alias:'Rebond',kw:'raquettes adresse réflexes arcade contre l’ordinateur'},
+    mahjong:{alias:'Mahjong solitaire',kw:'mahjong majong mah-jong tuiles paires shanghai tortue patience casse-tête solo chronomètre'},
+    bubble:{alias:'Bulles',kw:'bubble shooter puzzle bobble bulles tir couleurs arcade adresse solo'},
     demineur:{kw:'démineur minesweeper mines drapeaux logique grille casse-tête solo chronomètre'},
     abalone:{alias:'Pousse-pousse',kw:'abalone billes pousser hexagonal stratégie abstraite sumito contre l’ordinateur à deux à distance'},
     escrime:{alias:'Estoc',kw:'escrime duel épée fleuret fente parade riposte feinte choix simultanés original contre l’ordinateur à deux à distance réseau'},
