@@ -29,6 +29,7 @@
     escrime:{alias:'Estoc',kw:'escrime duel épée fleuret sabre fente parade sixte quarte octave septime tierce quinte riposte feinte arrêt priorité phrase d’armes enchaînement choix simultanés original contre l’ordinateur à deux à distance réseau'},
     risk:{alias:'Archipels',kw:'risk conquête territoires armées dés stratégie carte îles continents contre l’ordinateur à plusieurs à distance'},
     sudoku:{kw:'logique chiffres grille casse-tête réflexion solo notes'},
+    chouette:{kw:'cul de chouette dés kaamelott velute sirop grelottine civet cris ambiance à plusieurs contre l’ordinateur'},
     yams:{kw:'dés hasard combinaisons feuille de score yahtzee contre l’ordinateur'},
     backgammon:{kw:'dés plateau course stratégie jacquet trictrac contre l’ordinateur'},
     bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur'},

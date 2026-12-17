@@ -4,7 +4,7 @@
    puis tous les jeux en vignettes, triables.
    Nouveau jeu : ajouter son id (le #… de sa boîte) en tête de NOUVEAUTES. */
 (()=>{
-  const NOUVEAUTES=['scrabble','codenames','anagrammes','invaders','escrime','bubble','mahjong','risk','abalone','demineur','sixquiprend','mastermind','quiestce','navale','poker','awale','echecs','puissance4','bomberman','lemmings'];
+  const NOUVEAUTES=['chouette','scrabble','codenames','anagrammes','invaders','escrime','bubble','mahjong','risk','abalone','demineur','sixquiprend','mastermind','quiestce','navale','poker','awale','echecs','puissance4','bomberman','lemmings'];
   const CLE='ludo-recents',NB_RECENTS=4,NB_NOUV=4;
 
   const vue=document.getElementById('v-accueil');
