@@ -81,6 +81,13 @@ python3 serveur-local.py
 
 (sous Windows : double-clic sur `serveur-local.bat`). Le programme affiche une adresse du type `http://192.168.1.20:8000` : l'ouvrir sur les autres appareils du même Wi-Fi, puis créer et rejoindre la partie comme en ligne. Aucune donnée ne sort du réseau local. Si le pare-feu demande l'autorisation, l'accepter pour les réseaux privés.
 
+## À la télé, avec les téléphones (Les Taupes)
+
+- `tv.html` : écran pour la télé (Android TV, Google TV, ou un ordinateur branché sur la télé). Il se pilote aux flèches de la télécommande. « Nouvelle partie » crée une salle et affiche un QR code ; « Afficher une partie en cours » ouvre une partie déjà lancée avec son code de 4 lettres (`tv.html#ABCD` marche aussi).
+- `manette.html` : page des téléphones. Chaque joueur choisit son équipe et son rôle ; le chef voit la carte secrète et donne son indice, les agents touchent les mots. Une partie peut aussi se créer depuis un téléphone, avec ou sans télé.
+- `salon.js` : liaison avec le relais (`api/salle.php` ou `serveur-local.py`, salles jusqu'à 16 places), QR code sans bibliothèque, navigation à la télécommande, écran maintenu allumé.
+- `taupes-regles.js` : mots, tirage et règles des Taupes, partagés par `taupes.js`, la télé et les téléphones. L'état de la partie se déduit du journal des coups : chaque appareil le rejoue et arrive au même résultat.
+
 ## Parties en différé (comptes de joueurs)
 
 Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes parties** dans le bandeau. On lance ensuite une partie contre un joueur inscrit (par son nom) ou une partie **ouverte** (lien à envoyer, ou visible par tous dans « Parties ouvertes »). Chacun joue son coup quand il veut : la partie est gardée sur le serveur, la page « Mes parties » montre à qui c'est le tour, et une pastille rouge sur le bouton du bandeau compte les parties où c'est à vous. Dans le jeu, le mode s'appelle **« En différé, avec mon compte »** ; une partie s'ouvre aussi par son lien `#quarto/d<id>` ou `#echecs/d<id>`.
