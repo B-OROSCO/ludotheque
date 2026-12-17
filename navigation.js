@@ -9,6 +9,7 @@
     trigon:{alias:'Triangula',kw:'placement territoire triangles pièces réflexion contre l’ordinateur'},
     sheep:{alias:'Transhumance',kw:'tuiles territoire moutons hexagones réflexion contre l’ordinateur'},
     belote:{min:3,kw:'levées atout équipes contrée coinche annonces belote à 3 contre l’ordinateur'},
+    tarot:{kw:'tarot 78 cartes levées atouts excuse bouts petit chien écart garde prise appel au roi tarot à 3 tarot à 5 poignée chelem contre l’ordinateur à plusieurs'},
     crapette:{kw:'rapidité réflexes solitaire contre l’ordinateur'},
     huit:{kw:'défausse famille uno joker contre l’ordinateur'},
     scopa:{kw:'prises calcul italie italiennes contre l’ordinateur'},

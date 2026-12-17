@@ -7,6 +7,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `accueil.js` : mise en page de l'accueil (jeu à la une, « Reprendre » = derniers jeux ouverts sur l'appareil, nouveautés, tous les jeux en vignettes triables, sans défilement horizontal). Les boîtes restent écrites dans `index.html` par catégorie, car `navigation.js` y lit le catalogue. Pour un nouveau jeu, ajouter son id en tête de `NOUVEAUTES`.
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
+- `tarot.js` : tarot à 3, 4 ou 5 (enchères, chien et écart, appel au roi à 5, poignées, petit au bout), places tenues par des humains sur le même écran ou par l’ordinateur
 - `blocs.js` : « Empilo », jeu original de blocs qui tombent
 - `crapette.js` : crapette rapide (52 cartes) contre l'ordinateur, en temps réel
 - `filon.js` : « Filon », jeu original de plateformes et de creusage dans l'esprit de Lode Runner (5 niveaux originaux)
