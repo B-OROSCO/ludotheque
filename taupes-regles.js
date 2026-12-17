@@ -31,11 +31,12 @@ function manque(S){
   const m=[];
   for(const e of ['r','b']){
     if(!joueursEquipe(S,e,'chef').length)m.push('un chef '+(e==='r'?'rouge':'bleu'));
-    if(!joueursEquipe(S,e,'agent').length)m.push('un agent '+(e==='r'?'rouge':'bleu'));
   }
   return m;
 }
 const restants=(G,e)=>G.cle.filter((c,i)=>c===e&&!G.vu[i]).length;
+/* les agents jouent sur la télé (télécommande) ; ceux qui ont rejoint avec leur téléphone peuvent aussi jouer depuis celui-ci */
+const devine=(j,G)=>j.ecran||(j.e===G.tour&&j.role==='agent');
 function changer(G,pourquoi){G.tour=AUTRE[G.tour];G.indice=null;G.reste=0;G.vise={};if(pourquoi)G.log.unshift({t:'info',txt:pourquoi});}
 /* applique un coup venu de la place p ; renvoie true s'il a changé quelque chose */
 function appliquer(S,d,p){
@@ -70,15 +71,15 @@ function appliquer(S,d,p){
       G.indice={mot,n};G.reste=n==='inf'||n==='0'?Infinity:+n+1;
       G.log.unshift({t:'indice',e:G.tour,mot,n,nom:j.nom});return true;}
     case 'vise':{
-      if(S.phase!=='jeu'||!G||G.fin||!G.indice||j.e!==G.tour||j.role!=='agent')return false;
+      if(S.phase!=='jeu'||!G||G.fin||!G.indice||!devine(j,G))return false;
       const i=d.i|0;if(d.i==null||i<0||i>24||G.vu[i]){delete G.vise[p];return true;}
       G.vise[p]=i;return true;}
     case 'touche':{
       const i=d.i|0;
-      if(S.phase!=='jeu'||!G||G.fin||!G.indice||j.e!==G.tour||j.role!=='agent'||i<0||i>24||G.vu[i])return false;
+      if(S.phase!=='jeu'||!G||G.fin||!G.indice||!devine(j,G)||i<0||i>24||G.vu[i])return false;
       G.vu[i]=true;G.vise={};G.dernier=i;
       const c=G.cle[i],e=G.tour;
-      G.log.unshift({t:'touche',e,i,c,nom:j.nom});
+      G.log.unshift({t:'touche',e,i,c,nom:j.ecran?'Équipe '+EQ[e]:j.nom});
       if(c==='x')G.fin={gagne:AUTRE[e],pourquoi:'L’équipe '+EQ[e]+' a touché le piège. L’équipe '+EQ[AUTRE[e]]+' gagne !'};
       else if(c===e){
         if(!restants(G,e))G.fin={gagne:e,pourquoi:'L’équipe '+EQ[e]+' a trouvé toutes ses taupes : elle gagne !'};
@@ -89,7 +90,7 @@ function appliquer(S,d,p){
       }
       return true;}
     case 'passer':
-      if(S.phase!=='jeu'||!G||G.fin||!G.indice||j.e!==G.tour)return false;
+      if(S.phase!=='jeu'||!G||G.fin||!G.indice||!(j.ecran||j.e===G.tour))return false;
       changer(G,'L’équipe '+EQ[G.tour]+' passe la main.');return true;
   }
   return false;

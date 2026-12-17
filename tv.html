@@ -91,6 +91,12 @@ button:disabled{opacity:.4;cursor:default}
 .c .qui{position:absolute;left:0;right:0;bottom:.5vh;display:flex;gap:.5vh;justify-content:center;flex-wrap:wrap}
 .c .qui i{font:800 1.6vh/1 Nunito,sans-serif;font-style:normal;text-transform:none;background:var(--or);color:#2a1d00;border-radius:99px;padding:.3vh .8vh}
 .c.vise{box-shadow:inset 0 0 0 .6vh var(--or),0 .5vh 0 #0006}
+button.c{border:0;cursor:pointer;width:100%;height:100%}
+button.c:focus{transform:scale(1.06);box-shadow:0 0 0 .5vh var(--fond),0 0 0 1vh #fff;z-index:2}
+button.c:disabled{opacity:1;cursor:default}
+.c.choisi{background:var(--or);color:#2a1d00;transform:scale(1.06)}
+.c.choisi::after{content:"OK pour retourner";position:absolute;left:0;right:0;bottom:.6vh;font:800 1.7vh/1 Nunito,sans-serif;text-transform:none}
+.annonce .passer{margin-top:1vh;font-size:2vh;padding:1vh 1.8vh}
 .cote{display:flex;flex-direction:column;gap:1.8vh;min-height:0}
 .cote h3{font-size:2.6vh}
 .cote ul{list-style:none;margin:0;padding:0;font-size:2.1vh}
@@ -224,6 +230,10 @@ const peutJouer=()=>lien&&lien.place>=0;
 function garderFocus(f){
   const a=document.activeElement,id=a&&a.id;f();
   if(id&&$(id)&&!$(id).disabled)$(id).focus();
+  else if(id&&/^c-\d+$/.test(id)&&document.querySelector('button[data-i]:not([disabled])')){
+    const k=+id.slice(2),ls=[...document.querySelectorAll('button[data-i]:not([disabled])')];
+    ls.sort((a,b)=>Math.abs(a.dataset.i-k)-Math.abs(b.dataset.i-k));ls[0].focus();
+  }
   else if(!document.activeElement||document.activeElement===document.body){const b=document.querySelector('#salle button:not([disabled]),#voile:not([hidden]) button');if(b)b.focus();}
 }
 function dessiner(){
@@ -242,15 +252,15 @@ function dessinerSalon(){
     return `<div class="eqcol ${e}"><h2>Équipe ${T.EQ[e]}</h2><ul>${ls.map(j=>`<li>${nomJ(j)} ${j.role==='chef'?'<span class="badge chef">chef</span>':'<span class="badge">agent</span>'}</li>`).join('')||'<li class="mut">personne pour l’instant</li>'}</ul></div>`;};
   const sans=joueurs.filter(j=>!j.e);
   const html=`<div class="rejoindre">
-      <h2 style="font-size:3.6vh">Rejoignez la partie</h2>
+      <h2 style="font-size:3.6vh">Chefs, rejoignez la partie</h2>
       ${qrSalon}
-      <div class="url">Scannez le code avec votre téléphone, ou ouvrez<br>${esc(urlSalon)}</div>
+      <div class="url">Seuls les deux chefs ont besoin de leur téléphone. Scannez le code, ou ouvrez<br>${esc(urlSalon)}</div>
       <div class="gros">${lien.code}</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:3vh;min-height:0">
       <div class="equipes">${col('r')}${col('b')}${sans.length?`<p class="sans">En train de choisir : ${sans.map(nomJ).join(', ')}</p>`:''}</div>
       <div class="bas">
-        <span class="msg">${joueurs.length?(m.length?'Il manque '+m.join(', ')+'.':'Tout le monde est prêt !'):'Sur chaque téléphone : choisir son équipe et son rôle (un chef par équipe).'}</span>
+        <span class="msg">${joueurs.length?(m.length?'Il manque '+m.join(', ')+'.':'Tout le monde est prêt !'):'Un chef rouge et un chef bleu rejoignent avec leur téléphone ; les autres joueurs jouent sur la télé.'}</span>
         ${peutJouer()?`<button id="b-hasard"${joueurs.length<2?' disabled':''}>Équipes au hasard</button><button class="pri" id="b-lancer"${m.length?' disabled':''}>Lancer la partie</button>`:''}
         <button id="b-quitter">Quitter</button>
       </div>
@@ -263,15 +273,18 @@ function dessinerPartie(){
   const G=S.G,eq=e=>T.joueursEquipe(S,e);
   const viseurs={};for(const p in G.vise){(viseurs[G.vise[p]]=viseurs[G.vise[p]]||[]).push((S.joueurs[p]||{}).nom||'?');}
   const neuf=G.dernier!=null&&G.vu.filter(Boolean).length!==dernierVu;dernierVu=G.vu.filter(Boolean).length;
+  const jouable=peutJouer()&&!G.fin&&!!G.indice;
+  if(!jouable)choisi=-1;
   const cartes=G.mots.map((w,i)=>{
-    const c=G.cle[i],v=G.vu[i],long=w.length>9?' long':'';
+    const c=G.cle[i],v=G.vu[i],long=w.length>9?' long':'',tag=jouable?'button':'div';
+    const attr=jouable?` id="c-${i}" data-i="${i}"${v?' disabled':''}`:'';
     const qui=viseurs[i]?`<span class="qui">${viseurs[i].map(n=>`<i>${esc(n)}</i>`).join('')}</span>`:'';
-    return `<div class="c${v?' '+c:''}${long}${viseurs[i]?' vise':''}${v&&neuf&&G.dernier===i?' neuf':''}"><span>${esc(w)}</span>${v&&(c==='r'||c==='b')?TAUPE(c==='r'?'#8a2a1d':'#173f6b'):''}${v&&c==='x'?'<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M22 12l16 22M38 12L22 34" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round"/></svg>':''}${qui}</div>`;
+    return `<${tag}${attr} class="c${v?' '+c:''}${long}${viseurs[i]?' vise':''}${!v&&choisi===i?' choisi':''}${v&&neuf&&G.dernier===i?' neuf':''}"><span>${esc(w)}</span>${v&&(c==='r'||c==='b')?TAUPE(c==='r'?'#8a2a1d':'#173f6b'):''}${v&&c==='x'?'<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M22 12l16 22M38 12L22 34" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round"/></svg>':''}${qui}</${tag}>`;
   }).join('');
   let annonce;
   if(G.fin)annonce=`<div class="mot">Partie terminée</div>`;
-  else if(G.indice)annonce=`<div class="sous">Équipe ${T.EQ[G.tour]} · indice du chef</div><div class="mot">« ${esc(G.indice.mot)} » · ${G.indice.n==='inf'?'∞':esc(G.indice.n)}</div><div class="sous">${G.reste===Infinity?'Essais libres':'Encore '+G.reste+' essai'+(G.reste>1?'s':'')}</div>`;
-  else annonce=`<div class="sous">Équipe ${T.EQ[G.tour]}</div><div class="mot">Le chef réfléchit…</div><div class="sous">Il donne un mot et un nombre sur son téléphone</div>`;
+  else if(G.indice)annonce=`<div class="sous">Équipe ${T.EQ[G.tour]} · indice du chef</div><div class="mot">« ${esc(G.indice.mot)} » · ${G.indice.n==='inf'?'∞':esc(G.indice.n)}</div><div class="sous">${G.reste===Infinity?'Essais libres':'Encore '+G.reste+' essai'+(G.reste>1?'s':'')}${jouable?' · choisissez un mot à la télécommande, OK deux fois pour le retourner':''}</div>${jouable?'<button class="passer" id="b-passer">Finir notre tour</button>':''}`;
+  else annonce=`<div class="sous">Équipe ${T.EQ[G.tour]}</div><div class="mot">Le chef réfléchit…</div><div class="sous">Il donne un mot et un nombre sur son téléphone, l’équipe joue ensuite sur la télé</div>`;
   const ligne=l=>l.t==='indice'?`<b class="${l.e}">${esc(l.nom)}</b> : « ${esc(l.mot)} » ${l.n==='inf'?'∞':esc(l.n)}`
     :l.t==='touche'?`<b class="${l.e}">${esc(l.nom)}</b> → ${esc(G.mots[l.i].toUpperCase())} : ${l.c==='x'?'le piège !':l.c==='n'?'neutre':l.c===l.e?'bien vu':'taupe adverse'}`:esc(l.txt);
   const liste=e=>eq(e).sort((a,b)=>(b.role==='chef')-(a.role==='chef')).map(j=>`<li class="${e}">${esc(j.nom)}${j.role==='chef'?' <span class="badge chef">chef</span>':''}</li>`).join('');
@@ -286,10 +299,14 @@ function dessinerPartie(){
     <div class="cote">
       <div class="eq"><h3>Équipes</h3><ul>${liste('r')}${liste('b')}</ul></div>
       <ul class="journal">${G.log.slice(0,8).map(l=>`<li>${ligne(l)}</li>`).join('')}</ul>
-      <div class="mini">${qrSalon}<div>Pour jouer :<b>${lien.code}</b></div></div>
+      <div class="mini">${qrSalon}<div>Code des chefs :<b>${lien.code}</b></div></div>
       ${peutJouer()?`<div class="outils"><button id="b-salon">Changer les équipes</button><button id="b-autre">Nouvelle partie</button><button id="b-quitter">Quitter</button></div>`:`<div class="outils"><button id="b-quitter">Quitter</button></div>`}
     </div>`;
   if($('vue-partie').dataset.h!==html){$('vue-partie').innerHTML=html;$('vue-partie').dataset.h=html;}
+  /* nouvel indice : la télécommande se place sur le premier mot encore caché */
+  const cleIndice=G.indice&&!G.fin?G.tour+G.log.length:null;
+  if(jouable&&cleIndice!==indiceVu&&G.log[0]&&G.log[0].t==='indice'){const k=G.vu.findIndex(v=>!v);setTimeout(()=>{const b=$('c-'+k);if(b&&$('voile').hidden)b.focus();},0);}
+  if(G.indice)indiceVu=cleIndice;else indiceVu=null;
   // fin de partie
   if(G.fin){
     const fin=`<h2 class="${G.fin.gagne}">Victoire ${G.fin.gagne==='r'?'rouge':'bleue'} !</h2><p>${esc(G.fin.pourquoi)}</p>
@@ -298,7 +315,7 @@ function dessinerPartie(){
     if($('fin').dataset.h!==fin){$('fin').innerHTML=fin;$('fin').dataset.h=fin;if(!finVue){ouvrirVoile();setTimeout(()=>{const b=$('fin').querySelector('button');b&&b.focus();},50);}}
   }else if($('fin').dataset.h!=='confirmer'){$('voile').hidden=true;$('salle').inert=false;finVue=false;$('fin').dataset.h='';}
 }
-let finVue=false,lancerPret=false;
+let finVue=false,lancerPret=false,choisi=-1,indiceVu=null;
 /* en pleine partie, un appui de trop sur la télécommande ne doit pas tout arrêter : on demande */
 function confirmer(action){
   if(S&&S.G&&S.G.fin){if(action==='b-salon')lien.envoyer({t:'salon'});else lien.envoyer({t:'lancer',g:g()});return;}
@@ -311,7 +328,9 @@ function fermerVoile(){$('voile').hidden=true;$('salle').inert=false;$('fin').da
 const g=()=>1000+Math.floor(Math.random()*99000);
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!lien)return;
+  if(b.dataset.i!=null){const i=+b.dataset.i;if(choisi===i){choisi=-1;lien.envoyer({t:'touche',i});}else choisi=i;dessinPlus();return;}
   switch(b.id){
+    case 'b-passer':choisi=-1;lien.envoyer({t:'passer'});break;
     case 'b-hasard':lien.envoyer({t:'hasard',g:g()});break;
     case 'b-lancer':case 'b-rejouer':finVue=false;lien.envoyer({t:'lancer',g:g()});break;
     case 'b-salon':case 'b-autre':confirmer(b.id);break;
