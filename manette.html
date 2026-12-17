@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16131f">
+<title>Les Taupes · manette</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone-manette des Taupes : le chef y voit la carte secrète et donne son indice,
+   les agents y touchent les mots. La télé (tv.html), si elle est là, montre le plateau à tous. */
+:root{--fond:#16131f;--fond2:#231e31;--carte:#f7efdc;--ink:#f4efe6;--mut:#b9b2c6;--r:#e0533f;--b:#3b7fd0;--n:#d8cdb4;--x:#0c0b10;--or:#ffb703;--eq:#3a3350}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+button,input,select{font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:#3a3350;color:var(--ink);font-weight:800;cursor:pointer}
+button.pri{background:var(--or);color:#2a1d00}
+button:disabled{opacity:.4}
+.c:disabled{opacity:1}
+input,select{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#1a1622;font-weight:800}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ff8f7d;min-height:1.3em;margin:8px 0}
+.boite{max-width:520px;margin:0 auto}
+/* entrée */
+#entree h1{font-size:34px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#entree input{width:100%}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:14px}.ligne>*{flex:1}
+.ou{text-align:center;color:var(--mut);margin:18px 0 6px}
+/* salle */
+.tete{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px;color:var(--mut)}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:var(--eq);color:#fff}
+.tete .etat{color:#ff8f7d}
+body.r{--eq:var(--r)}body.b{--eq:var(--b)}
+body.r,body.b{box-shadow:inset 0 6px 0 var(--eq)}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.choix button{padding:16px 8px;text-align:center;line-height:1.2}
+.choix button small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.choix .r{background:var(--r);color:#fff}.choix .b{background:var(--b);color:#fff}
+.choix button.on{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--or)}
+.liste{font-size:14px;color:var(--mut);margin:4px 0 12px}
+.liste b.r{color:#ff9d8f}.liste b.b{color:#8fbcf2}
+.statut{background:var(--fond2);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.statut .gros{font:800 26px/1.1 "Baloo 2",sans-serif;text-transform:uppercase}
+.scores{display:flex;gap:8px;margin-bottom:10px}
+.scores div{flex:1;border-radius:10px;padding:6px 10px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.scores b{font:800 22px/1 "Baloo 2",sans-serif}
+.scores .r{background:var(--r)}.scores .b{background:var(--b)}
+.scores .on{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--or)}
+.grille{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.c{aspect-ratio:1.15;border:0;border-radius:8px;padding:2px;background:var(--carte);color:#2a2418;display:grid;place-items:center;text-align:center;
+  font:800 clamp(9px,2.9vw,15px)/1.05 Nunito,sans-serif;text-transform:uppercase;word-break:break-word;hyphens:auto;overflow:hidden;position:relative}
+.c.r,.c.b,.c.n,.c.x{color:#fff}
+.c.r{background:var(--r)}.c.b{background:var(--b)}.c.n{background:var(--n);color:#6d6249}.c.x{background:var(--x);box-shadow:inset 0 0 0 2px #ff6b5b}
+.c.vu{opacity:.28}
+.c.vu-r,.c.vu-b,.c.vu-n,.c.vu-x{color:#fff;opacity:.5}
+.c.vu-r{background:var(--r)}.c.vu-b{background:var(--b)}.c.vu-n{background:var(--n);color:#6d6249}.c.vu-x{background:var(--x)}
+.c.vise{box-shadow:inset 0 0 0 3px var(--or);transform:scale(1.04)}
+.c.vise.moi{background:var(--or);color:#2a1d00}
+.c .qui{position:absolute;bottom:1px;left:0;right:0;font:700 9px/1 Nunito,sans-serif;text-transform:none;color:#a06a00}
+.indice{display:flex;gap:8px;margin:10px 0}
+.indice input{flex:1;text-transform:uppercase}
+.indice select{width:74px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:8px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pied button{flex:1;font-size:14px;padding:10px}
+.astuce{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="boite">
+
+<section id="entree">
+  <h1>Les Taupes</h1>
+  <p class="mut">Ce téléphone sert de manette. Le plateau s’affiche sur la télé.</p>
+  <label for="e-code">Code de la partie (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="ou">Pas encore de partie ?</p>
+  <div class="ligne"><button id="e-creer">Créer une partie depuis ce téléphone</button></div>
+  <p class="astuce">La télé pourra ensuite l’afficher avec « Afficher une partie en cours » et son code. Sans télé, la partie se joue aussi entièrement sur les téléphones.</p>
+</section>
+
+<section id="salle" hidden>
+  <div class="tete"><span>Partie</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-vue"></div>
+  <div class="pied" id="s-pied"></div>
+</section>
+
+</div>
+<script src="taupes-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const T=window.TaupesRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='codenames';
+let lien=null,S=null,moi=-1,prevu=false,dernierTour=null,vise=-1,choixOuvert=false;
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  try{entrer(await Salon.rejoindre($('e-code').value,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+};
+$('e-creer').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
+  $('e-err').textContent='Création…';
+  try{entrer(await Salon.creer(JEU,nom()));}catch(e){$('e-err').textContent=e.reseau?'Pas de serveur de parties joignable : ouvrez le site publié, ou celui de serveur-local.py.':e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+/* retour sur une partie déjà rejointe depuis ce téléphone (rechargement) */
+if(codeLien&&Salon.store.get('salle-'+codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=T.salonVide();moi=info.place;dernierTour=null;vise=-1;
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  lien=Salon.suivre(info,{coup(d,p){T.appliquer(S,d,p);plus();},etat(ok,msg){$('s-etat').textContent=msg;}});
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const JE=()=>S.joueurs[moi]||{e:null,role:'agent'};
+function dessiner(){
+  if(!S)return;
+  const j=JE(),G=S.phase==='jeu'?S.G:null;
+  document.body.className=j.e||'';
+  $('s-moi').textContent=moi<0?'spectateur':j.e?(j.role==='chef'?'Chef ':'Agent ')+(j.e==='r'?'rouge':'bleu'):(j.nom||'');
+  let h='';
+  if(moi<0)h=G?partie(G,{e:null}):'<div class="statut">La partie est complète : ce téléphone la suit sans jouer.</div>';
+  else if(!G||!j.e||choixOuvert)h=salon(G);
+  else h=partie(G,j);
+  if($('s-vue').dataset.h!==h){
+    const a=document.activeElement,id=a&&a.id,val=a&&a.tagName==='INPUT'?a.value:null;
+    $('s-vue').innerHTML=h;$('s-vue').dataset.h=h;
+    if(id&&$(id)){if(val!=null)$(id).value=val;$(id).focus();}
+  }
+  const pied=moi<0?'<button data-a="quitter">Quitter</button>':`${G&&j.e?(choixOuvert?'<button data-a="retour">Retour à la partie</button>':'<button data-a="equipe">Changer d’équipe</button>'):''}<button data-a="quitter">Quitter</button>`;
+  if($('s-pied').innerHTML!==pied)$('s-pied').innerHTML=pied;
+  // petite vibration quand c'est à moi
+  if(G&&!G.fin&&j.e===G.tour){const t=G.tour+(G.indice?'i':'c')+G.log.length;const pourMoi=(j.role==='chef'&&!G.indice)||(j.role==='agent'&&G.indice);
+    if(pourMoi&&dernierTour!==null&&dernierTour!==t&&navigator.vibrate)navigator.vibrate(120);dernierTour=t;}
+}
+function salon(G){
+  const j=JE(),m=T.manque(S),ps=S.joueurs.map((x,p)=>({...x,p})).filter(x=>x&&x.nom&&!x.ecran);
+  const bouton=(e,role)=>{const n=T.joueursEquipe(S,e,role).length;return `<button class="${e}${j.e===e&&j.role===role?' on':''}" data-e="${e}" data-role="${role}">${role==='chef'?'Chef':'Agent'} ${e==='r'?'rouge':'bleu'}<small>${role==='chef'?'voit la carte secrète':'devine les mots'}${n?' · '+n:''}</small></button>`;};
+  const qui=e=>T.joueursEquipe(S,e).map(x=>esc(x.nom)+(x.role==='chef'?' (chef)':'')).join(', ')||'personne';
+  const tele=S.joueurs.some(x=>x&&x.ecran);
+  return `<div class="statut">${G?'<b>Une partie est en cours.</b> Choisissez votre équipe pour la rejoindre.':'<b>Choisissez votre équipe et votre rôle.</b> Un chef par équipe, les autres sont agents.'}</div>
+    <div class="choix">${bouton('r','chef')}${bouton('b','chef')}${bouton('r','agent')}${bouton('b','agent')}</div>
+    <div class="liste"><b class="r">Rouge</b> : ${qui('r')}<br><b class="b">Bleue</b> : ${qui('b')}${ps.some(x=>!x.e)?'<br>En train de choisir : '+ps.filter(x=>!x.e).map(x=>esc(x.nom)).join(', '):''}</div>
+    ${G?'':`<p class="mut">${m.length?'Il manque '+m.join(', ')+'.':'Tout le monde est prêt !'}</p>
+    <div class="ligne"><button data-a="hasard"${ps.length<2?' disabled':''}>Équipes au hasard</button><button class="pri" data-a="lancer"${m.length||!j.e?' disabled':''}>Lancer la partie</button></div>`}
+    <p class="astuce">${tele?'La télé est connectée : le plateau s’y affiche.':'Pas de télé ? Sur la télé (ou une tablette), ouvrez la Ludothèque, « à la télé », puis « Afficher une partie en cours » avec le code '+esc(lien.code)+'.'}</p>`;
+}
+function partie(G,j){
+  const chef=j.role==='chef',monTour=!G.fin&&j.e===G.tour;
+  let st;
+  if(G.fin)st=`<div class="gros" style="color:var(--${G.fin.gagne})">Victoire ${G.fin.gagne==='r'?'rouge':'bleue'} !</div><div>${esc(G.fin.pourquoi)}</div>`;
+  else if(!G.indice)st=monTour&&chef?'<div class="gros">À vous !</div><div>Donnez un mot et un nombre à votre équipe.</div>':`<div>Équipe ${T.EQ[G.tour]} : le chef cherche son indice…</div>`;
+  else st=`<div class="mut">Indice du chef ${G.tour==='r'?'rouge':'bleu'}</div><div class="gros">« ${esc(G.indice.mot)} » · ${G.indice.n==='inf'?'∞':esc(G.indice.n)}</div>`+
+    (monTour&&!chef?`<div>À vous de trouver ! Touchez un mot, puis encore une fois pour le retourner.${G.reste!==Infinity?' Essais : '+G.reste+'.':''}</div>`:'');
+  const scores=`<div class="scores"><div class="r${!G.fin&&G.tour==='r'?' on':''}">Rouge <b>${T.restants(G,'r')}</b></div><div class="b${!G.fin&&G.tour==='b'?' on':''}">Bleue <b>${T.restants(G,'b')}</b></div></div>`;
+  const viseurs={};for(const p in G.vise)(viseurs[G.vise[p]]=viseurs[G.vise[p]]||[]).push(+p);
+  const voirCle=chef||G.fin;
+  const peutToucher=monTour&&!chef&&G.indice;
+  if(!peutToucher)vise=-1;
+  const cartes=G.mots.map((w,i)=>{
+    const c=G.cle[i],v=G.vu[i];
+    let cl='c';
+    if(voirCle)cl+=v?' vu-'+c+' vu':' '+c;
+    else if(v)cl+=' '+c;
+    if((viseurs[i]||i===vise)&&!v)cl+=' vise'+(i===vise?' moi':'');
+    const autres=(viseurs[i]||[]).filter(p=>p!==moi).map(p=>(S.joueurs[p]||{}).nom||'').join(', ');
+    return `<button class="${cl}" data-i="${i}"${!peutToucher||v?' disabled':''}><span>${esc(w)}</span>${autres&&!v?`<span class="qui">${esc(autres)}</span>`:''}</button>`;
+  }).join('');
+  let action='';
+  if(G.fin)action=`<div class="ligne"><button class="pri" data-a="lancer">Rejouer</button><button data-a="salon">Changer les équipes</button></div>`;
+  else if(monTour&&chef&&!G.indice)action=`<div class="indice"><input id="m-mot" maxlength="24" placeholder="Mot-indice" autocomplete="off" autocapitalize="characters"><select id="m-n" aria-label="Nombre">${[1,2,3,4,5,6,7,8,9].map(n=>`<option>${n}</option>`).join('')}<option value="0">0</option><option value="inf">∞</option></select></div><div class="ligne"><button class="pri" data-a="indice">Annoncer</button></div><p class="err" id="m-err"></p>`;
+  else if(peutToucher)action=`<div class="ligne"><button data-a="passer">Finir notre tour</button></div>`;
+  return `${scores}<div class="statut">${st}</div>${action}<div class="grille">${cartes}</div>
+    ${chef&&!G.fin?'<div class="leg"><span><i style="background:var(--r)"></i>Rouge</span><span><i style="background:var(--b)"></i>Bleue</span><span><i style="background:var(--n)"></i>Neutre</span><span><i style="background:var(--x);box-shadow:inset 0 0 0 1px #ff6b5b"></i>Piège</span><span>pâle = déjà retourné</span></div><p class="astuce">Carte secrète : ne la montrez pas à vos agents !</p>':''}`;
+}
+document.addEventListener('click',e=>{
+  if(!lien||!S)return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e){choixOuvert=false;envoyer({t:'equipe',e:b.dataset.e,role:b.dataset.role});return;}
+  if(b.dataset.i!=null){
+    const i=+b.dataset.i;
+    if(vise===i){vise=-1;envoyer({t:'touche',i});}
+    else{vise=i;envoyer({t:'vise',i});}
+    dessiner();return;
+  }
+  const g=()=>1000+Math.floor(Math.random()*99000);
+  switch(b.dataset.a){
+    case 'hasard':envoyer({t:'hasard',g:g()});break;
+    case 'lancer':envoyer({t:'lancer',g:g()});break;
+    case 'salon':envoyer({t:'salon'});break;
+    case 'passer':envoyer({t:'passer'});break;
+    case 'equipe':choixOuvert=true;dessiner();break;
+    case 'retour':choixOuvert=false;dessiner();break;
+    case 'indice':{
+      const mot=$('m-mot').value.trim(),n=$('m-n').value;
+      if(!mot){$('m-mot').focus();return;}
+      const G=S.G;
+      if(/\s/.test(mot)){$('m-err').textContent='Un seul mot.';return;}
+      if(G.mots.some((w,i)=>!G.vu[i]&&T.forme(w)===T.forme(mot))){$('m-err').textContent='L’indice ne peut pas être un des mots encore cachés.';return;}
+      envoyer({t:'indice',mot,n});b.disabled=true;break;}
+    case 'quitter':
+      lien.fermer();lien=null;S=null;Salon.eveil(false);document.body.className='';
+      $('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}break;
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='m-mot'){e.preventDefault();document.querySelector('[data-a="indice"]').click();}});
+}
+</script>
+</body>
+</html>

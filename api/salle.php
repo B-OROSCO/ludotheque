@@ -67,7 +67,7 @@ switch ($action) {
   case 'creer':
     if (mt_rand(1, 20) === 1) nettoyer();
     $jeu = preg_replace('/[^a-z0-9]/', '', (string)($corps['jeu'] ?? ''));
-    $places = max(2, min(8, (int)($corps['places'] ?? 2)));
+    $places = max(2, min(16, (int)($corps['places'] ?? 2)));
     if ($jeu === '') erreur('Jeu manquant.');
     $opts = $corps['opts'] ?? new stdClass();
     if (strlen(json_encode($opts)) > MAX_DONNEE) erreur('Options trop longues.');

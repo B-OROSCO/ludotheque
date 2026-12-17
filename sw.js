@@ -2,7 +2,7 @@
    - Fichiers du site : réseau d'abord (toujours la dernière version en ligne), copie en cache pour le hors-ligne.
    - Polices Google : cache d'abord.
    - api/ (jeu à distance) et toute requête autre que GET : jamais mises en cache, le navigateur s'en charge seul. */
-const VERSION='ludo-v20';
+const VERSION='ludo-v21';
 const BASE=[
   './','index.html','games.css','manifest.json',
   'favicon.ico','favicon.svg','apple-touch-icon.png','icones/icone-192.png','icones/icone-512.png','icones/icone-masquable-512.png',
@@ -10,7 +10,8 @@ const BASE=[
   'scopa.js','rebond.js','trigon.js','reveries.js','bobard.js','memeidee.js',
   'sudoku.js','yams.js','quatrevingtun.js','chouette.js','backgammon.js','petarade.js','pioupious.js','awale.js','echecs.js','cascade.js','sesame.js',
   'trombines.js','navale.js','poker.js','piments.js','demineur.js','pousse.js','archipels.js','mahjong.js','bulles.js','estoc.js','pixelons.js',
-  'mots.js','mots-fr.txt','lettres.js','croisemots.js','taupes.js','tarot.js'
+  'mots.js','mots-fr.txt','lettres.js','croisemots.js','taupes-regles.js','taupes.js','tarot.js',
+  'salon.js','tv.html','manette.html'
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(BASE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -33,7 +34,7 @@ self.addEventListener('fetch',e=>{
     const c=await caches.open(VERSION);
     try{
       const res=await fetch(r);
-      if(res.ok&&res.type==='basic')c.put(r.mode==='navigate'?'index.html':r,res.clone());
+      if(res.ok&&res.type==='basic')c.put(r.mode==='navigate'&&(u.pathname===scope.pathname||u.pathname.endsWith('/index.html'))?'index.html':r,res.clone()); // tv.html et manette.html gardent leur propre copie
       return res;
     }catch(err){
       const m=await c.match(r,{ignoreSearch:true});if(m)return m;

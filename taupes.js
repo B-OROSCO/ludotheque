@@ -46,7 +46,10 @@ st.textContent=`
 #tp-app .tp-leg{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14px;margin:8px 0}
 #tp-app .tp-leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 @media (max-width:820px){#tp-app .tp-wrap{flex-direction:column;align-items:stretch}#tp-app .tp-main{max-width:none}#tp-app .tp-side{min-width:0;flex:none}}
-.view.jeu #tp-app~.note,.view.jeu #tp-app .q-legend{display:none}
+.tp-tele{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#16131f;color:#f4efe6}
+.tp-tele svg{width:40px;flex:none;color:#ffb703}.tp-tele p{flex:1 1 300px;margin:0;font-size:15px}
+.tp-tele a.btn{text-decoration:none;display:inline-flex;align-items:center;background:#ffb703;color:#2a1d00}.tp-tele a.btn.alt{background:transparent;color:#f4efe6}
+.view.jeu .tp-tele,.view.jeu #tp-app~.note,.view.jeu #tp-app .q-legend{display:none}
 `;
 document.head.append(st);
 root.innerHTML=`<div class="tp-wrap">
@@ -68,23 +71,11 @@ root.innerHTML=`<div class="tp-wrap">
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* mots à plusieurs sens de préférence : ce sont eux qui font les bons indices */
-const MOTS=('abeille,accord,agent,aiguille,aile,air,alpes,ambulance,ampoule,ancre,ange,anneau,araignée,arbre,arc,argent,armée,as,astronaute,atlas,atout,aube,avion,avocat,bague,baguette,baleine,balle,ballon,banane,banc,bande,banque,bar,barbe,barre,base,bateau,bâton,batterie,berger,bête,beurre,bibliothèque,bière,billet,biscuit,blanc,bloc,bombe,bonnet,botte,bouche,bouchon,bougie,boule,bouquet,bourse,bouteille,bouton,branche,bras,brique,brosse,bulle,bureau,but,cabinet,câble,cactus,cadre,café,caisse,calendrier,camembert,camp,canard,canne,canon,capitale,carotte,carreau,carte,casino,casque,cellule,centre,cercle,cerf,cerise,chaîne,chaise,chambre,champ,champagne,chance,chapeau,charge,chat,château,chef,chemise,chêne,cheval,chevalier,chien,chocolat,chou,cinéma,cirque,ciseaux,citron,clé,client,cloche,clou,club,cochon,code,cœur,col,colle,colonne,comète,commande,compas,concert,coq,coquille,corde,corne,corps,costume,côte,coton,coup,couple,cour,couronne,courrier,course,couteau,craie,crème,crochet,croix,cuisine,cycle,dame,dé,défense,dent,désert,diamant,dinosaure,disque,docteur,doigt,dragon,drapeau,eau,échelle,éclair,école,écran,écureuil,église,élan,éléphant,enveloppe,épée,épine,espion,essence,étoile,face,fantôme,fer,ferme,feu,feuille,fil,filet,film,flèche,fleur,flûte,fontaine,forêt,fort,fourchette,fraise,france,fromage,fuite,fusée,garde,gare,gâteau,gauche,géant,glace,gland,gorge,goutte,grain,grenade,grue,guerre,guide,hélicoptère,herbe,héros,hiver,hôpital,horloge,hôtel,huile,île,indien,jardin,jet,jeu,jour,journal,jumelles,jupiter,kangourou,lait,lampe,lancer,langue,lapin,laser,lettre,licorne,lien,lime,ligne,lion,lit,livre,loi,londres,loup,lumière,lune,lunettes,machine,main,maison,maître,manche,manteau,marche,marché,mariage,marque,masque,match,mémoire,mer,mercure,mère,meurtre,miel,mine,miroir,mode,moineau,monnaie,montagne,montre,mort,moteur,moule,mouche,mousse,mouton,mur,musique,neige,nez,nid,noir,note,nuit,œil,œuf,oiseau,olive,ombre,opéra,or,orange,ordre,oreille,os,ours,page,paille,pain,palais,palme,panier,papier,papillon,parachute,parapluie,paris,partie,passe,patron,pêche,peintre,pendule,perle,phare,piano,pied,pierre,pile,pilote,pin,pingouin,pion,pirate,piste,place,plage,plan,plante,plaque,plat,plume,poche,poêle,poids,point,poisson,police,pomme,pompe,pont,port,porte,poste,poule,poupée,prince,prison,pyramide,quartier,queue,radio,raisin,rame,rat,rayon,reine,remise,renard,requin,restaurant,rideau,robe,robot,roche,roi,rome,rose,roue,rouge,ruban,sable,sac,salle,sapin,satellite,sauce,saut,scène,science,secret,selle,serpent,serveur,siège,singe,sirène,ski,soldat,soleil,sorcière,souris,source,sous-marin,stade,station,statue,sucre,table,tableau,tache,talon,tambour,tank,tapis,taupe,taxi,télescope,temple,temps,tennis,terre,tête,théâtre,tigre,timbre,titre,toile,tomate,tonneau,tortue,tour,train,trait,trésor,triangle,trompe,trou,tube,tuile,tuyau,univers,usine,vache,vague,vaisseau,valet,vampire,vapeur,vase,vent,ver,verre,veste,vie,vin,violon,virus,vis,voile,voiture,vol,volant,volcan,zèbre,zéro').split(',');
-const NB_MOTS=MOTS.length;
-const alea=g=>()=>{g|=0;g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-const melanger=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const {MOTS,alea,melanger,tirage}=window.TaupesRegles;
 const EQ={r:'Rouge',b:'Bleue'},AUTRE={r:'b',b:'r'};
 /* une taupe de dessin, pour les cartes retournées */
 const TAUPE=c=>`<svg viewBox="0 0 60 46" aria-hidden="true"><ellipse cx="34" cy="40" rx="26" ry="10" fill="#0003"/><path d="M8 40c0-16 10-30 24-30s24 14 24 30z" fill="${c}"/><circle cx="25" cy="23" r="3" fill="#111"/><circle cx="39" cy="23" r="3" fill="#111"/><ellipse cx="32" cy="31" rx="6" ry="4.5" fill="#f4a3b0"/><path d="M14 40c-3-4-1-8 3-7M50 40c3-4 1-8-3-7" stroke="#f4a3b0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 
-/* la partie tient tout entière dans son code (1000 à 99999) : mêmes mots et même carte secrète partout */
-function tirage(code){
-  const r=alea(code*2654435761);
-  const mots=melanger(MOTS.slice(),r).slice(0,25);
-  const premier=r()<.5?'r':'b';
-  const cle=melanger([...Array(premier==='r'?9:8).fill('r'),...Array(premier==='b'?9:8).fill('b'),...Array(7).fill('n'),'x'],r);
-  return {code,mots,cle,premier};
-}
 let G=null;
 function nouvelle(code){
   code=code||(1000+Math.random()*99000|0);

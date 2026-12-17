@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16131f">
+<title>Ludothèque · à la télé</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Écran télé (Android TV, Google TV, ou tout grand écran) : tout se lit de loin et se pilote aux flèches.
+   Les tailles suivent la hauteur de l'écran (vh) ; une marge de 4 % évite les bords rognés des télés. */
+:root{--fond:#16131f;--fond2:#221d2f;--carte:#f7efdc;--ink:#f4efe6;--mut:#b9b2c6;--r:#e0533f;--b:#3b7fd0;--n:#d8cdb4;--x:#0c0b10;--or:#ffb703}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--ink);font:700 2.4vh/1.3 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+.ecran{position:fixed;inset:0;padding:4vh 4vw;display:flex;flex-direction:column;gap:2.4vh}
+button,.btn{font:800 2.6vh/1.1 Nunito,sans-serif;border:0;border-radius:1.4vh;padding:1.6vh 2.6vh;background:#3a3350;color:var(--ink);cursor:pointer;outline:none;transition:transform .12s,box-shadow .12s}
+button.pri{background:var(--or);color:#2a1d00}
+button:focus-visible,button:focus,input:focus{box-shadow:0 0 0 .6vh var(--fond),0 0 0 1.2vh #fff;transform:scale(1.05)}
+button:disabled{opacity:.4;cursor:default}
+.mut{color:var(--mut)}
+/* ----- accueil ----- */
+#accueil{align-items:center;justify-content:center;text-align:center}
+#accueil h1{font-size:8vh;letter-spacing:-.02em}
+#accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;letter-spacing:0;margin-top:1vh}
+.jeux{display:flex;gap:3vh;margin:3vh 0}
+.jeu{width:42vh;border-radius:2.4vh;padding:3vh;background:linear-gradient(160deg,#2d2540,#1d1829);text-align:left;box-shadow:0 0 0 .4vh #ffffff14}
+.jeu h2{font-size:5vh}
+.jeu p{margin:1vh 0 0;color:var(--mut);font-size:2.2vh}
+.jeu .taupes{display:flex;gap:1vh;margin-bottom:1.6vh}
+.jeu .taupes i{width:5vh;height:3.4vh;border-radius:.8vh;background:var(--r)}.jeu .taupes i:nth-child(2){background:var(--b)}.jeu .taupes i:nth-child(3){background:var(--n)}.jeu .taupes i:nth-child(4){background:var(--x);box-shadow:inset 0 0 0 .3vh #fff3}
+.actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
+.aide{max-width:120vh;color:var(--mut);font-size:2.2vh;margin:1vh auto 0}
+.err{color:#ff8f7d;min-height:3vh}
+/* ----- saisie du code à la télécommande ----- */
+#saisie{align-items:center;justify-content:center;text-align:center}
+.cases{display:flex;gap:1.6vh;justify-content:center;margin:2vh 0}
+.cases span{width:9vh;height:11vh;border-radius:1.4vh;background:#2d2640;display:grid;place-items:center;font:800 7vh/1 "Baloo 2",sans-serif;box-shadow:inset 0 0 0 .4vh #ffffff22}
+.cases span.ici{box-shadow:inset 0 0 0 .5vh var(--or)}
+.clavier{display:grid;grid-template-columns:repeat(8,8.4vh);gap:1.2vh;justify-content:center}
+.clavier button{padding:0;height:7.4vh;font-size:3.6vh}
+/* ----- salle : en-tête commun ----- */
+.haut{display:flex;align-items:center;gap:2vh}
+.haut h1{font-size:4.4vh}
+.haut .code{margin-left:auto;display:flex;align-items:center;gap:1.4vh;font-size:2.2vh;color:var(--mut)}
+.haut .code b{font:800 4.2vh/1 "Baloo 2",sans-serif;letter-spacing:.4vh;color:var(--ink)}
+.etat{font-size:2vh;color:#ff8f7d}
+/* ----- salon (avant la partie) ----- */
+.salon{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5vh;min-height:0}
+.rejoindre{display:flex;flex-direction:column;align-items:center;gap:1.6vh;text-align:center;width:50vh}
+.rejoindre .qr{width:42vh;height:42vh;border-radius:1.6vh}
+.rejoindre .url{font-size:2vh;color:var(--mut);word-break:break-all}
+.rejoindre .gros{font:800 10vh/1 "Baloo 2",sans-serif;letter-spacing:1.4vh}
+.equipes{display:grid;grid-template-columns:1fr 1fr;gap:3vh;align-content:start}
+.eqcol{border-radius:2vh;padding:2.4vh;min-height:30vh;background:#ffffff0a}
+.eqcol h2{font-size:4.4vh;margin-bottom:1.4vh}
+.eqcol.r h2{color:var(--r)}.eqcol.b h2{color:var(--b)}
+.eqcol ul{list-style:none;margin:0;padding:0;display:grid;gap:1vh}
+.eqcol li{font-size:3vh;display:flex;gap:1.2vh;align-items:center}
+.badge{font-size:1.8vh;padding:.4vh 1vh;border-radius:99px;background:#fff2;color:var(--ink)}
+.badge.chef{background:var(--or);color:#2a1d00}
+.sans{grid-column:1/-1;font-size:2.4vh;color:var(--mut)}
+.bas{display:flex;gap:2vh;align-items:center;flex-wrap:wrap}
+.bas .msg{font-size:2.6vh;margin-right:auto}
+/* ----- partie ----- */
+.partie{flex:1;display:grid;grid-template-columns:1fr 34vh;gap:3vh;min-height:0}
+.centre{display:flex;flex-direction:column;gap:2vh;min-height:0}
+.bandeau{display:flex;align-items:center;gap:2vh}
+.score{display:flex;align-items:center;gap:1.4vh;padding:1.2vh 2.2vh;border-radius:1.6vh;font-size:2.8vh;color:#fff}
+.score b{font:800 5vh/1 "Baloo 2",sans-serif}
+.score.r{background:var(--r)}.score.b{background:var(--b)}
+.score.on{box-shadow:0 0 0 .6vh var(--fond),0 0 0 1.1vh var(--or)}
+.annonce{flex:1;text-align:center}
+.annonce .mot{font:800 6vh/1 "Baloo 2",sans-serif;text-transform:uppercase;letter-spacing:.2vh}
+.annonce .sous{font-size:2.4vh;color:var(--mut)}
+.grille{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:1.4vh;min-height:0}
+.c{position:relative;border-radius:1.4vh;background:var(--carte);color:#2a2418;display:grid;place-items:center;text-align:center;padding:.6vh;
+  font:800 3.4vh/1 Nunito,sans-serif;text-transform:uppercase;box-shadow:inset 0 0 0 .4vh #e5d8bb,0 .5vh 0 #0006;overflow:hidden;word-break:break-word;hyphens:auto}
+.c.long{font-size:2.6vh}
+.c.r,.c.b,.c.n,.c.x{color:#fff;box-shadow:0 .5vh 0 #0006}
+.c.r{background:var(--r)}.c.b{background:var(--b)}.c.n{background:var(--n);color:#6d6249}.c.x{background:var(--x);box-shadow:inset 0 0 0 .4vh #ff6b5b}
+.c.r span,.c.b span,.c.n span,.c.x span{opacity:.6;font-size:2.2vh;align-self:start;justify-self:start}
+.c svg{position:absolute;right:4%;bottom:6%;width:40%;height:auto}
+.c.neuf{animation:retourne .7s ease-out}
+@keyframes retourne{0%{transform:rotateY(90deg) scale(1.1)}60%{transform:rotateY(0) scale(1.08)}100%{transform:none}}
+.c .qui{position:absolute;left:0;right:0;bottom:.5vh;display:flex;gap:.5vh;justify-content:center;flex-wrap:wrap}
+.c .qui i{font:800 1.6vh/1 Nunito,sans-serif;font-style:normal;text-transform:none;background:var(--or);color:#2a1d00;border-radius:99px;padding:.3vh .8vh}
+.c.vise{box-shadow:inset 0 0 0 .6vh var(--or),0 .5vh 0 #0006}
+.cote{display:flex;flex-direction:column;gap:1.8vh;min-height:0}
+.cote h3{font-size:2.6vh}
+.cote ul{list-style:none;margin:0;padding:0;font-size:2.1vh}
+.cote .eq li{display:flex;gap:.8vh;align-items:center;padding:.2vh 0}
+.cote .eq .r{color:#ff9d8f}.cote .eq .b{color:#8fbcf2}
+.journal{flex:1;overflow:hidden;font-size:2vh;color:var(--mut)}
+.journal li{padding:.5vh 0;border-bottom:.1vh solid #ffffff14}
+.journal li b.r{color:#ff9d8f}.journal li b.b{color:#8fbcf2}
+.mini{display:flex;gap:1.4vh;align-items:center;font-size:1.8vh;color:var(--mut)}
+.mini .qr{width:13vh;height:13vh;border-radius:.8vh;flex:none}
+.mini b{display:block;font:800 3.6vh/1 "Baloo 2",sans-serif;color:var(--ink);letter-spacing:.3vh}
+.outils{display:flex;gap:1.2vh;flex-wrap:wrap}
+.outils button{font-size:1.9vh;padding:1vh 1.4vh;background:#2c2640}
+/* fin de partie */
+.voile{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:5}
+.fin{background:var(--fond2);border-radius:3vh;padding:5vh 6vh;text-align:center;max-width:110vh;box-shadow:0 2vh 6vh #000a}
+.fin h2{font-size:8vh;margin-bottom:1vh}
+.fin h2.r{color:var(--r)}.fin h2.b{color:var(--b)}
+.fin p{font-size:3vh;margin:0 0 3vh}
+.fin .carte{display:grid;grid-template-columns:repeat(5,9vh);gap:.8vh;justify-content:center;margin:0 0 3vh}
+.fin .carte i{height:5.4vh;border-radius:.6vh;font:800 1.3vh/1 Nunito,sans-serif;font-style:normal;display:grid;place-items:center;text-transform:uppercase;color:#fff;overflow:hidden;padding:.3vh}
+.fin .carte i.r{background:var(--r)}.fin .carte i.b{background:var(--b)}.fin .carte i.n{background:var(--n);color:#6d6249}.fin .carte i.x{background:var(--x);box-shadow:inset 0 0 0 .3vh #ff6b5b}
+.fin .carte i.cache{opacity:.45}
+</style>
+</head>
+<body>
+
+<section class="ecran" id="accueil">
+  <h1>La Ludothèque<small>à la télé · les joueurs jouent sur leur téléphone</small></h1>
+  <div class="jeux">
+    <div class="jeu">
+      <div class="taupes"><i></i><i></i><i></i><i></i></div>
+      <h2>Les Taupes</h2>
+      <p>Deux équipes, vingt-cinq mots. Les chefs voient la carte secrète sur leur téléphone, les agents touchent les mots sur le leur. La télé montre le plateau à tout le salon.</p>
+      <p>4 joueurs et plus · 15 min</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie</button>
+    <button id="b-reprendre" hidden></button>
+    <button id="b-afficher">Afficher une partie en cours</button>
+  </div>
+  <p class="err" id="err-accueil" role="alert"></p>
+  <p class="aide">Flèches de la télécommande pour choisir, bouton central pour valider. Une partie lancée depuis un téléphone peut aussi s’afficher ici avec son code de 4 lettres.</p>
+</section>
+
+<section class="ecran" id="saisie" hidden>
+  <h1 style="font-size:6vh">Code de la partie</h1>
+  <p class="mut">Le code de 4 lettres est affiché en haut de l’écran des téléphones.</p>
+  <div class="cases" id="cases"></div>
+  <div class="clavier" id="clavier"></div>
+  <div class="actions" style="margin-top:2vh"><button id="b-efface">Effacer</button><button class="pri" id="b-valide">Afficher la partie</button><button id="b-retour">Retour</button></div>
+  <p class="err" id="err-saisie" role="alert"></p>
+</section>
+
+<section class="ecran" id="salle" hidden>
+  <div class="haut"><h1>Les Taupes</h1><span class="etat" id="etat"></span><div class="code" id="code-haut"></div></div>
+  <div class="salon" id="vue-salon"></div>
+  <div class="partie" id="vue-partie" hidden></div>
+</section>
+<div class="voile" id="voile" hidden><div class="fin" id="fin"></div></div>
+
+<script src="taupes-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const T=window.TaupesRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='codenames',PAGE_MANETTE='manette.html';
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ';
+let lien=null,S=null,dessinPrevu=false,dernierVu=-1;
+
+Salon.telecommande();
+function montrer(id){for(const s of ['accueil','saisie','salle'])$(s).hidden=s!==id;const f=$(id).querySelector('[autofocus],button.pri,button');if(f&&id!=='salle')f.focus();}
+
+/* ---------- accueil ---------- */
+const derniere=Salon.store.get('tv-salle');
+if(derniere&&derniere.code){$('b-reprendre').hidden=false;$('b-reprendre').textContent='Reprendre la partie '+derniere.code;}
+$('b-nouvelle').onclick=async()=>{
+  $('err-accueil').textContent='Création de la partie…';
+  try{const info=await Salon.creer(JEU,'Télé');entrer(info);}
+  catch(e){$('err-accueil').textContent=e.reseau?'Pas de serveur de parties : ouvrez le site publié, ou lancez serveur-local.py sur un ordinateur du réseau.':e.message;}
+};
+$('b-reprendre').onclick=()=>ouvrir(derniere.code,'err-accueil');
+$('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
+
+/* ---------- saisie du code ---------- */
+let saisie='';
+$('clavier').innerHTML=[...LETTRES].map(l=>`<button data-l="${l}">${l}</button>`).join('');
+function majSaisie(){$('cases').innerHTML=[0,1,2,3].map(i=>`<span class="${i===saisie.length?'ici':''}">${saisie[i]||''}</span>`).join('');$('err-saisie').textContent='';}
+$('clavier').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||saisie.length>=4)return;saisie+=b.dataset.l;majSaisie();if(saisie.length===4)$('b-valide').focus();};
+$('b-efface').onclick=()=>{saisie=saisie.slice(0,-1);majSaisie();};
+$('b-retour').onclick=()=>montrer('accueil');
+$('b-valide').onclick=()=>ouvrir(saisie,'err-saisie');
+document.addEventListener('keydown',e=>{
+  if($('saisie').hidden)return;
+  const l=e.key.toUpperCase();
+  if(/^[A-Z]$/.test(l)&&LETTRES.includes(l)&&saisie.length<4){saisie+=l;majSaisie();e.preventDefault();if(saisie.length===4)$('b-valide').focus();}
+  else if(e.key==='Backspace'){saisie=saisie.slice(0,-1);majSaisie();e.preventDefault();}
+});
+majSaisie();
+
+async function ouvrir(code,err){
+  $(err).textContent='Recherche de la partie…';
+  try{
+    const info=await Salon.rejoindre(code,'Télé',JEU);
+    entrer(info);
+  }catch(e){$(err).textContent=e.message;}
+}
+
+/* ---------- la salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=T.salonVide();dernierVu=-1;
+  Salon.store.set('tv-salle',{code:info.code});
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){T.appliquer(S,d,p);if(p===info.place&&d.t==='ecran')annonce=true;dessinPlus();},
+    etat(ok,msg){$('etat').textContent=msg;if(ok&&!annonce&&info.place>=0&&S.n>0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)lien.envoyer({t:'ecran'});}}
+  });
+  montrer('salle');Salon.eveil(true);
+  const url=Salon.adresse(PAGE_MANETTE,info.code);
+  $('code-haut').innerHTML=`Partie <b>${info.code}</b>`;
+  qrSalon=Salon.qr(url);urlSalon=url;
+  dessinPlus();
+  setTimeout(()=>{const b=document.querySelector('#salle button.pri,#salle button');if(b)b.focus();},300);
+}
+let qrSalon='',urlSalon='';
+function dessinPlus(){if(dessinPrevu)return;dessinPrevu=true;requestAnimationFrame(()=>{dessinPrevu=false;dessiner();});}
+const peutJouer=()=>lien&&lien.place>=0;
+function garderFocus(f){
+  const a=document.activeElement,id=a&&a.id;f();
+  if(id&&$(id)&&!$(id).disabled)$(id).focus();
+  else if(!document.activeElement||document.activeElement===document.body){const b=document.querySelector('#salle button:not([disabled]),#voile:not([hidden]) button');if(b)b.focus();}
+}
+function dessiner(){
+  if(!S)return;
+  garderFocus(()=>{
+    const jeu=S.phase==='jeu'&&S.G;
+    $('vue-salon').hidden=!!jeu;$('vue-partie').hidden=!jeu;
+    const autre=$(jeu?'vue-salon':'vue-partie');if(autre.innerHTML){autre.innerHTML='';autre.dataset.h='';}
+    if(jeu)dessinerPartie();else{dessinerSalon();$('voile').hidden=true;$('salle').inert=false;finVue=false;$('fin').dataset.h='';}
+  });
+}
+const nomJ=(j)=>esc(j.nom);
+function dessinerSalon(){
+  const m=T.manque(S),joueurs=S.joueurs.map((j,p)=>({...j,p})).filter(j=>j&&j.nom&&!j.ecran);
+  const col=e=>{const ls=joueurs.filter(j=>j.e===e).sort((a,b)=>(b.role==='chef')-(a.role==='chef'));
+    return `<div class="eqcol ${e}"><h2>Équipe ${T.EQ[e]}</h2><ul>${ls.map(j=>`<li>${nomJ(j)} ${j.role==='chef'?'<span class="badge chef">chef</span>':'<span class="badge">agent</span>'}</li>`).join('')||'<li class="mut">personne pour l’instant</li>'}</ul></div>`;};
+  const sans=joueurs.filter(j=>!j.e);
+  const html=`<div class="rejoindre">
+      <h2 style="font-size:3.6vh">Rejoignez la partie</h2>
+      ${qrSalon}
+      <div class="url">Scannez le code avec votre téléphone, ou ouvrez<br>${esc(urlSalon)}</div>
+      <div class="gros">${lien.code}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3vh;min-height:0">
+      <div class="equipes">${col('r')}${col('b')}${sans.length?`<p class="sans">En train de choisir : ${sans.map(nomJ).join(', ')}</p>`:''}</div>
+      <div class="bas">
+        <span class="msg">${joueurs.length?(m.length?'Il manque '+m.join(', ')+'.':'Tout le monde est prêt !'):'Sur chaque téléphone : choisir son équipe et son rôle (un chef par équipe).'}</span>
+        ${peutJouer()?`<button id="b-hasard"${joueurs.length<2?' disabled':''}>Équipes au hasard</button><button class="pri" id="b-lancer"${m.length?' disabled':''}>Lancer la partie</button>`:''}
+        <button id="b-quitter">Quitter</button>
+      </div>
+    </div>`;
+  if($('vue-salon').dataset.h!==html){$('vue-salon').innerHTML=html;$('vue-salon').dataset.h=html;}
+  const pret=!m.length&&peutJouer();if(pret&&!lancerPret&&$('b-lancer'))setTimeout(()=>$('b-lancer')&&$('b-lancer').focus(),0);lancerPret=pret;
+}
+const TAUPE=c=>`<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M8 40c0-16 10-30 24-30s24 14 24 30z" fill="${c}"/><circle cx="25" cy="23" r="3" fill="#111"/><circle cx="39" cy="23" r="3" fill="#111"/><ellipse cx="32" cy="31" rx="6" ry="4.5" fill="#f4a3b0"/></svg>`;
+function dessinerPartie(){
+  const G=S.G,eq=e=>T.joueursEquipe(S,e);
+  const viseurs={};for(const p in G.vise){(viseurs[G.vise[p]]=viseurs[G.vise[p]]||[]).push((S.joueurs[p]||{}).nom||'?');}
+  const neuf=G.dernier!=null&&G.vu.filter(Boolean).length!==dernierVu;dernierVu=G.vu.filter(Boolean).length;
+  const cartes=G.mots.map((w,i)=>{
+    const c=G.cle[i],v=G.vu[i],long=w.length>9?' long':'';
+    const qui=viseurs[i]?`<span class="qui">${viseurs[i].map(n=>`<i>${esc(n)}</i>`).join('')}</span>`:'';
+    return `<div class="c${v?' '+c:''}${long}${viseurs[i]?' vise':''}${v&&neuf&&G.dernier===i?' neuf':''}"><span>${esc(w)}</span>${v&&(c==='r'||c==='b')?TAUPE(c==='r'?'#8a2a1d':'#173f6b'):''}${v&&c==='x'?'<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M22 12l16 22M38 12L22 34" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round"/></svg>':''}${qui}</div>`;
+  }).join('');
+  let annonce;
+  if(G.fin)annonce=`<div class="mot">Partie terminée</div>`;
+  else if(G.indice)annonce=`<div class="sous">Équipe ${T.EQ[G.tour]} · indice du chef</div><div class="mot">« ${esc(G.indice.mot)} » · ${G.indice.n==='inf'?'∞':esc(G.indice.n)}</div><div class="sous">${G.reste===Infinity?'Essais libres':'Encore '+G.reste+' essai'+(G.reste>1?'s':'')}</div>`;
+  else annonce=`<div class="sous">Équipe ${T.EQ[G.tour]}</div><div class="mot">Le chef réfléchit…</div><div class="sous">Il donne un mot et un nombre sur son téléphone</div>`;
+  const ligne=l=>l.t==='indice'?`<b class="${l.e}">${esc(l.nom)}</b> : « ${esc(l.mot)} » ${l.n==='inf'?'∞':esc(l.n)}`
+    :l.t==='touche'?`<b class="${l.e}">${esc(l.nom)}</b> → ${esc(G.mots[l.i].toUpperCase())} : ${l.c==='x'?'le piège !':l.c==='n'?'neutre':l.c===l.e?'bien vu':'taupe adverse'}`:esc(l.txt);
+  const liste=e=>eq(e).sort((a,b)=>(b.role==='chef')-(a.role==='chef')).map(j=>`<li class="${e}">${esc(j.nom)}${j.role==='chef'?' <span class="badge chef">chef</span>':''}</li>`).join('');
+  const html=`<div class="centre">
+      <div class="bandeau">
+        <div class="score r${!G.fin&&G.tour==='r'?' on':''}">Rouge <b>${T.restants(G,'r')}</b></div>
+        <div class="annonce">${annonce}</div>
+        <div class="score b${!G.fin&&G.tour==='b'?' on':''}">Bleue <b>${T.restants(G,'b')}</b></div>
+      </div>
+      <div class="grille">${cartes}</div>
+    </div>
+    <div class="cote">
+      <div class="eq"><h3>Équipes</h3><ul>${liste('r')}${liste('b')}</ul></div>
+      <ul class="journal">${G.log.slice(0,8).map(l=>`<li>${ligne(l)}</li>`).join('')}</ul>
+      <div class="mini">${qrSalon}<div>Pour jouer :<b>${lien.code}</b></div></div>
+      ${peutJouer()?`<div class="outils"><button id="b-salon">Changer les équipes</button><button id="b-autre">Nouvelle partie</button><button id="b-quitter">Quitter</button></div>`:`<div class="outils"><button id="b-quitter">Quitter</button></div>`}
+    </div>`;
+  if($('vue-partie').dataset.h!==html){$('vue-partie').innerHTML=html;$('vue-partie').dataset.h=html;}
+  // fin de partie
+  if(G.fin){
+    const fin=`<h2 class="${G.fin.gagne}">Victoire ${G.fin.gagne==='r'?'rouge':'bleue'} !</h2><p>${esc(G.fin.pourquoi)}</p>
+      <div class="carte">${G.mots.map((w,i)=>`<i class="${G.cle[i]}${G.vu[i]?'':' cache'}">${esc(w)}</i>`).join('')}</div>
+      <div class="actions">${peutJouer()?`<button class="pri" id="b-rejouer">Rejouer</button><button id="b-salon2">Changer les équipes</button>`:''}<button id="b-voir">Voir le plateau</button></div>`;
+    if($('fin').dataset.h!==fin){$('fin').innerHTML=fin;$('fin').dataset.h=fin;if(!finVue){ouvrirVoile();setTimeout(()=>{const b=$('fin').querySelector('button');b&&b.focus();},50);}}
+  }else if($('fin').dataset.h!=='confirmer'){$('voile').hidden=true;$('salle').inert=false;finVue=false;$('fin').dataset.h='';}
+}
+let finVue=false,lancerPret=false;
+/* en pleine partie, un appui de trop sur la télécommande ne doit pas tout arrêter : on demande */
+function confirmer(action){
+  if(S&&S.G&&S.G.fin){if(action==='b-salon')lien.envoyer({t:'salon'});else lien.envoyer({t:'lancer',g:g()});return;}
+  $('fin').dataset.action=action;$('fin').dataset.h='confirmer';
+  $('fin').innerHTML=`<h2 style="font-size:5vh">${action==='b-salon'?'Revenir au choix des équipes ?':'Commencer une nouvelle partie ?'}</h2><p>La partie en cours sera abandonnée.</p><div class="actions"><button id="b-non">Non, continuer</button><button class="pri" id="b-oui">Oui</button></div>`;
+  ouvrirVoile();$('b-non').focus();
+}
+function ouvrirVoile(){$('voile').hidden=false;$('salle').inert=true;}
+function fermerVoile(){$('voile').hidden=true;$('salle').inert=false;$('fin').dataset.h='';const b=document.querySelector('#salle .grille')?document.querySelector('.outils button'):null;if(b)b.focus();}
+const g=()=>1000+Math.floor(Math.random()*99000);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!lien)return;
+  switch(b.id){
+    case 'b-hasard':lien.envoyer({t:'hasard',g:g()});break;
+    case 'b-lancer':case 'b-rejouer':finVue=false;lien.envoyer({t:'lancer',g:g()});break;
+    case 'b-salon':case 'b-autre':confirmer(b.id);break;
+    case 'b-oui':{const a=$('fin').dataset.action;fermerVoile();if(a==='b-salon')lien.envoyer({t:'salon'});else lien.envoyer({t:'lancer',g:g()});break;}
+    case 'b-non':fermerVoile();break;
+    case 'b-salon2':lien.envoyer({t:'salon'});break;
+    case 'b-voir':finVue=true;fermerVoile();break;
+    case 'b-quitter':lien.fermer();lien=null;S=null;Salon.eveil(false);$('voile').hidden=true;$('salle').inert=false;try{history.replaceState(null,'',location.pathname);}catch(x){}
+      const d=Salon.store.get('tv-salle');if(d){$('b-reprendre').hidden=false;$('b-reprendre').textContent='Reprendre la partie '+d.code;}
+      $('err-accueil').textContent='';montrer('accueil');break;
+  }
+});
+/* bouton Retour de la télécommande : revenir au plateau depuis l'écran de fin */
+document.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='GoBack'||e.key==='BrowserBack')&&!$('voile').hidden){finVue=true;fermerVoile();e.preventDefault();}});
+/* lien direct tv.html#ABCD : afficher cette partie */
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(h))ouvrir(h,'err-accueil');
+}
+</script>
+</body>
+</html>

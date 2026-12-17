@@ -58,7 +58,7 @@ def api(action, q, corps):
             jeu = ''.join(c for c in str(corps.get('jeu', '')) if c.isalnum()).lower()
             if not jeu:
                 raise Erreur('Jeu manquant.')
-            places = max(2, min(8, int(corps.get('places') or 2)))
+            places = max(2, min(16, int(corps.get('places') or 2)))
             opts = corps.get('opts') or {}
             code = ''.join(random.choice(LETTRES) for _ in range(4))
             while code in salles:
