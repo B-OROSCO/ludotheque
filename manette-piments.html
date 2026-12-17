@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f14">
+<title>Piments · manette</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone-manette de Piments : chaque joueur y voit sa main et choisit sa carte en secret.
+   La télé (tv-piments.html) montre les rangées et les cartes jouées à tout le salon. */
+:root{--fond:#2a0f14;--fond2:#3a161d;--ink:#fbf2ea;--mut:#d9bfc0;--or:#ffd23f;--cw:58px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:#5a2530;color:var(--ink);font-weight:800;cursor:pointer}
+button.pri{background:var(--or);color:#3a2400}
+button:disabled{opacity:.4}
+input{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#1a1622;font-weight:800}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ffb3a7;min-height:1.3em;margin:8px 0}
+.boite{max-width:560px;margin:0 auto}
+#entree h1{font-size:38px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#entree input{width:100%}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:12px}.ligne>*{flex:1}
+.ou{text-align:center;color:var(--mut);margin:18px 0 6px}
+.astuce{font-size:13px;color:var(--mut);margin:8px 0 0}
+.tete{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px;color:var(--mut)}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:#5a2530;color:#fff;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tete .etat{color:#ffb3a7}
+.statut{background:var(--fond2);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.statut .gros{font:800 24px/1.1 "Baloo 2",sans-serif}
+.statut.amoi{box-shadow:inset 0 0 0 3px var(--or)}
+/* carte */
+.pc{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.12);background:#fffaf0;color:#2a1a12;box-shadow:0 2px 4px #0006;position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--cw)*.06) 0 calc(var(--cw)*.08);overflow:hidden;font-family:Nunito,sans-serif;border:0;transition:transform .12s}
+.pc::before{content:"";position:absolute;left:0;right:0;top:0;height:36%;background:var(--pcc,#f3e6cf)}
+.pc.p2{--pcc:#bfe3c6}.pc.p3{--pcc:#ffe08a}.pc.p5{--pcc:#ffb48a}.pc.p7{--pcc:#ff7b7b}
+.pc>*{position:relative}
+.pc .pp{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1px;width:86%;min-height:30%}
+.pc .pp svg{width:calc(var(--cw)*.17);height:calc(var(--cw)*.26)}
+.pc b{font:800 calc(var(--cw)*.52)/1 "Baloo 2",Nunito,sans-serif;letter-spacing:-.02em}
+.pc.p7 b{color:#c1121f}
+.pc i{font-style:normal;font-weight:800;font-size:calc(var(--cw)*.16);color:#8a6b55;line-height:1}
+.pc.p5 .pp svg{width:calc(var(--cw)*.14)}.pc.p7 .pp{width:66%}.pc.p7 .pp svg{width:calc(var(--cw)*.13)}
+.main{display:grid;grid-template-columns:repeat(5,var(--cw));gap:8px;justify-content:center;margin:12px 0;--cw:min(62px,calc((100vw - 64px)/5))}
+.main button.pc{cursor:pointer}
+.main .pc.choisi{transform:translateY(-8px);box-shadow:0 0 0 3px var(--or),0 8px 12px #0006}
+.main .pc.pose{box-shadow:0 0 0 3px #9be29f}
+.main .pc:disabled{filter:brightness(.75)}
+.main .pc.pose:disabled{filter:none}
+/* rangées en petit */
+.rangs{display:grid;gap:6px;margin:8px 0}
+.rang{display:flex;align-items:center;gap:4px;background:#7a1f2b;border-radius:10px;padding:5px;border:0;color:#fff;width:100%;text-align:left;--cw:min(34px,calc((100vw - 120px)/6))}
+.rang .rp{width:44px;text-align:center;font:800 12px/1.05 Nunito,sans-serif;flex:none}
+.rang .rp b{display:block;font-size:18px}
+.rang .rp svg{width:10px;height:15px}
+.rang .pc .pp{display:none}
+.rang .pc{justify-content:center}.rang .pc i{display:none}
+.rang .pc b{font-size:calc(var(--cw)*.5)}
+.rang .vide{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:5px;border:1px dashed #ffffff40;flex:none}
+.rang .vide.six{border-color:var(--or)}
+button.rang{cursor:pointer;box-shadow:0 0 0 3px var(--or)}
+button.rang.choisi{background:#b3541e}
+.scores{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.scores>span{background:#ffffff12;border-radius:99px;padding:3px 10px;font-size:13px}
+.scores>span.moi{background:#ffffff26}
+.scores>span.ok::after{content:" ✓";color:#9be29f}
+.scores b{color:#ffb48a}
+.chili svg{width:10px;height:15px;vertical-align:-3px;margin-left:2px}
+.reg{display:grid;gap:8px;margin:12px 0}
+.reg button{text-align:left;font-size:15px;padding:10px 12px;background:#4a1d26}
+.reg button small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.reg .ia{display:flex;gap:8px;align-items:center;background:#4a1d26;border-radius:12px;padding:6px 6px 6px 12px}
+.reg .ia span{flex:1}
+.reg .ia button{padding:6px 16px;font-size:20px;background:#6a2a36}
+.liste{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.liste li{background:#ffffff14;border-radius:99px;padding:4px 12px}
+.liste li.ia{color:var(--mut)}
+table{border-collapse:collapse;margin:6px 0 10px;width:100%}
+td{padding:4px 6px}td.n{text-align:right;font:800 20px/1 "Baloo 2",sans-serif}td.plus{text-align:right;color:#ffb48a}
+tr.gagne td{color:var(--or)}
+.pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pied button{flex:1;font-size:14px;padding:10px}
+</style>
+</head>
+<body>
+<div class="boite">
+
+<section id="entree">
+  <h1>Piments</h1>
+  <p class="mut">Chaque joueur tient sa main sur son téléphone et y choisit sa carte en secret. La télé montre les rangées et les cartes jouées à tout le monde.</p>
+  <label for="e-code">Code de la partie (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="ou">Pas encore de partie ?</p>
+  <div class="ligne"><button id="e-creer">Créer une partie depuis ce téléphone</button></div>
+  <p class="astuce">La télé pourra ensuite l’afficher : « à la télé », Piments, puis « Afficher une partie en cours » avec son code. Sans télé, les rangées s’affichent aussi sur chaque téléphone.</p>
+</section>
+
+<section id="salle" hidden>
+  <div class="tete"><span>Partie</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-vue"></div>
+  <div class="pied" id="s-pied"></div>
+</section>
+
+</div>
+<script src="piments-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const P=window.PimentsRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='pimentstv';
+let lien=null,S=null,place=-1,prevu=false,choisi=null,rangChoisi=null,dernierAppel=null;
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  /* code d'une partie d'un autre jeu (Les Taupes, Piments) : sa page de téléphone, avant de prendre une place */
+  const code=$('e-code').value.toUpperCase();
+  try{const r=await Salon.req('suivre',null,'&code='+code+'&depuis=999999'),pg={codenames:'manette.html',pimentstv:'manette-piments.html',scrabble:'manette-croisemots.html',escrime:'estoc-manette.html'}[r.jeu];
+    if(pg&&pg!=='manette-piments.html'){sessionStorage.setItem('ludo-rejoindre',code);location.href=pg+'#'+code;return;}}catch(e){}
+  try{entrer(await Salon.rejoindre($('e-code').value,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+};
+$('e-creer').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
+  $('e-err').textContent='Création…';
+  try{entrer(await Salon.creer(JEU,nom()));}catch(e){$('e-err').textContent=e.reseau?'Pas de serveur de parties joignable : ouvrez le site publié, ou celui de serveur-local.py.':e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+let auto=null;try{auto=sessionStorage.getItem('ludo-rejoindre');sessionStorage.removeItem('ludo-rejoindre');}catch(e){}
+if(codeLien&&(Salon.store.get('salle-'+codeLien)||auto===codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=P.salonVide();place=info.place;choisi=null;rangChoisi=null;
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  lien=Salon.suivre(info,{coup(d,p){P.appliquer(S,d,p);plus();},etat(ok,msg){$('s-etat').textContent=msg;}});
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const g=()=>1000+Math.floor(Math.random()*99000);
+const tele=()=>P.placeTele(S)>=0;
+function dessiner(){
+  if(!S)return;
+  const G=S.phase==='jeu'?S.G:null,ici=G?P.indice(G,place):-1;
+  const j=S.joueurs[place]||{};
+  $('s-moi').textContent=place<0?'spectateur':ici>=0?G.noms[ici]:G?'spectateur':(j.nom||'');
+  const h=place<0&&!G?'<div class="statut">La partie est complète : ce téléphone la suit sans jouer.</div>':G?partie(G,ici):salon();
+  if($('s-vue').dataset.h!==h){$('s-vue').innerHTML=h;$('s-vue').dataset.h=h;}
+  const pied=G&&!G.fin&&ici<0&&place>=0?'<button data-a="quitter">Quitter</button>':'<button data-a="quitter">Quitter</button>';
+  if($('s-pied').innerHTML!==pied)$('s-pied').innerHTML=pied;
+  /* petite vibration quand on attend ce joueur */
+  if(G&&ici>=0){
+    const appel=(G.phase==='pick'&&G.picks[ici]==null)?'p'+G.m+'-'+G.k:(G.phase==='choix'&&G.chooser===ici)?'c'+G.m+'-'+G.k:null;
+    if(appel&&appel!==dernierAppel&&dernierAppel!==null&&navigator.vibrate)navigator.vibrate(G.phase==='choix'?[80,60,80]:60);
+    dernierAppel=appel||'';
+  }
+}
+const oui=v=>v?'oui':'non';
+function salon(){
+  const R=S.reg,j=S.joueurs[place]||{},ins=P.inscrits(S),nia=Math.min(R.ia,P.iaPossible(S)),m=P.manque(S),t=P.placeTele(S);
+  const noms=S.joueurs.map((x,p)=>({...x,p})).filter(x=>x&&x.nom&&!x.ecran).map(x=>`<li>${esc(x.nom)}${x.regarde?' (regarde)':''}</li>`).join('')
+    +(R.tv&&t>=0?'<li>Joueur sur la télé</li>':'')+(nia?`<li class="ia">+ ${nia} ordinateur${nia>1?'s':''}</li>`:'');
+  const n=ins.length+nia;
+  return `<div class="statut">${j.regarde?'<b>Vous regardez la partie</b> sans jouer.':'<b>Vous êtes inscrit.</b> Vos cartes s’afficheront ici dès le lancement.'}</div>
+    <ul class="liste">${noms}</ul>
+    <div class="reg">
+      <div class="ia"><span>Ordinateur : <b>${R.ia}</b></span><button data-a="ia-" aria-label="Un ordinateur de moins"${R.ia<=0?' disabled':''}>−</button><button data-a="ia+" aria-label="Un ordinateur de plus"${R.ia>=P.iaPossible(S)?' disabled':''}>+</button></div>
+      <button data-a="lvl">Ordinateur ${R.lvl==='facile'?'facile':'malin'}<small>Changer de niveau</small></button>
+      <button data-a="one">${R.one?'Une seule manche':'Jusqu’à 66 piments'}<small>Durée de la partie</small></button>
+      <button data-a="tac">Toutes les cartes connues : ${oui(R.tac)}<small>Seulement les cartes 1 à ${n>=2?n*10+4:'(joueurs × 10 + 4)'}</small></button>
+      ${t>=0?`<button data-a="tv">Un joueur sur la télé : ${oui(R.tv)}<small>Pour un joueur sans téléphone, à la télécommande</small></button>`:''}
+      <button data-a="regarder">${j.regarde?'Je joue finalement':'Je regarde seulement'}<small>${j.regarde?'Revenir dans la partie':'Suivre sans recevoir de cartes'}</small></button>
+    </div>
+    <p class="mut">${m||n+' joueurs, c’est parti quand vous voulez !'}</p>
+    <div class="ligne"><button class="pri" data-a="lancer"${m||j.regarde?' disabled':''}>Lancer la partie</button></div>
+    <p class="astuce">${tele()?'La télé est connectée : les rangées s’y affichent.':'Pas de télé ? Ouvrez la Ludothèque sur la télé, « à la télé », Piments, puis « Afficher une partie en cours » avec le code '+esc(lien.code)+'. Sans télé, les rangées s’affichent aussi ici.'}</p>`;
+}
+function rangs(G,cliquable){
+  return `<div class="rangs">${G.rows.map((r,i)=>{
+    const cases=[];for(let k=0;k<5;k++)cases.push(r[k]!=null?P.carte(r[k]):'<span class="vide"></span>');cases.push('<span class="vide six"></span>');
+    const tag=cliquable?'button':'div';
+    return `<${tag} class="rang${cliquable&&rangChoisi===i?' choisi':''}"${cliquable?` data-r="${i}"`:''}><span class="rp"><b>${P.rowPen(r)}</b>${P.CHILI}</span>${cases.join('')}</${tag}>`;}).join('')}</div>`;
+}
+function partie(G,ici){
+  const fini=G.phase==='manche'||G.phase==='fin';
+  const tot=p=>G.scores[p]+(fini?0:G.pris[p]);
+  const scores=`<div class="scores">${G.noms.map((n,p)=>`<span class="${p===ici?'moi':''}${G.phase==='pick'&&G.picks[p]!=null?' ok':''}">${esc(n)} <b>${tot(p)}</b><span class="chili">${P.CHILI}</span></span>`).join('')}</div>`;
+  let st='',corps='',amoi=false;
+  if(G.phase==='pick'){
+    if(ici>=0&&G.picks[ici]==null){amoi=true;st=`<div class="gros">Choisissez votre carte</div><div>Touchez une carte, puis encore une fois (ou « Poser ») pour la jouer. Tour ${G.k+1} sur 10.</div>`;}
+    else{const att=G.noms.filter((n,p)=>G.picks[p]==null);st=`<div class="gros">${ici>=0?'Carte posée : '+G.picks[ici]:'Les joueurs choisissent'}</div><div class="mut">On attend ${att.map(esc).join(', ')}…</div>`;}
+  }else if(G.phase==='choix'){
+    const c=G.res.queue[G.res.qi].c;
+    if(G.chooser===ici){amoi=true;st=`<div class="gros">Ramassez une rangée</div><div>Votre ${c} est plus faible que la dernière carte de chaque rangée : choisissez celle que vous ramassez (touchez-la deux fois). Votre ${c} la remplace.</div>`;}
+    else st=`<div>${esc(G.noms[G.chooser])} choisit la rangée à ramasser…</div>`;
+  }else if(fini){
+    const w=P.gagnants(G),lo=Math.min(...G.scores),ordre=G.noms.map((n,p)=>p).sort((a,b)=>G.scores[a]-G.scores[b]);
+    st=G.phase==='fin'?`<div class="gros">${w.length>1?'Égalité !':w[0]===ici?'Vous gagnez !':esc(G.noms[w[0]])+' gagne !'}</div>`:`<div class="gros">Fin de la manche ${G.m}</div>`;
+    corps=`<table>${ordre.map(p=>`<tr class="${G.phase==='fin'&&G.scores[p]===lo?'gagne':''}"><td>${esc(G.noms[p])}${p===ici?' (vous)':''}</td><td class="plus">${G.pris[p]?'+'+G.pris[p]:''}</td><td class="n">${G.scores[p]}</td></tr>`).join('')}</table>`
+      +(G.phase==='fin'?(ici>=0?'<div class="ligne"><button class="pri" data-a="lancer">Rejouer</button><button data-a="salon">Changer les joueurs</button></div>':'')
+        :(ici>=0||place>=0&&tele()===false?'<div class="ligne"><button class="pri" data-a="suite">Manche suivante</button></div>':''));
+  }
+  /* main */
+  let main='';
+  if(ici>=0&&G.mains[ici]&&!fini){
+    const h=G.mains[ici].slice(),pose=G.phase==='pick'?G.picks[ici]:null;
+    if(pose!=null&&!h.includes(pose))h.push(pose);
+    const libre=G.phase==='pick'&&pose==null;
+    if(!libre)choisi=null;
+    main=`<div class="main">${h.sort((a,b)=>a-b).map(c=>P.carte(c,(c===pose?'pose':'')+(libre&&c===choisi?' choisi':''),'button',`data-c="${c}"${libre?'':' disabled'}`)).join('')}</div>`
+      +(libre?`<div class="ligne"><button class="pri" data-a="poser"${choisi==null?' disabled':''}>${choisi==null?'Choisissez une carte':'Poser le '+choisi}</button></div>`:'');
+  }
+  const choix=G.phase==='choix'&&G.chooser===ici;
+  if(!choix)rangChoisi=null;
+  return `${scores}<div class="statut${amoi?' amoi':''}">${st}</div>${corps}${main}
+    ${choix&&rangChoisi!=null?`<div class="ligne"><button class="pri" data-a="ramasser">Ramasser la rangée ${rangChoisi+1} (${P.rowPen(G.rows[rangChoisi])} piments)</button></div>`:''}
+    ${rangs(G,choix)}
+    ${ici<0?'<p class="astuce">Vous suivez la partie sans jouer.</p>':''}`;
+}
+document.addEventListener('click',e=>{
+  if(!lien||!S)return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c!=null){const c=+b.dataset.c;if(choisi===c){choisi=null;envoyer({t:'pick',c});}else choisi=c;dessiner();return;}
+  if(b.dataset.r!=null){const r=+b.dataset.r;if(rangChoisi===r){rangChoisi=null;envoyer({t:'row',r});}else rangChoisi=r;dessiner();return;}
+  const R=S.reg;
+  switch(b.dataset.a){
+    case 'ia-':envoyer({t:'reglages',ia:R.ia-1});break;
+    case 'ia+':envoyer({t:'reglages',ia:R.ia+1});break;
+    case 'lvl':envoyer({t:'reglages',lvl:R.lvl==='facile'?'malin':'facile'});break;
+    case 'one':envoyer({t:'reglages',one:!R.one});break;
+    case 'tac':envoyer({t:'reglages',tac:!R.tac});break;
+    case 'tv':envoyer({t:'reglages',tv:!R.tv});break;
+    case 'regarder':envoyer({t:'regarder',v:!(S.joueurs[place]||{}).regarde});break;
+    case 'lancer':envoyer({t:'lancer',g:g()});break;
+    case 'suite':envoyer({t:'suite'});break;
+    case 'salon':envoyer({t:'salon'});break;
+    case 'poser':if(choisi!=null){const c=choisi;choisi=null;envoyer({t:'pick',c});dessiner();}break;
+    case 'ramasser':if(rangChoisi!=null){const r=rangChoisi;rangChoisi=null;envoyer({t:'row',r});dessiner();}break;
+    case 'quitter':
+      lien.fermer();lien=null;S=null;Salon.eveil(false);
+      $('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}break;
+  }
+});
+}
+</script>
+</body>
+</html>
