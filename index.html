@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
 <script src="app.js" defer></script>
-<meta name="claude:search" content="Ludothèque en ligne en français : trente-sept jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, le Mastermind, l’Abalone, le Risk, le démineur, le mahjong solitaire, le Bubble Shooter, un duel d’escrime original (Estoc), Qui est-ce ?, la bataille navale, le poker, 6 qui prend !, le backgammon, le yams, le sudoku, la belote, la scopa, le 8 américain, Dixit, 13 mots, Codenames, le Scrabble et un jeu d’anagrammes (Lettres en vrac). L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
+<meta name="claude:search" content="Ludothèque en ligne en français : trente-huit jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, le Mastermind, l’Abalone, le Risk, le démineur, le mahjong solitaire, le Bubble Shooter, un duel d’escrime original (Estoc), Qui est-ce ?, la bataille navale, le poker, 6 qui prend !, le backgammon, le yams, le 421, le sudoku, la belote, la scopa, le 8 américain, Dixit, 13 mots, Codenames, le Scrabble et un jeu d’anagrammes (Lettres en vrac). L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -57,7 +57,7 @@ nav.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;paddin
 .box .cap{padding:14px 16px 16px;flex:1}
 .box .cap b{font:800 24px/1 "Baloo 2",sans-serif;display:block}
 .box .cap span{font-size:14px;opacity:.9}
-.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}.bsh{background:#24463a}.bgm{background:#5b3a24}.byz{background:#8c2f39}.bsd{background:#264653}
+.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}.bsh{background:#24463a}.bgm{background:#5b3a24}.byz{background:#8c2f39}.bqv{background:#1d5c45}.bsd{background:#264653}
 .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
@@ -73,7 +73,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lid h1{margin:0}
 .lid p{margin:6px 0 0;max-width:60ch;opacity:.95}
 .lid .tags li{background:#ffffff22;border-color:#ffffff44;color:#fff}
-.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}.lsh{background:#2e5d47}.lgm{background:#5b3a24}.lyz{background:#8c2f39}.lsd{background:#264653}
+.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}.lsh{background:#2e5d47}.lgm{background:#5b3a24}.lyz{background:#8c2f39}.lqv{background:#1d5c45}.lsd{background:#264653}
 .play{background:var(--panel);border-bottom:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
 .cols section{margin-bottom:18px}
@@ -365,6 +365,12 @@ body.x-lock{overflow:hidden}
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Yams</text></svg>
       <div class="cap"><b>Yams</b><span>1 à 4 joueurs · 20 à 30 min · dès 7 ans</span></div>
     </a>
+    <a class="box bqv" href="#421">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Trois dés montrant 4, 2 et 1 sur un tapis vert, avec des jetons rouges"><rect width="300" height="190" fill="#1d5c45"/><ellipse cx="150" cy="150" rx="140" ry="50" fill="#174d3a"/>
+        <g transform="translate(62 124) rotate(-12)"><rect x="-24" y="-24" width="48" height="48" rx="10" fill="#fffdf7" stroke="#0003" stroke-width="2"/><circle cx="-11" cy="-11" r="5" fill="#1a1a22"/><circle cx="11" cy="-11" r="5" fill="#1a1a22"/><circle cx="-11" cy="11" r="5" fill="#1a1a22"/><circle cx="11" cy="11" r="5" fill="#1a1a22"/></g><g transform="translate(122 132) rotate(8)"><rect x="-24" y="-24" width="48" height="48" rx="10" fill="#fffdf7" stroke="#0003" stroke-width="2"/><circle cx="-11" cy="-11" r="5" fill="#1a1a22"/><circle cx="11" cy="11" r="5" fill="#1a1a22"/></g><g transform="translate(178 118) rotate(-6)"><rect x="-24" y="-24" width="48" height="48" rx="10" fill="#fffdf7" stroke="#0003" stroke-width="2"/><circle cx="0" cy="0" r="8" fill="#c1121f"/></g><ellipse cx="236" cy="168" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="236" cy="162" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="236" cy="156" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="236" cy="150" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="262" cy="170" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="262" cy="164" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="212" cy="172" rx="13" ry="5" fill="#c1121f" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">421</text></svg>
+      <div class="cap"><b>421</b><span>2 à 8 joueurs · 15 à 30 min · dès 8 ans</span></div>
+    </a>
     </div></section>
     <section class="cat"><h2>Jeux de lettres</h2><div class="row">
     <a class="box blt" href="#anagrammes">
@@ -576,6 +582,7 @@ body.x-lock{overflow:hidden}
           <tr><td><a href="#mahjong">Mahjong solitaire</a></td><td>Casse-tête, tuiles</td><td class="n">1</td><td class="n">5 à 30 min</td></tr>
           <tr><td><a href="#mastermind">Mastermind</a></td><td>Déduction, code secret</td><td class="n">1 ou 2</td><td class="n">15 min</td></tr>
           <tr><td><a href="#yams">Yams</a></td><td>Dés, combinaisons</td><td class="n">1 à 4</td><td class="n">25 min</td></tr>
+          <tr><td><a href="#421">421</a></td><td>Dés, jeu de café, jetons</td><td class="n">2 à 8</td><td class="n">15 à 30 min</td></tr>
           <tr><td><a href="#sudoku">Sudoku</a></td><td>Casse-tête, logique</td><td class="n">1</td><td class="n">5 à 45 min</td></tr>
           <tr><td><a href="#sixquiprend">6 qui prend !</a></td><td>Ambiance, cartes numérotées</td><td class="n">2 à 10</td><td class="n">45 min</td></tr>
           <tr><td><a href="#dixit">Dixit</a></td><td>Ambiance, imagination</td><td class="n">3 à 6</td><td class="n">30 min</td></tr>
@@ -1879,6 +1886,67 @@ body.x-lock{overflow:hidden}
     </div>
   </div></div>
 </div>
+<!-- ============ 421 ============ -->
+<div class="view" id="v-421" hidden>
+  <header class="band lid lqv"><div class="wrap">
+    <div><h1>421</h1><p>Trois dés, vingt et un jetons et un seul but : s’en débarrasser. Le jeu de dés des comptoirs de café, où l’on se passe les jetons à coups de 421, de brelans et de nénettes.</p></div>
+    <ul class="tags"><li>2 à 8 joueurs</li><li>dès 8 ans</li><li>15 à 30 min</li><li>Dés, jeu de café, jetons</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="qv-app"></div>
+    <p class="note" style="margin-top:14px">Contre un à sept ordinateurs, ou de 2 à 8 joueurs sur le même écran en se passant l’appareil. Barème classique : 421 à 10 jetons, trois as à 7, suites à 2.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Le 421 est le grand classique des jeux de dés de bistrot en France. On le joue sur une piste de feutre, avec un gobelet en cuir, souvent pour savoir qui paiera la tournée. Il tire son nom de sa meilleure combinaison : un 4, un 2 et un 1.</p>
+        <p>La partie se joue en deux temps. Pendant la <b>charge</b>, on distribue les 21 jetons du pot en fonction des lancers. Pendant la <b>décharge</b>, chacun cherche à se débarrasser des siens en battant les autres. Celui qui finit avec tous les jetons a perdu.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>3 dés à six faces, un gobelet et, si possible, une piste de feutre.</li>
+          <li>21 jetons (allumettes, pièces ou bâtonnets font l’affaire).</li>
+        </ul></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>Barème</b> : selon les régions, le 421 vaut 8 jetons au lieu de 10, et les trois as 7 ou 10.</li>
+          <li><b>Nénette</b> : celui qui finit la manche avec une nénette (2-2-1) prend 2 jetons de plus.</li>
+          <li><b>Dé retourné</b> : avec deux 6 sur la piste, on peut retourner l’un d’eux en as (le 1 est sur la face opposée), au lieu de relancer.</li>
+          <li><b>Partie en deux manches</b> : le perdant de la première décharge marque une « fiche » ; il faut perdre deux fois pour payer.</li>
+          <li><b>Charge à plusieurs lancers</b> : certains jouent aussi la charge en trois lancers, comme la décharge.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>La charge</h3>
+        <ol>
+          <li>Les 21 jetons sont au pot. Chacun à son tour lance les trois dés <b>une seule fois</b>.</li>
+          <li>Le joueur qui a fait le plus petit coup prend au pot autant de jetons que vaut le meilleur coup du tour (voir le barème).</li>
+          <li>On recommence, le perdant du tour lançant le premier, jusqu’à ce que le pot soit vide. Ceux qui n’ont pris aucun jeton sortent : ils ont gagné.</li>
+        </ol>
+        <h3>La décharge</h3>
+        <ol>
+          <li>Le perdant du tour précédent mène : il lance jusqu’à trois fois, en gardant de côté les dés qui lui plaisent. Le nombre de lancers qu’il a utilisés devient le maximum pour les autres.</li>
+          <li>Le joueur qui a fait le meilleur coup donne au plus faible autant de ses jetons que vaut sa combinaison (ou tout ce qui lui reste).</li>
+          <li>Un joueur qui n’a plus de jeton sort. Le dernier à qui il reste les 21 jetons a perdu.</li>
+          <li>Égalité pour la plus petite place : les ex aequo « barrent », un lancer chacun, et le plus faible prend les jetons.</li>
+        </ol>
+        <h3>Barème, du plus fort au plus faible</h3>
+        <div style="overflow-x:auto"><table><tbody>
+          <tr><td>421</td><td>Un 4, un 2 et un as</td><td class="n">10 jetons</td></tr>
+          <tr><td>Trois as</td><td>1-1-1</td><td class="n">7 jetons</td></tr>
+          <tr><td>Deux as et un 6</td><td>6-1-1, puis le brelan de 6</td><td class="n">6 jetons</td></tr>
+          <tr><td>Deux as et un 5</td><td>5-1-1, puis le brelan de 5</td><td class="n">5 jetons</td></tr>
+          <tr><td>Deux as et un 4</td><td>4-1-1, puis le brelan de 4</td><td class="n">4 jetons</td></tr>
+          <tr><td>Deux as et un 3</td><td>3-1-1, puis le brelan de 3</td><td class="n">3 jetons</td></tr>
+          <tr><td>Deux as et un 2</td><td>2-1-1, puis le brelan de 2</td><td class="n">2 jetons</td></tr>
+          <tr><td>Suites</td><td>6-5-4, 5-4-3, 4-3-2, 3-2-1</td><td class="n">2 jetons</td></tr>
+          <tr><td>Autres coups</td><td>du plus haut (6-6-5) au plus bas</td><td class="n">1 jeton</td></tr>
+          <tr><td>Nénette</td><td>2-2-1, le plus petit coup du jeu</td><td class="n">1 jeton</td></tr>
+        </tbody></table></div>
+        <p><b>Conseil :</b> en menant la décharge, s’arrêter tôt sur un bon coup prive les autres de relances. Quand on suit, il suffit souvent de ne pas être le plus faible : inutile de courir après le 421.</p></section>
+    </div>
+  </div></div>
+</div>
 <!-- ============ QUI EST-CE ? ============ -->
 <div class="view" id="v-quiestce" hidden>
   <header class="band lid ltq"><div class="wrap">
@@ -2765,6 +2833,7 @@ body.x-lock{overflow:hidden}
 <script src="memeidee.js"></script>
 <script src="sudoku.js"></script>
 <script src="yams.js"></script>
+<script src="quatrevingtun.js"></script>
 <script src="backgammon.js"></script>
 <script src="awale.js"></script>
 <script src="echecs.js"></script>
@@ -2783,7 +2852,7 @@ body.x-lock{overflow:hidden}
 <script src="taupes.js"></script>
 <script>
 {
-  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames'];
+  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','421','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames'];
   const show=()=>{
     let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';
