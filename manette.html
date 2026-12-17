@@ -118,7 +118,12 @@ const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v
 $('e-ok').onclick=async()=>{
   if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
   $('e-err').textContent='Connexion…';
-  try{entrer(await Salon.rejoindre($('e-code').value,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+  try{
+    const info=await Salon.rejoindre($('e-code').value,nom());
+    if(info.jeu==='scrabble'){location.href='manette-croisemots.html#'+info.code;return;}
+    if(info.jeu!==JEU)throw new Error('Ce code correspond à un autre jeu de la Ludothèque.');
+    entrer(info);
+  }catch(e){$('e-err').textContent=e.message;}
 };
 $('e-creer').onclick=async()=>{
   if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
