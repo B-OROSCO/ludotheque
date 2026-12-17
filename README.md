@@ -88,6 +88,12 @@ python3 serveur-local.py
 - `salon.js` : liaison avec le relais (`api/salle.php` ou `serveur-local.py`, salles jusqu'à 16 places), QR code sans bibliothèque, navigation à la télécommande, écran maintenu allumé.
 - `taupes-regles.js` : mots, tirage et règles des Taupes, partagés par `taupes.js`, la télé et les téléphones. L'état de la partie se déduit du journal des coups : chaque appareil le rejoue et arrive au même résultat.
 
+## À la télé, avec les téléphones (Croisemots)
+
+- `tv-croisemots.html` : la télé affiche le plateau en grand (colonnes A à O, lignes 1 à 15), les scores, le dernier mot posé avec ses points, le sac et le journal. Avant la partie, elle montre le QR code et la table, et règle à la télécommande 0 à 3 adversaires ordinateur (débutant, moyen, fort). C'est la télé qui fait jouer l'ordinateur ; si elle ne répond plus, le premier joueur prend le relais. Aussi ouvrable depuis `tv.html` (« Jouer à Croisemots »).
+- `manette-croisemots.html` : le chevalet de chaque joueur, secret. On touche la case de départ (deux fois pour écrire vers le bas) puis on écrit le mot au clavier, lettres déjà posées comprises ; un joker remplace automatiquement une lettre qu'on n'a pas. On peut aussi toucher une lettre puis une case. Le mot est vérifié dans le dictionnaire sur le téléphone avant l'envoi. 2 à 4 joueurs (humains + ordinateur) ; les autres peuvent « regarder sans jouer ».
+- `croisemots-regles.js` : matériel, calcul des points, ordinateur et règles de la partie au salon, partagés avec `croisemots.js`. Chaque coup porte son numéro (`n`) : un coup en retard ou en double est ignoré partout.
+
 ## Parties en différé (comptes de joueurs)
 
 Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes parties** dans le bandeau. On lance ensuite une partie contre un joueur inscrit (par son nom) ou une partie **ouverte** (lien à envoyer, ou visible par tous dans « Parties ouvertes »). Chacun joue son coup quand il veut : la partie est gardée sur le serveur, la page « Mes parties » montre à qui c'est le tour, et une pastille rouge sur le bouton du bandeau compte les parties où c'est à vous. Dans le jeu, le mode s'appelle **« En différé, avec mon compte »** ; une partie s'ouvre aussi par son lien `#quarto/d<id>` ou `#echecs/d<id>`.

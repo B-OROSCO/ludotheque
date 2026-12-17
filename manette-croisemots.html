@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16131f">
+<title>Croisemots · mon chevalet</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone-chevalet de Croisemots : chacun y voit ses sept lettres en secret et y écrit son mot.
+   La télé (tv-croisemots.html), si elle est là, montre le plateau en grand à tout le salon. */
+:root{--fond:#16131f;--fond2:#231e31;--ink:#f4efe6;--mut:#b9b2c6;--or:#ffb703;
+  --bd:#1f4d4a;--cs:#e9e2cc;--l2:#a8d8c8;--l3:#3f9a86;--m2:#f4c08a;--m3:#d9653b;--tu:#fbeec9;--tk:#3a2a12}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(10px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 14px;background:#3a3350;color:var(--ink);font-weight:800;cursor:pointer}
+button.pri{background:var(--or);color:#2a1d00}
+button.on{background:var(--l3);color:#fff}
+button:disabled{opacity:.4}
+input{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#1a1622;font-weight:800}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ff8f7d;min-height:1.3em;margin:8px 0}
+.boite{max-width:560px;margin:0 auto}
+/* entrée */
+#entree h1{font-size:34px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#entree input{width:100%}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:12px}.ligne>*{flex:1}
+.ou{text-align:center;color:var(--mut);margin:18px 0 6px}
+.astuce{font-size:13px;color:var(--mut);margin:8px 0 0;font-weight:400}
+/* salle */
+.tete{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;font-size:14px;color:var(--mut)}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:#3a3350;color:#fff}
+.tete .etat{color:#ff8f7d}
+.statut{background:var(--fond2);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.statut .gros{font:800 24px/1.1 "Baloo 2",sans-serif}
+.liste{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.liste li{display:flex;gap:8px;align-items:center}
+.liste li::before{content:"";width:16px;height:16px;border-radius:4px;background:var(--tu)}
+.liste li.ia::before{background:var(--l3)}
+.reglage{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.reglage span{color:var(--mut);font-weight:400;min-width:96px}
+.reglage button{padding:8px 12px;font-size:14px}
+/* partie */
+.scores{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
+.scores div{flex:1 0 auto;border-radius:10px;padding:5px 9px;background:#ffffff10;display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:14px}
+.scores b{font:800 20px/1 "Baloo 2",sans-serif}
+.scores .on{background:#ffb70330;box-shadow:inset 0 -3px 0 var(--or)}
+.scores .moi{color:var(--or)}
+.plateau{container-type:inline-size;display:grid;grid-template-columns:repeat(15,1fr);gap:1.5px;background:var(--bd);padding:3px;border-radius:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.k{aspect-ratio:1;background:var(--cs);border-radius:2px;display:grid;place-items:center;position:relative;font:800 2cqw/1 Nunito,sans-serif;color:#0008;overflow:hidden}
+.k.l2{background:var(--l2)}.k.l3{background:var(--l3);color:#fffd}.k.m2{background:var(--m2)}.k.m3{background:var(--m3);color:#fffd}
+.k.ctr{background:var(--m2)}.k.ctr::before{content:"✦";font-size:4cqw;color:#a0461f}
+.k.cur{outline:2px solid var(--or);outline-offset:-2px;z-index:1}
+.k.cur::after{content:attr(data-dir);position:absolute;right:0;bottom:-1px;font-size:3cqw;color:#a0461f;font-weight:800}
+.k .t{position:absolute;inset:0;border-radius:2px;background:var(--tu);color:var(--tk);display:grid;place-items:center;font:800 4.6cqw/1 "Baloo 2",sans-serif}
+.k .t i{position:absolute;right:6%;bottom:2%;font:800 1.7cqw/1 Nunito,sans-serif;font-style:normal}
+.k .t.j{color:#b23a1d}
+.k .t.neuf{background:#fff3b5}
+.k .t.pend{background:#ffe27a;box-shadow:inset 0 0 0 2px #e0a800}
+.saisie{display:flex;gap:6px;margin:8px 0 0;align-items:center}
+.saisie .ou-case{font:800 18px/1 "Baloo 2",sans-serif;min-width:58px;text-align:center;padding:10px 6px;border-radius:10px;background:#ffffff12}
+.saisie input{flex:1;text-transform:uppercase;letter-spacing:2px;font-size:18px;padding:10px 12px}
+.saisie button{padding:10px 12px}
+.prev{min-height:22px;text-align:center;margin:6px 0 0;font-size:15px}
+.prev.bad{color:#ff8f7d}
+.chev{display:flex;gap:5px;justify-content:center;margin:8px 0 0;padding:7px;background:#7a5230;border-radius:12px;min-height:60px}
+.chev .t{width:min(13%,54px);aspect-ratio:1;border:0;padding:0;border-radius:7px;background:var(--tu);color:var(--tk);position:relative;display:grid;place-items:center;
+  font:800 min(8vw,32px)/1 "Baloo 2",sans-serif;box-shadow:inset 0 -3px 0 #0002,0 2px 0 #0004}
+.chev .t i{position:absolute;right:7%;bottom:3%;font:800 .36em/1 Nunito,sans-serif;font-style:normal}
+.chev .t.j{color:#b23a1d}
+.chev .t.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--or)}
+.chev .t.mark{background:#f6b0a0;transform:translateY(-6px)}
+.chev .t.vide{visibility:hidden}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.act button{flex:1 1 auto;padding:11px 10px;font-size:15px}
+.journal{list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:var(--mut);font-weight:400}
+.journal li{padding:3px 0;border-bottom:1px dashed #ffffff18}
+.pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pied button{flex:1;font-size:14px;padding:10px}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:9}
+.ov .box{background:var(--fond2);border-radius:16px;padding:16px;max-width:420px;width:100%;text-align:center}
+.jok{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}
+.jok button{padding:8px 0;font:800 20px/1 "Baloo 2",sans-serif;background:var(--tu);color:var(--tk)}
+</style>
+</head>
+<body>
+<div class="boite">
+
+<section id="entree">
+  <h1>Croisemots</h1>
+  <p class="mut">Votre téléphone devient votre chevalet : vos sept lettres y restent secrètes et vous y écrivez vos mots. La télé montre le plateau et les scores à tout le monde.</p>
+  <label for="e-code">Code de la partie (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="ou">Pas encore de partie ?</p>
+  <div class="ligne"><button id="e-creer">Créer une partie depuis ce téléphone</button></div>
+  <p class="astuce">La télé pourra ensuite l’afficher avec « Afficher une partie en cours » et son code. Sans télé, la partie se joue aussi sur les téléphones seuls.</p>
+</section>
+
+<section id="salle" hidden>
+  <div class="tete"><span>Partie</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-salon"></div>
+  <div id="s-partie" hidden>
+    <div class="scores" id="p-scores"></div>
+    <div class="statut" id="p-statut"></div>
+    <div class="plateau" id="p-plateau" role="grid" aria-label="Plateau"></div>
+    <div class="saisie" id="p-saisie" hidden>
+      <span class="ou-case" id="p-case"></span>
+      <input id="p-mot" maxlength="15" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Votre mot">
+      <button id="p-sens" aria-label="Changer de sens">→</button>
+    </div>
+    <p class="prev" id="p-prev" aria-live="polite"></p>
+    <div class="chev" id="p-chev" aria-label="Mon chevalet"></div>
+    <div class="act" id="p-act"></div>
+    <ul class="journal" id="p-journal"></ul>
+  </div>
+  <div class="pied" id="s-pied"></div>
+</section>
+
+</div>
+<div class="ov" id="ov" hidden><div class="box" id="ov-box"></div></div>
+<script src="mots.js"></script>
+<script src="croisemots-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const R=window.CroisemotsRegles,{esc}=Salon,$=id=>document.getElementById(id),N=R.N;
+const JEU='scrabble';
+let lien=null,S=null,moi=-1,prevu=false,D=null,dernierTour=null;
+/* le coup en préparation, propre à ce téléphone */
+let pose=[],sel=null,cur=null,echange=null,ordre=null,ordreCle='',vuN=-1;
+Mots.charger().then(d=>{D=d;plus();}).catch(()=>{});
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  try{
+    const info=await Salon.rejoindre($('e-code').value,nom());
+    if(info.jeu==='codenames'){location.href='manette.html#'+info.code;return;}
+    if(info.jeu!==JEU)throw new Error('Ce code correspond à un autre jeu de la Ludothèque.');
+    entrer(info);
+  }catch(e){$('e-err').textContent=e.message;}
+};
+$('e-creer').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
+  $('e-err').textContent='Création…';
+  try{entrer(await Salon.creer(JEU,nom()));}catch(e){$('e-err').textContent=e.reseau?'Pas de serveur de parties joignable : ouvrez le site publié, ou celui de serveur-local.py.':e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+if(codeLien&&Salon.store.get('salle-'+codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=R.salonVide();moi=info.place;dernierTour=null;vider();
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  lien=Salon.suivre(info,{coup(d,p){R.appliquer(S,d,p);plus();},etat(ok,msg){$('s-etat').textContent=msg;}});
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const jeu=()=>S&&S.phase==='jeu'?S.G:null;
+const maPlace=G=>G?G.j.findIndex(x=>x.type==='h'&&x.place===moi):-1;
+const aMoi=G=>G&&!G.fini&&G.j[G.tour].type==='h'&&G.j[G.tour].place===moi;
+function vider(){pose=[];sel=null;echange=null;$('p-mot').value='';}
+function dessiner(){
+  if(!S)return;
+  const G=jeu(),j=S.joueurs[moi]||{};
+  $('s-salon').hidden=!!G;$('s-partie').hidden=!G;
+  const k=maPlace(G);
+  $('s-moi').textContent=moi<0?'spectateur':G?(k>=0?'Joueur':'Spectateur'):j.regarde?'Spectateur':(j.nom||'');
+  if(G)partie(G);else salon();
+  const pied=`<button data-a="quitter">Quitter</button>`;
+  if($('s-pied').innerHTML!==pied)$('s-pied').innerHTML=pied;
+  ordinateur();
+}
+function salon(){
+  const j=S.joueurs[moi]||{},m=R.manque(S),as=R.assis(S);
+  const ias=Array.from({length:S.ia},(_,k)=>S.ia===1?'L’ordinateur':['Ordinateur','Ordinateur 2','Ordinateur 3'][k]);
+  const tele=S.joueurs.some(x=>x&&x.ecran);
+  const h=moi<0?'<div class="statut">La partie est complète : ce téléphone la suit sans jouer.</div>':
+   `<div class="statut">${j.regarde?'<b>Vous regardez la partie.</b>':'<b>Vous êtes à la table.</b> Vos lettres apparaîtront ici dès le lancement.'}
+      <ul class="liste">${as.map(x=>`<li>${esc(x.nom)}${x.p===moi?' (vous)':''}</li>`).join('')}${ias.map(n=>`<li class="ia">${n}</li>`).join('')}</ul></div>
+    <div class="ligne"><button data-a="regarde">${j.regarde?'Je joue finalement':'Je regarde sans jouer'}</button></div>
+    <div class="reglage"><span>Ordinateur</span>${[0,1,2,3].map(n=>`<button data-ia="${n}" class="${S.ia===n?'on':''}">${n||'aucun'}</button>`).join('')}</div>
+    ${S.ia?`<div class="reglage"><span>Niveau</span>${[[1,'débutant'],[2,'moyen'],[3,'fort']].map(([n,t])=>`<button data-niv="${n}" class="${S.niv===n?'on':''}">${t}</button>`).join('')}</div>`:''}
+    <p class="mut">${m||'Tout le monde est prêt !'}</p>
+    <div class="ligne"><button class="pri" data-a="lancer"${m?' disabled':''}>Lancer la partie</button></div>
+    <p class="astuce">${tele?'La télé est connectée : le plateau s’y affiche.':'Pas de télé ? Sur la télé (ou une tablette), ouvrez la Ludothèque « à la télé », Croisemots, puis « Afficher une partie en cours » avec le code '+esc(lien.code)+'.'}</p>`;
+  if($('s-salon').dataset.h!==h){$('s-salon').innerHTML=h;$('s-salon').dataset.h=h;}
+}
+
+/* ---------- partie ---------- */
+function partie(G){
+  const k=maPlace(G),mien=aMoi(G);
+  if(G.seed+':'+G.n!==vuN){vuN=G.seed+':'+G.n;vider();if(!mien)cur=null;}
+  if(!mien){pose=[];echange=null;sel=null;}
+  // vibration quand mon tour arrive
+  const t=G.seed+':'+G.tour+':'+G.n;
+  if(mien&&dernierTour!==null&&dernierTour!==t&&navigator.vibrate)navigator.vibrate(120);
+  dernierTour=mien?t:'';
+  $('p-scores').innerHTML=G.j.map((x,n)=>`<div class="${!G.fini&&n===G.tour?'on':''}${n===k?' moi':''}">${esc(x.nom)}<b>${x.score}</b></div>`).join('');
+  const J=G.j[G.tour];
+  let st;
+  if(G.fini){const best=Math.max(...G.j.map(x=>x.score)),w=G.j.filter(x=>x.score===best);st=`<div class="gros">${w.length>1?'Égalité !':esc(w[0].nom)+' gagne !'}</div><div class="mut">${esc(G.log[0]||'')}</div>`;}
+  else if(mien)st=`<div class="gros">À vous !</div><div class="mut">Touchez la case de départ puis écrivez votre mot (touchez-la encore pour écrire vers le bas). Ou touchez une lettre puis une case.</div>`;
+  else st=`<div>${J.type==='ia'?esc(J.nom)+' réfléchit…':'Au tour de <b>'+esc(J.nom)+'</b>.'}</div>${G.log[0]?`<div class="mut">${esc(G.log[0])}</div>`:''}`;
+  $('p-statut').innerHTML=st+(k<0&&!G.fini?'<div class="mut">Vous suivez la partie sans jouer.</div>':'')+`<div class="mut">Sac : ${G.sac.length} lettre${G.sac.length>1?'s':''}</div>`;
+  /* plateau */
+  const P=$('p-plateau');
+  if(!P.childElementCount){let h='';for(let i=0;i<N*N;i++)h+=`<div class="k ${R.PREM[i]}" data-i="${i}">${R.ETIQ[R.PREM[i]]||''}</div>`;P.innerHTML=h;}
+  const pm=new Map(pose.map(x=>[x.i,x]));
+  for(let i=0;i<N*N;i++){
+    const c=P.children[i],tb=G.b[i],tp=pm.get(i),tt=tb||tp;
+    const h=tt?`<span class="t${tt.j?' j':''}${tp?' pend':G.neuf.includes(i)?' neuf':''}">${tt.l}${tt.j?'':`<i>${R.VAL[tt.l]}</i>`}</span>`:(R.ETIQ[R.PREM[i]]||'');
+    if(c._h!==h){c.innerHTML=h;c._h=h;}
+    const on=!!(mien&&cur&&cur.i===i);c.classList.toggle('cur',on);if(on)c.dataset.dir=cur.d;
+  }
+  /* saisie au clavier */
+  $('p-saisie').hidden=!(mien&&cur&&!echange);
+  if(cur){$('p-case').textContent=R.nomCase(cur.i)+' '+cur.d;$('p-sens').textContent=cur.d==='→'?'↓':'→';}
+  /* aperçu */
+  const pv=$('p-prev');
+  if(mien&&pose.length){const e=R.evaluer(G.b,pose,D);pv.textContent=e.err?e.err:e.mots.map(m=>m.m+' '+m.p).join(' + ')+(e.bonus?' + 50':'')+' = '+e.total+' points';pv.className='prev'+(e.err?' bad':'');}
+  else if(mien&&echange){pv.textContent='Touchez les lettres à rendre au sac ('+echange.size+').';pv.className='prev';}
+  else if(pv.className!=='prev bad'||!mien){pv.textContent='';pv.className='prev';}
+  /* chevalet */
+  const C=$('p-chev');
+  if(k<0){C.hidden=true;}
+  else{
+    C.hidden=false;
+    const ch=G.j[k].chev,cle=ch.join('');
+    if(ordreCle!==cle||!ordre||ordre.length!==ch.length){ordre=ch.map((_,n)=>n);ordreCle=cle;}
+    const h=ordre.map(n=>{const l=ch[n],u=pose.some(x=>x.k===n);
+      return `<button class="t${l==='?'?' j':''}${u?' vide':''}${sel===n?' sel':''}${echange&&echange.has(n)?' mark':''}" data-k="${n}" aria-label="${l==='?'?'Joker':'Lettre '+l}">${l==='?'?'':l}${l==='?'?'':`<i>${R.VAL[l]}</i>`}</button>`;}).join('');
+    if(C._h!==h){C.innerHTML=h;C._h=h;}
+  }
+  /* boutons */
+  let a='';
+  if(G.fini)a=`<button class="pri" data-a="lancer">Rejouer</button><button data-a="salon">Changer les joueurs</button>`;
+  else if(mien&&echange)a=`<button class="pri" data-a="ech-ok"${echange.size?'':' disabled'}>Échanger ${echange.size||''}</button><button data-a="ech-non">Annuler</button>`;
+  else if(mien)a=`<button class="pri" data-a="valider"${pose.length?'':' disabled'}>Valider</button><button data-a="effacer"${pose.length?'':' disabled'}>Effacer</button><button data-a="melanger">Mélanger</button><button data-a="echanger"${G.sac.length>=7?'':' disabled'}>Échanger</button><button data-a="passer">Passer</button>`;
+  else if(k>=0)a=`<button data-a="melanger">Mélanger mes lettres</button>`;
+  if($('p-act').innerHTML!==a)$('p-act').innerHTML=a;
+  const jl=G.log.slice(0,6).map(l=>`<li>${esc(l)}</li>`).join('');
+  if($('p-journal').innerHTML!==jl)$('p-journal').innerHTML=jl;
+}
+
+/* le mot écrit au clavier devient des lettres posées à partir de la case choisie ;
+   les lettres déjà sur le plateau s'écrivent aussi et sont gardées telles quelles ; un joker remplace une lettre qu'on n'a pas */
+function depuisMot(){
+  const G=jeu(),k=maPlace(G);if(!G||k<0||!cur)return;
+  const mot=Mots.forme($('p-mot').value),ch=G.j[k].chev,pris=new Set();
+  pose=[];
+  const dr=cur.d==='→'?0:1,dc=1-dr;let r=cur.i/N|0,c=cur.i%N,err='';
+  for(const l of mot){
+    if(r>=N||c>=N){err='Le mot dépasse du plateau.';break;}
+    const i=r*N+c,b=G.b[i];
+    if(b){if(b.l!==l){err='La case '+R.nomCase(i)+' porte déjà un '+b.l+'.';break;}}
+    else{
+      let n=ch.findIndex((x,m)=>x===l&&!pris.has(m)),j=false;
+      if(n<0){n=ch.findIndex((x,m)=>x==='?'&&!pris.has(m));j=true;}
+      if(n<0){err='Vous n’avez pas de '+l+'.';break;}
+      pris.add(n);pose.push({i,k:n,l,j});
+    }
+    r+=dr;c+=dc;
+  }
+  dessiner();
+  if(err){$('p-prev').textContent=err;$('p-prev').className='prev bad';}
+}
+$('p-mot').addEventListener('input',depuisMot);
+$('p-mot').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();valider();}});
+$('p-sens').onclick=()=>{if(!cur)return;cur={i:cur.i,d:cur.d==='→'?'↓':'→'};depuisMot();$('p-mot').focus();};
+
+$('p-plateau').addEventListener('click',e=>{
+  const c=e.target.closest('.k');const G=jeu();if(!c||!aMoi(G)||echange)return;
+  const i=+c.dataset.i;
+  if(sel!=null){if(!G.b[i]&&!pose.some(x=>x.i===i))poserTuile(sel,i);return;}
+  const p=pose.findIndex(x=>x.i===i);
+  if(p>=0&&!$('p-mot').value){pose.splice(p,1);dessiner();return;}
+  if(cur&&cur.i===i)cur={i,d:cur.d==='→'?'↓':'→'};else cur={i,d:'→'};
+  if($('p-mot').value)depuisMot();else{pose=[];dessiner();}
+  $('p-mot').focus({preventScroll:true});
+});
+function poserTuile(n,i,lettre){
+  const G=jeu(),ch=G.j[maPlace(G)].chev;
+  if(ch[n]==='?'&&!lettre){
+    $('ov-box').innerHTML=`<h3>Le joker vaut quelle lettre ?</h3><div class="jok">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>`<button data-l="${l}">${l}</button>`).join('')}</div><button data-l="">Annuler</button>`;
+    $('ov').hidden=false;
+    $('ov-box').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ov').hidden=true;if(b.dataset.l)poserTuile(n,i,b.dataset.l);};
+    return;
+  }
+  if($('p-mot').value){$('p-mot').value='';}
+  pose.push({i,k:n,l:ch[n]==='?'?lettre:ch[n],j:ch[n]==='?'});sel=null;dessiner();
+}
+$('p-chev').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');const G=jeu();if(!b||!G)return;
+  const n=+b.dataset.k;
+  if(!aMoi(G))return;
+  if(echange){echange.has(n)?echange.delete(n):echange.add(n);dessiner();return;}
+  if(b.classList.contains('vide'))return;
+  sel=sel===n?null:n;dessiner();
+});
+function valider(){
+  const G=jeu();if(!aMoi(G)||!pose.length)return;
+  if(!D){$('p-prev').textContent='Le dictionnaire se charge, un instant…';$('p-prev').className='prev bad';return;}
+  const e=R.evaluer(G.b,pose,D);
+  if(e.err){$('p-prev').textContent=e.err;$('p-prev').className='prev bad';return;}
+  envoyer({t:'pose',n:G.n,p:pose.map(x=>[x.i,x.l,x.j?1:0])});
+  vider();cur=null;$('p-mot').blur();dessiner();$('p-prev').textContent='Envoyé…';
+}
+
+/* ---------- l'ordinateur : joué par la télé ; si elle ne répond plus, par le premier joueur ---------- */
+let iaCle=null,iaMinuteur=null;
+function ordinateur(){
+  const G=jeu();
+  const doit=G&&!G.fini&&G.j[G.tour].type==='ia'&&moi>=0;
+  const cle=doit?G.seed+':'+G.n:null;
+  if(cle===iaCle)return;
+  iaCle=cle;clearTimeout(iaMinuteur);
+  if(!doit)return;
+  const pilote=R.pilote(S)===moi,secours=G.j.find(x=>x.type==='h');
+  if(!pilote&&!(secours&&secours.place===moi))return;
+  iaMinuteur=setTimeout(()=>{
+    const H=jeu();if(!H||H!==G||G.fini||G.seed+':'+G.n!==cle||!D)return;
+    envoyer(R.coupIA(G,D));
+  },pilote?900:9000);
+}
+
+/* pour les essais automatiques : l'état vu par ce téléphone */
+window.__croisemots={etat:()=>S,place:()=>moi};
+
+/* ---------- boutons ---------- */
+document.addEventListener('click',e=>{
+  if(!lien||!S)return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ia!=null){envoyer({t:'ia',n:+b.dataset.ia,niv:S.niv});return;}
+  if(b.dataset.niv!=null){envoyer({t:'ia',n:S.ia,niv:+b.dataset.niv});return;}
+  const G=jeu();
+  switch(b.dataset.a){
+    case 'regarde':envoyer({t:'regarde',on:!(S.joueurs[moi]||{}).regarde});break;
+    case 'lancer':envoyer({t:'lancer',g:1+Math.floor(Math.random()*2147483000)});break;
+    case 'salon':envoyer({t:'salon'});break;
+    case 'valider':valider();break;
+    case 'effacer':vider();dessiner();break;
+    case 'melanger':if(ordre){for(let i=ordre.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ordre[i],ordre[j]]=[ordre[j],ordre[i]];}}dessiner();break;
+    case 'echanger':vider();cur=null;echange=new Set();dessiner();break;
+    case 'ech-non':echange=null;dessiner();break;
+    case 'ech-ok':{const ch=G.j[maPlace(G)].chev;envoyer({t:'ech',n:G.n,l:[...echange].map(n=>ch[n]).join('')});echange=null;dessiner();break;}
+    case 'passer':if(confirm('Passer votre tour ?')){vider();cur=null;envoyer({t:'passe',n:G.n});}break;
+    case 'quitter':
+      lien.fermer();lien=null;S=null;Salon.eveil(false);vider();cur=null;$('p-plateau').innerHTML='';
+      $('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}break;
+  }
+});
+}
+</script>
+</body>
+</html>
