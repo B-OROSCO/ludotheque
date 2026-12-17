@@ -39,6 +39,7 @@ button:disabled{opacity:.4;cursor:default}
 .jeu .taupes i{width:5vh;height:3.4vh;border-radius:.8vh;background:var(--r)}.jeu .taupes i:nth-child(2){background:var(--b)}.jeu .taupes i:nth-child(3){background:var(--n)}.jeu .taupes i:nth-child(4){background:var(--x);box-shadow:inset 0 0 0 .3vh #fff3}
 .jeu .croise{display:flex;gap:.8vh;margin-bottom:1.6vh}
 .jeu .croise i{width:4.4vh;height:4.4vh;border-radius:.7vh;background:#fbeec9;color:#3a2a12;display:grid;place-items:center;font:800 3vh/1 "Baloo 2",sans-serif;font-style:normal}
+.jeu .lames{display:flex;gap:1vh;margin-bottom:1.6vh}.jeu .lames i{width:8vh;height:.8vh;margin:1.3vh 0;border-radius:99px;background:#e63946;transform:rotate(-14deg)}.jeu .lames i+i{background:#2bb673;transform:rotate(14deg)}
 .actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
 .aide{max-width:120vh;color:var(--mut);font-size:2.2vh;margin:1vh auto 0}
 .err{color:#ff8f7d;min-height:3vh}
@@ -153,6 +154,13 @@ button.c:disabled{opacity:1;cursor:default}
       <p>2 à 4 joueurs · 45 min</p>
       <button id="b-croisemots">Jouer à Croisemots</button>
     </div>
+    <div class="jeu">
+      <div class="lames"><i></i><i></i></div>
+      <h2>Estoc</h2>
+      <p>Un duel d’escrime à deux : la télé montre la piste, on joue à la télécommande contre l’ordinateur ou à deux, ou chaque tireur prépare sa phrase sur son téléphone.</p>
+      <p>1 ou 2 joueurs · 10 min</p>
+      <button id="b-estoc">Jouer à Estoc</button>
+    </div>
   </div>
   <div class="actions">
     <button id="b-reprendre" hidden></button>
@@ -201,6 +209,7 @@ $('b-nouvelle').onclick=async()=>{
 $('b-reprendre').onclick=()=>ouvrir(derniere.code,'err-accueil');
 $('b-croisemots').onclick=()=>{location.href='tv-croisemots.html';};
 $('b-piments').onclick=()=>{location.href='tv-piments.html#nouvelle';};
+$('b-estoc').onclick=()=>{location.href='estoc-tv.html';};
 $('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
 
 /* ---------- saisie du code ---------- */
@@ -219,7 +228,7 @@ document.addEventListener('keydown',e=>{
 });
 majSaisie();
 
-const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html'};
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html'};
 async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
 async function ouvrir(code,err){
   $(err).textContent='Recherche de la partie…';

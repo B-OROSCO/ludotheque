@@ -99,7 +99,13 @@ python3 serveur-local.py
 - `tv-piments.html` : la télé montre les quatre rangées, les cartes posées (face cachée, coche verte quand un joueur a choisi), puis les révèle et les range une à une avant de donner les piments ramassés. Dans le salon, à la télécommande : nombre d'ordinateurs et leur niveau, une seule manche ou jusqu'à 66 piments, cartes 1 à joueurs × 10 + 4, et « Un joueur sur la télé » pour quelqu'un sans téléphone (sa main s'affiche sur la télé, OK deux fois pour poser). En cours de partie, « Un joueur est parti » donne sa place à l'ordinateur.
 - `manette-piments.html` : chaque joueur y voit sa main (toucher une carte puis « Poser »), les rangées en petit, et choisit la rangée à ramasser quand sa carte est trop faible. Une partie peut se créer depuis un téléphone ; sans télé, elle se joue entièrement sur les téléphones.
 - `piments-regles.js` : règles du salon (journal des coups rejoué par chaque appareil ; donnes et coups de l'ordinateur tirés d'une graine commune). Jeu `pimentstv` dans le relais, pour ne pas le confondre avec le mode « à distance » de `piments.js`.
-- `tv.html` propose les deux jeux ; un code de 4 lettres tapé sur la mauvaise page (télé ou téléphone) renvoie vers celle du bon jeu.
+- `tv.html` propose les jeux à la télé ; un code de 4 lettres tapé sur la mauvaise page (télé ou téléphone) renvoie vers celle du bon jeu.
+
+## À la télé, avec les téléphones (Estoc)
+
+- `estoc-tv.html` : Estoc sur la télé, piloté aux flèches de la télécommande. Trois façons de jouer : contre l'ordinateur, à deux en se passant la télécommande (l'autre détourne les yeux), ou à deux avec les téléphones (QR code, chaque tireur prépare sa phrase en secret, la télé montre le duel). Accessible depuis `tv.html` (« Jouer à Estoc ») et la fiche Estoc.
+- `estoc-manette.html` : page des téléphones des tireurs (choix du côté Rouge ou Vert, réglages, phrase d'armes). Sans télé, le duel se joue aussi entre deux téléphones.
+- `estoc-regles.js` : règles, ordinateur, dessin de la piste et préparation de la phrase, partagés par `estoc.js`, la télé et les téléphones. Les phrases partent scellées (empreinte) puis se dévoilent quand les deux tireurs sont prêts ; l'état se déduit du journal des coups du relais.
 
 ## Parties en différé (comptes de joueurs)
 
