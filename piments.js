@@ -75,7 +75,11 @@ const css=`
 .view.jeu #sq-app .ctl select,.view.jeu #sq-app .ctl .btn{font-size:13px;padding:4px 10px;min-height:0}
 .view.jeu #sq-app .ctl .chk{font-size:13px}
 .view.jeu #sq-app .sq-main.col .sq-played{margin-top:4px;min-height:0}}
-.bsq{background:#7a1f2b}.lsq{background:#7a1f2b}`;
+.bsq{background:#7a1f2b}.lsq{background:#7a1f2b}
+.sq-tele{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#2a0f14;color:#fbf2ea}
+.sq-tele svg{width:40px;flex:none;color:#ffd23f}.sq-tele p{flex:1 1 300px;margin:0;font-size:15px}
+.sq-tele a.btn{text-decoration:none;display:inline-flex;align-items:center;background:#ffd23f;color:#3a2400}.sq-tele a.btn.alt{background:transparent;color:#fbf2ea}
+.view.jeu .sq-tele{display:none}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 
 /* ---------- règles ---------- */

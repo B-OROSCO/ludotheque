@@ -88,6 +88,13 @@ python3 serveur-local.py
 - `salon.js` : liaison avec le relais (`api/salle.php` ou `serveur-local.py`, salles jusqu'à 16 places), QR code sans bibliothèque, navigation à la télécommande, écran maintenu allumé.
 - `taupes-regles.js` : mots, tirage et règles des Taupes, partagés par `taupes.js`, la télé et les téléphones. L'état de la partie se déduit du journal des coups : chaque appareil le rejoue et arrive au même résultat.
 
+### Piments (6 qui prend !) à la télé
+
+- `tv-piments.html` : la télé montre les quatre rangées, les cartes posées (face cachée, coche verte quand un joueur a choisi), puis les révèle et les range une à une avant de donner les piments ramassés. Dans le salon, à la télécommande : nombre d'ordinateurs et leur niveau, une seule manche ou jusqu'à 66 piments, cartes 1 à joueurs × 10 + 4, et « Un joueur sur la télé » pour quelqu'un sans téléphone (sa main s'affiche sur la télé, OK deux fois pour poser). En cours de partie, « Un joueur est parti » donne sa place à l'ordinateur.
+- `manette-piments.html` : chaque joueur y voit sa main (toucher une carte puis « Poser »), les rangées en petit, et choisit la rangée à ramasser quand sa carte est trop faible. Une partie peut se créer depuis un téléphone ; sans télé, elle se joue entièrement sur les téléphones.
+- `piments-regles.js` : règles du salon (journal des coups rejoué par chaque appareil ; donnes et coups de l'ordinateur tirés d'une graine commune). Jeu `pimentstv` dans le relais, pour ne pas le confondre avec le mode « à distance » de `piments.js`.
+- `tv.html` propose les deux jeux ; un code de 4 lettres tapé sur la mauvaise page (télé ou téléphone) renvoie vers celle du bon jeu.
+
 ## Parties en différé (comptes de joueurs)
 
 Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes parties** dans le bandeau. On lance ensuite une partie contre un joueur inscrit (par son nom) ou une partie **ouverte** (lien à envoyer, ou visible par tous dans « Parties ouvertes »). Chacun joue son coup quand il veut : la partie est gardée sur le serveur, la page « Mes parties » montre à qui c'est le tour, et une pastille rouge sur le bouton du bandeau compte les parties où c'est à vous. Dans le jeu, le mode s'appelle **« En différé, avec mon compte »** ; une partie s'ouvre aussi par son lien `#quarto/d<id>` ou `#echecs/d<id>`.

@@ -118,6 +118,10 @@ const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v
 $('e-ok').onclick=async()=>{
   if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
   $('e-err').textContent='Connexion…';
+  /* code d'une partie d'un autre jeu (Les Taupes, Piments) : sa page de téléphone, avant de prendre une place */
+  const code=$('e-code').value.toUpperCase();
+  try{const r=await Salon.req('suivre',null,'&code='+code+'&depuis=999999'),pg={codenames:'manette.html',pimentstv:'manette-piments.html'}[r.jeu];
+    if(pg&&pg!=='manette.html'){sessionStorage.setItem('ludo-rejoindre',code);location.href=pg+'#'+code;return;}}catch(e){}
   try{entrer(await Salon.rejoindre($('e-code').value,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
 };
 $('e-creer').onclick=async()=>{
@@ -127,7 +131,8 @@ $('e-creer').onclick=async()=>{
 };
 ['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
 /* retour sur une partie déjà rejointe depuis ce téléphone (rechargement) */
-if(codeLien&&Salon.store.get('salle-'+codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+let auto=null;try{auto=sessionStorage.getItem('ludo-rejoindre');sessionStorage.removeItem('ludo-rejoindre');}catch(e){}
+if(codeLien&&(Salon.store.get('salle-'+codeLien)||auto===codeLien)&&Salon.store.get('nom'))$('e-ok').click();
 
 /* ---------- salle ---------- */
 function entrer(info){
