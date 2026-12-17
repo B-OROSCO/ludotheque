@@ -2,7 +2,7 @@
    - Fichiers du site : réseau d'abord (toujours la dernière version en ligne), copie en cache pour le hors-ligne.
    - Polices Google : cache d'abord.
    - api/ (jeu à distance) et toute requête autre que GET : jamais mises en cache, le navigateur s'en charge seul. */
-const VERSION='ludo-v18';
+const VERSION='ludo-v19';
 const BASE=[
   './','index.html','games.css','manifest.json',
   'favicon.ico','favicon.svg','apple-touch-icon.png','icones/icone-192.png','icones/icone-512.png','icones/icone-masquable-512.png',
@@ -10,7 +10,7 @@ const BASE=[
   'scopa.js','rebond.js','trigon.js','reveries.js','bobard.js','memeidee.js',
   'sudoku.js','yams.js','backgammon.js','petarade.js','pioupious.js','awale.js','echecs.js','cascade.js','sesame.js',
   'trombines.js','navale.js','poker.js','piments.js','demineur.js','pousse.js','archipels.js','mahjong.js','bulles.js','estoc.js','pixelons.js',
-  'mots.js','mots-fr.txt','lettres.js','croisemots.js','taupes.js'
+  'mots.js','mots-fr.txt','lettres.js','croisemots.js','taupes.js','tarot.js'
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(BASE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
