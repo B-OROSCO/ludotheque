@@ -33,6 +33,9 @@ button:disabled{opacity:.4;cursor:default}
 .jeu h2{font-size:5vh}
 .jeu p{margin:1vh 0 0;color:var(--mut);font-size:2.2vh}
 .jeu .taupes{display:flex;gap:1vh;margin-bottom:1.6vh}
+.jeu>button{margin-top:2vh}
+.jeu .piments i{display:grid;place-items:center;height:4.6vh;width:4.6vh;font:800 2vh/1 "Baloo 2",sans-serif;font-style:normal;background:#fffaf0!important;color:#2a1a12;box-shadow:inset 0 1.4vh 0 #ffe08a!important}
+.jeu .piments i:nth-child(2){color:#c1121f;box-shadow:inset 0 1.4vh 0 #ff7b7b!important}.jeu .piments i:nth-child(3){box-shadow:inset 0 1.4vh 0 #ffb48a!important}.jeu .piments i:nth-child(4){box-shadow:inset 0 1.4vh 0 #f3e6cf!important}
 .jeu .taupes i{width:5vh;height:3.4vh;border-radius:.8vh;background:var(--r)}.jeu .taupes i:nth-child(2){background:var(--b)}.jeu .taupes i:nth-child(3){background:var(--n)}.jeu .taupes i:nth-child(4){background:var(--x);box-shadow:inset 0 0 0 .3vh #fff3}
 .jeu .croise{display:flex;gap:.8vh;margin-bottom:1.6vh}
 .jeu .croise i{width:4.4vh;height:4.4vh;border-radius:.7vh;background:#fbeec9;color:#3a2a12;display:grid;place-items:center;font:800 3vh/1 "Baloo 2",sans-serif;font-style:normal}
@@ -134,22 +137,29 @@ button.c:disabled{opacity:1;cursor:default}
       <h2>Les Taupes</h2>
       <p>Deux équipes, vingt-cinq mots. Les chefs voient la carte secrète sur leur téléphone, les agents touchent les mots sur le leur. La télé montre le plateau à tout le salon.</p>
       <p>4 joueurs et plus · 15 min</p>
+      <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie</button>
+    </div>
+    <div class="jeu">
+      <div class="taupes piments"><i>3</i><i>55</i><i>22</i><i>104</i></div>
+      <h2>Piments</h2>
+      <p>Le jeu des cartes qui piquent (6 qui prend !). Chacun choisit sa carte en secret sur son téléphone ; la télé révèle les cartes et les range dans les quatre rangées.</p>
+      <p>2 à 10 joueurs, avec ou sans l’ordinateur · 30 min</p>
+      <button class="pri" id="b-piments">Nouvelle partie</button>
     </div>
     <div class="jeu">
       <div class="croise"><i>C</i><i>R</i><i>O</i><i>I</i></div>
       <h2>Croisemots</h2>
       <p>Le plateau et les scores sur la télé, chacun ses sept lettres en secret sur son téléphone. L’ordinateur peut compléter la table.</p>
       <p>2 à 4 joueurs · 45 min</p>
-      <button id="b-croisemots" style="margin-top:1.6vh">Jouer à Croisemots</button>
+      <button id="b-croisemots">Jouer à Croisemots</button>
     </div>
   </div>
   <div class="actions">
-    <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie des Taupes</button>
     <button id="b-reprendre" hidden></button>
     <button id="b-afficher">Afficher une partie en cours</button>
   </div>
   <p class="err" id="err-accueil" role="alert"></p>
-  <p class="aide">Flèches de la télécommande pour choisir, bouton central pour valider. Une partie lancée depuis un téléphone peut aussi s’afficher ici avec son code de 4 lettres.</p>
+  <p class="aide">Flèches de la télécommande pour choisir, bouton central pour valider. Une partie lancée depuis un téléphone (Les Taupes ou Piments) peut aussi s’afficher ici avec son code de 4 lettres.</p>
 </section>
 
 <section class="ecran" id="saisie" hidden>
@@ -190,6 +200,7 @@ $('b-nouvelle').onclick=async()=>{
 };
 $('b-reprendre').onclick=()=>ouvrir(derniere.code,'err-accueil');
 $('b-croisemots').onclick=()=>{location.href='tv-croisemots.html';};
+$('b-piments').onclick=()=>{location.href='tv-piments.html#nouvelle';};
 $('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
 
 /* ---------- saisie du code ---------- */
@@ -208,14 +219,19 @@ document.addEventListener('keydown',e=>{
 });
 majSaisie();
 
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html'};
+async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
 async function ouvrir(code,err){
   $(err).textContent='Recherche de la partie…';
+  /* le code est celui d'un autre jeu à la télé : on ouvre sa page avant de prendre une place */
+  const pg=await pageTele(code);
+  if(pg&&pg!=='tv.html'){location.href=pg+'#'+String(code).toUpperCase();return;}
   try{
-    const info=await Salon.rejoindre(code,'Télé');
-    if(info.jeu==='scrabble'){location.href='tv-croisemots.html#'+info.code;return;}
-    if(info.jeu!==JEU)throw new Error('Ce code correspond à un autre jeu de la Ludothèque.');
+    const info=await Salon.rejoindre(code,'Télé',JEU);
     entrer(info);
-  }catch(e){$(err).textContent=e.message;}
+  }catch(e){
+    $(err).textContent=e.message;
+  }
 }
 
 /* ---------- la salle ---------- */
