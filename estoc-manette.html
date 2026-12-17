@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16131f">
+<title>Estoc · manette</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone-manette d'Estoc : chaque tireur y prépare sa phrase d'armes en secret.
+   La télé (estoc-tv.html), si elle est là, montre le duel à tout le salon ; sans télé, la piste s'affiche aussi ici. */
+:root{--fond:#16131f;--fond2:#231e31;--ink:#f4efe6;--mut:#b9b2c6;--or:#ffb703;--es-c:#3a3350}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+body.s0,body.s1{box-shadow:inset 0 6px 0 var(--es-c)}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 14px;background:#3a3350;color:var(--ink);font-weight:800;cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--or);color:#2a1d00}
+button:disabled{opacity:.35}
+input{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#1a1622;font-weight:800;width:100%}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ff8f7d;min-height:1.3em;margin:8px 0}
+.boite{max-width:560px;margin:0 auto}
+#entree h1{font-size:36px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:12px}.ligne>*{flex:1}
+.ou{text-align:center;color:var(--mut);margin:18px 0 6px}
+.astuce{font-size:13px;color:var(--mut);margin:10px 0 0}
+.tete{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px;color:var(--mut)}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:var(--es-c);color:#fff}
+.tete .etat{color:#ff8f7d}
+.statut{background:var(--fond2);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.statut .gros{font:800 22px/1.15 "Baloo 2",sans-serif}
+/* choix du côté et réglages */
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.choix button{padding:16px 8px;line-height:1.2;color:#fff}
+.choix button small{display:block;font-weight:400;opacity:.9;font-size:13px}
+.choix button.on{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--or)}
+.opt{margin:10px 0}
+.opt>span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--fond)}
+/* piste */
+.piste svg{display:block;width:100%;height:auto;border-radius:12px}
+.es-f{transition:transform .38s cubic-bezier(.3,.7,.3,1)}
+.es-lab{font:800 17px "Baloo 2",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#14161c;stroke-width:5px;fill:#fff}
+.tirs{display:flex;justify-content:space-between;gap:8px;margin:6px 0 8px;font-size:14px}
+.tirs>div{display:flex;align-items:center;gap:5px;min-width:0}
+.tirs .pt{width:12px;height:12px;border-radius:50%;flex:none}
+.tirs .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tirs em{font-style:normal;font-size:11px;color:#f08a5d}
+.es-souf{display:inline-flex;gap:2px;flex:none}
+.es-souf i{width:8px;height:8px;border-radius:50%;background:#ffffff26}
+.es-souf i.on{background:#4aa3df}
+/* préparation de la phrase */
+#m-comp{display:flex;flex-direction:column;gap:8px}
+.es-tps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--es-nt,3),minmax(0,1fr));gap:14px}
+.es-tps li{position:relative}
+.es-tps li+li::before{content:"›";position:absolute;left:-11px;top:50%;transform:translateY(-55%);font:800 20px "Baloo 2",sans-serif;color:var(--mut)}
+.es-slot{position:relative;width:100%;border:2px dashed #ffffff44;background:transparent;padding:4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.es-slot i{font-style:normal;font-size:10px;color:var(--mut);text-transform:uppercase}
+.es-slot b{font:800 14.5px/1.05 "Baloo 2",sans-serif}
+.es-slot.plein{border-style:solid;background:#ffffff0d}
+.es-slot.cur{border:2px solid var(--es-c);box-shadow:inset 0 0 0 1px var(--es-c)}
+.es-c{position:absolute;top:2px;right:4px;font:800 10px Nunito,sans-serif;color:#6db8ec}.es-c.m{color:#f08a5d}
+.es-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.es-pad button{position:relative;border-top:4px solid var(--f);padding:13px 2px 6px;min-height:58px}
+.es-pad button.dep{--f:#8d9ab0}.es-pad button.def{--f:#2bb673}.es-pad button.off{--f:#f08a5d}
+.es-pad b{display:block;font:800 15px/1.05 "Baloo 2",sans-serif}
+.es-pad small{display:block;font:600 10px/1.15 Nunito,sans-serif;color:var(--mut);margin-top:2px}
+.es-lig{display:grid;grid-template-columns:repeat(var(--es-nl,4),minmax(0,1fr));gap:6px}
+.es-lig>p{grid-column:1/-1;margin:0}
+.es-lig button{border:2px solid var(--es-c);min-height:64px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px}
+.es-lig button svg{width:22px;height:26px}
+.es-lig button b{font:800 15px/1 "Baloo 2",sans-serif}
+.es-lig button small{font:600 10px/1.1 Nunito,sans-serif;color:var(--mut)}
+.es-lig .es-back{grid-column:1/-1;min-height:0;border-color:transparent}
+.es-liste{display:grid;gap:6px;max-height:50svh;overflow:auto}
+.es-liste button{text-align:left}
+.es-liste b{display:block}.es-liste small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.es-go{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.es-go .es-sf{font-size:12px;color:var(--mut);display:flex;gap:4px;align-items:center;order:3;flex-basis:100%;justify-content:center}
+.es-go button{padding:10px 10px}
+.es-go .pri{flex:1;background:var(--es-c);color:#fff;font-size:17px}
+.journal{list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:var(--mut)}
+.journal li{padding:3px 0;border-top:1px dashed #ffffff22}
+.pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pied button{flex:1;font-size:14px;padding:10px}
+</style>
+</head>
+<body>
+<div class="boite">
+
+<section id="entree">
+  <h1>Estoc</h1>
+  <p class="mut">Ce téléphone sert de manette : vous y préparez votre phrase d’armes en secret. Le duel s’affiche sur la télé.</p>
+  <label for="e-code">Code du duel (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="ou">Pas encore de duel ?</p>
+  <div class="ligne"><button id="e-creer">Créer un duel depuis ce téléphone</button></div>
+  <p class="astuce">La télé pourra ensuite l’afficher avec « Afficher un duel en cours » et son code. Sans télé, le duel se joue aussi entièrement sur les deux téléphones.</p>
+</section>
+
+<section id="salle" hidden>
+  <div class="tete"><span>Duel</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-salon"></div>
+  <div id="s-duel" hidden>
+    <div class="piste"><svg id="es-svg" viewBox="0 0 800 290" role="img" aria-label="Piste d’escrime"></svg></div>
+    <div class="tirs" id="m-tirs"></div>
+    <div class="statut" id="m-statut"></div>
+    <div id="m-comp"></div>
+    <div id="m-fin"></div>
+    <ul class="journal" id="m-journal"></ul>
+  </div>
+  <div class="pied" id="s-pied"></div>
+</section>
+
+</div>
+<script src="estoc-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const E=window.EstocRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='escrime';
+const svg=$('es-svg');svg.innerHTML=E.decor();
+let lien=null,S=null,moi=-1,prevu=false,anim=null,arret=null,synchro=false,devoile='',vib='';
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  try{entrer(await Salon.rejoindre($('e-code').value,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+};
+$('e-creer').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
+  $('e-err').textContent='Création…';
+  try{entrer(await Salon.creer(JEU,nom()));}catch(e){$('e-err').textContent=e.reseau?'Pas de serveur de parties joignable : ouvrez le site publié, ou celui de serveur-local.py.':e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+if(codeLien&&Salon.store.get('salle-'+codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+const secret={get:()=>Salon.store.get('es-'+lien.code),set:v=>Salon.store.set('es-'+lien.code,v)};
+function entrer(info){
+  if(lien)lien.fermer();
+  stopAnim();S=E.salonVide();moi=info.place;synchro=false;devoile='';
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  lien=Salon.suivre(info,{
+    coup(d,p){const avant=S.der;E.appliquer(S,d,p);if(S.der!==avant&&S.der&&synchro)animer(S.der);if(d.t==='lancer'||d.t==='salon'){stopAnim();comp.oublier();}plus();},
+    etat(ok,msg){$('s-etat').textContent=msg;if(ok){synchro=true;plus();}}
+  });
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const monCote=()=>S?S.cote.indexOf(moi):-1;
+function stopAnim(){if(arret)arret();arret=null;anim=null;}
+function animer(r){stopAnim();arret=E.derouler(r,a=>{anim=a;dessiner();},()=>{arret=null;anim=null;dessiner();});}
+const noms=()=>[0,1].map(s=>s===monCote()?'Vous':E.nomCote(S,s));
+
+/* la phrase se prépare ici ; elle part d'abord scellée (empreinte), puis se dévoile quand l'autre est prêt */
+const comp=E.composeur($('m-comp'),{
+  st:()=>S&&S.st,
+  side:()=>{const c=monCote();return c>=0&&E.enDuel(S)&&!S.h[c]&&!anim?c:null;},
+  erreur:t=>{$('m-statut').textContent=t;},
+  valider(ph){
+    const c=monCote();if(c<0||!E.enDuel(S)||S.h[c])return;
+    const sel=Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);
+    secret.set({b:S.b,k:S.st.k,ph,sel});
+    envoyer({t:'pris',b:S.b,k:S.st.k,h:E.empreinte(JSON.stringify(ph),sel)});
+    $('m-statut').innerHTML='<div class="gros">Phrase envoyée…</div>';
+  }
+});
+function devoiler(){
+  const c=monCote();if(c<0||!E.enDuel(S)||!S.h[0]||!S.h[1]||S.rv[c])return;
+  const m=secret.get(),cle=S.b+':'+S.st.k;
+  if(!m||m.b!==S.b||m.k!==S.st.k||devoile===cle)return;
+  devoile=cle;envoyer({t:'vu',b:S.b,k:S.st.k,ph:m.ph,sel:m.sel});
+}
+
+function dessiner(){
+  if(!S)return;
+  if(synchro)devoiler();
+  const c=monCote(),duel=S.phase==='duel'&&S.st;
+  document.body.className=c>=0?'s'+c:'';
+  document.documentElement.style.setProperty('--es-c',c>=0?E.COUL[c]:'#3a3350');
+  $('s-moi').textContent=moi<0?'spectateur':c>=0?'Tireur '+E.NOMS[c].toLowerCase():(S.joueurs[moi]||{}).nom||'';
+  $('s-salon').hidden=!!duel;$('s-duel').hidden=!duel;
+  if(duel)dessinerDuel();else dessinerSalon();
+  const pied=duel&&moi>=0?'<button data-a="salon">Réglages et tireurs</button><button data-a="quitter">Quitter</button>':'<button data-a="quitter">Quitter</button>';
+  if($('s-pied').innerHTML!==pied)$('s-pied').innerHTML=pied;
+}
+function dessinerSalon(){
+  const c=monCote(),libres=[0,1].filter(s=>S.cote[s]<0),tele=S.joueurs.some(j=>j&&j.ecran);
+  const seg=(o,vals)=>`<div class="seg" data-o="${o}">${vals.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(S.R[o])===String(v)}">${t}</button>`).join('')}</div>`;
+  const bouton=s=>{const qui=S.cote[s];return `<button style="background:${E.COUL[s]}" class="${qui===moi?'on':''}" data-s="${s}"${qui>=0&&qui!==moi?' disabled':''}>${E.NOMS[s]}<small>${qui>=0?(qui===moi?'c’est vous':esc(E.nomCote(S,s))):'place libre'}</small></button>`;};
+  const h=moi<0?'<div class="statut">Le duel est complet : ce téléphone le suit sans jouer.</div>':
+    `<div class="statut">${c<0?'<b>Choisissez votre côté.</b> Rouge à gauche de la piste, Vert à droite.':libres.length?'En attente de l’autre tireur…':'<b>Les deux tireurs sont là.</b> Lancez le duel quand vous voulez.'}</div>
+    <div class="choix">${bouton(0)}${bouton(1)}</div>
+    ${c>=0?'<div class="ligne" style="margin-top:0"><button data-s="-1">Je regarde seulement</button></div>':''}
+    <div class="opt"><span>Arme</span>${seg('arme',[['fleuret','Fleuret'],['epee','Épée'],['sabre','Sabre']])}</div>
+    <div class="opt"><span>Phrases d’armes</span>${seg('nT',[[1,'1 temps'],[2,'2 temps'],[3,'3 temps']])}</div>
+    <div class="opt"><span>Touches pour gagner</span>${seg('but',[[3,'3'],[5,'5'],[10,'10'],[15,'15']])}</div>
+    <div class="ligne"><button class="pri" data-a="lancer"${libres.length?' disabled':''}>Lancer le duel</button></div>
+    <p class="astuce">${tele?'La télé est connectée : le duel s’y affiche.':'Pas de télé ? Sur la télé (ou une tablette), ouvrez la Ludothèque, Estoc « à la télé », puis « Afficher un duel en cours » avec le code '+esc(lien.code)+'.'}</p>`;
+  if($('s-salon').dataset.h!==h){$('s-salon').innerHTML=h;$('s-salon').dataset.h=h;}
+}
+function dessinerDuel(){
+  const st=S.st,c=monCote(),nm=noms(),fr=anim&&anim.r.T[anim.f],fin=E.fini(st)&&!anim;
+  E.peindre(svg,st,anim,true);
+  $('m-tirs').innerHTML=[0,1].map(s=>`<div${s?' style="flex-direction:row-reverse"':''}><span class="pt" style="background:${E.COUL[s]}"></span><span class="nm">${esc(nm[s])}</span>${st.des[s]&&!fr?'<em>déséquilibré</em>':''}${E.souffle(st.souf[s])}</div>`).join('');
+  const rc=r=>esc(E.recitTemps(r,r.T.length-1,[0,1].map(s=>s===c?'Vous':r.nm[s]),r.st.arme));
+  let msg;
+  const w=st.score[0]>=st.but?0:st.score[1]>=st.but?1:-1;
+  if(anim)msg=esc(E.recitTemps(anim.r,anim.f,[0,1].map(s=>s===c?'Vous':anim.r.nm[s]),st.arme));
+  else if(w>=0)msg=`<div class="gros">${w===c?'Vous gagnez le duel !':esc(nm[w])+' gagne le duel.'}</div>Score final : ${st.score[0]} – ${st.score[1]}`;
+  else{
+    const der=S.der?rc(S.der)+'<br>':'';
+    if(c<0)msg=der+(S.h[0]&&S.h[1]?'Les phrases se dévoilent…':'Les tireurs préparent leur phrase…');
+    else if(S.h[c]){const m=secret.get();msg=der+`<div class="gros">Phrase scellée</div>${m&&m.b===S.b&&m.k===st.k?esc(E.phrase(st.arme,m.ph))+'. ':''}En attente de ${esc(nm[1-c])}…`;}
+    else msg=der+`<div class="gros">${st.k===0?'En garde !':'À vous !'}</div>Préparez votre phrase d’armes${S.h[1-c]?` : ${esc(nm[1-c])} est prêt.`:'.'}`;
+  }
+  if($('m-statut').dataset.h!==msg){$('m-statut').innerHTML=msg;$('m-statut').dataset.h=msg;}
+  comp.render();
+  $('m-comp').hidden=!$('m-comp').innerHTML;
+  const f=fin&&moi>=0&&c>=0?'<div class="ligne"><button class="pri" data-a="lancer">Rejouer</button><button data-a="salon">Changer les réglages</button></div>':'';
+  if($('m-fin').innerHTML!==f)$('m-fin').innerHTML=f;
+  $('m-journal').innerHTML=S.log.slice(anim?1:0,(anim?1:0)+5).map(r=>`<li>${r.st.k}. ${[0,1].map(s=>esc(s===c?'Vous':r.nm[s])+' : '+esc(E.phrase(r.st.arme,r.ph[s]))).join(' · ')}</li>`).join('');
+  // petite vibration quand une nouvelle phrase est à préparer
+  const t=S.b+':'+st.k;
+  if(c>=0&&!fin&&!anim&&!S.h[c]&&vib!==t){if(vib&&navigator.vibrate)navigator.vibrate(100);vib=t;}
+}
+document.addEventListener('click',e=>{
+  if(!lien||!S)return;
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.closest('#m-comp'))return;
+  if(b.dataset.s!=null){envoyer({t:'cote',s:+b.dataset.s});return;}
+  if(b.dataset.v!=null&&b.parentElement.dataset.o){
+    const o=b.parentElement.dataset.o,R={...S.R,[o]:o==='arme'?b.dataset.v:+b.dataset.v};
+    envoyer({t:'regl',arme:R.arme,nT:R.nT,but:R.but});return;
+  }
+  switch(b.dataset.a){
+    case 'lancer':envoyer({t:'lancer'});break;
+    case 'salon':
+      if(E.enDuel(S)&&S.st.k>0&&!confirm('Revenir aux réglages ? Le duel en cours sera abandonné.'))return;
+      envoyer({t:'salon'});break;
+    case 'quitter':
+      stopAnim();lien.fermer();lien=null;S=null;Salon.eveil(false);document.body.className='';
+      $('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}break;
+  }
+});
+}
+</script>
+</body>
+</html>

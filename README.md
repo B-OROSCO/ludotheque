@@ -88,6 +88,12 @@ python3 serveur-local.py
 - `salon.js` : liaison avec le relais (`api/salle.php` ou `serveur-local.py`, salles jusqu'à 16 places), QR code sans bibliothèque, navigation à la télécommande, écran maintenu allumé.
 - `taupes-regles.js` : mots, tirage et règles des Taupes, partagés par `taupes.js`, la télé et les téléphones. L'état de la partie se déduit du journal des coups : chaque appareil le rejoue et arrive au même résultat.
 
+### Estoc à la télé
+
+- `estoc-tv.html` : Estoc sur la télé, piloté aux flèches de la télécommande. Trois façons de jouer : contre l'ordinateur, à deux en se passant la télécommande (l'autre détourne les yeux), ou à deux avec les téléphones (QR code, chaque tireur prépare sa phrase en secret, la télé montre le duel). Accessible depuis `tv.html` (« Jouer à Estoc ») et la fiche Estoc.
+- `estoc-manette.html` : page des téléphones des tireurs (choix du côté Rouge ou Vert, réglages, phrase d'armes). Sans télé, le duel se joue aussi entre deux téléphones.
+- `estoc-regles.js` : règles, ordinateur, dessin de la piste et préparation de la phrase, partagés par `estoc.js`, la télé et les téléphones. Les phrases partent scellées (empreinte) puis se dévoilent quand les deux tireurs sont prêts ; l'état se déduit du journal des coups du relais.
+
 ## Parties en différé (comptes de joueurs)
 
 Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes parties** dans le bandeau. On lance ensuite une partie contre un joueur inscrit (par son nom) ou une partie **ouverte** (lien à envoyer, ou visible par tous dans « Parties ouvertes »). Chacun joue son coup quand il veut : la partie est gardée sur le serveur, la page « Mes parties » montre à qui c'est le tour, et une pastille rouge sur le bouton du bandeau compte les parties où c'est à vous. Dans le jeu, le mode s'appelle **« En différé, avec mon compte »** ; une partie s'ouvre aussi par son lien `#quarto/d<id>` ou `#echecs/d<id>`.

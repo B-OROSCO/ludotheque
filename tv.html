@@ -34,6 +34,7 @@ button:disabled{opacity:.4;cursor:default}
 .jeu p{margin:1vh 0 0;color:var(--mut);font-size:2.2vh}
 .jeu .taupes{display:flex;gap:1vh;margin-bottom:1.6vh}
 .jeu .taupes i{width:5vh;height:3.4vh;border-radius:.8vh;background:var(--r)}.jeu .taupes i:nth-child(2){background:var(--b)}.jeu .taupes i:nth-child(3){background:var(--n)}.jeu .taupes i:nth-child(4){background:var(--x);box-shadow:inset 0 0 0 .3vh #fff3}
+.jeu .lames{display:flex;gap:1vh;margin-bottom:1.6vh}.jeu .lames i{width:8vh;height:.8vh;margin:1.3vh 0;border-radius:99px;background:#e63946;transform:rotate(-14deg)}.jeu .lames i+i{background:#2bb673;transform:rotate(14deg)}
 .actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
 .aide{max-width:120vh;color:var(--mut);font-size:2.2vh;margin:1vh auto 0}
 .err{color:#ff8f7d;min-height:3vh}
@@ -127,9 +128,16 @@ button:disabled{opacity:.4;cursor:default}
       <p>Deux équipes, vingt-cinq mots. Les chefs voient la carte secrète sur leur téléphone, les agents touchent les mots sur le leur. La télé montre le plateau à tout le salon.</p>
       <p>4 joueurs et plus · 15 min</p>
     </div>
+    <div class="jeu">
+      <div class="lames"><i></i><i></i></div>
+      <h2>Estoc</h2>
+      <p>Un duel d’escrime à deux : la télé montre la piste, on joue à la télécommande contre l’ordinateur ou à deux, ou chaque tireur prépare sa phrase sur son téléphone.</p>
+      <p>1 ou 2 joueurs · 10 min</p>
+      <button id="b-estoc" style="margin-top:1.6vh">Jouer à Estoc</button>
+    </div>
   </div>
   <div class="actions">
-    <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie</button>
+    <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie des Taupes</button>
     <button id="b-reprendre" hidden></button>
     <button id="b-afficher">Afficher une partie en cours</button>
   </div>
@@ -174,6 +182,7 @@ $('b-nouvelle').onclick=async()=>{
   catch(e){$('err-accueil').textContent=e.reseau?'Pas de serveur de parties : ouvrez le site publié, ou lancez serveur-local.py sur un ordinateur du réseau.':e.message;}
 };
 $('b-reprendre').onclick=()=>ouvrir(derniere.code,'err-accueil');
+$('b-estoc').onclick=()=>{location.href='estoc-tv.html';};
 $('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
 
 /* ---------- saisie du code ---------- */
