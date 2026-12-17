@@ -82,7 +82,7 @@ body.r,body.b{box-shadow:inset 0 6px 0 var(--eq)}
 
 <section id="entree">
   <h1>Les Taupes</h1>
-  <p class="mut">Ce téléphone sert de manette. Le plateau s’affiche sur la télé.</p>
+  <p class="mut">Seuls les deux chefs ont besoin de leur téléphone : ils y voient la carte secrète. Les autres joueurs regardent la télé et y choisissent les mots.</p>
   <label for="e-code">Code de la partie (affiché sur la télé)</label>
   <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
   <label for="e-nom">Votre prénom</label>
@@ -166,8 +166,10 @@ function salon(G){
   const bouton=(e,role)=>{const n=T.joueursEquipe(S,e,role).length;return `<button class="${e}${j.e===e&&j.role===role?' on':''}" data-e="${e}" data-role="${role}">${role==='chef'?'Chef':'Agent'} ${e==='r'?'rouge':'bleu'}<small>${role==='chef'?'voit la carte secrète':'devine les mots'}${n?' · '+n:''}</small></button>`;};
   const qui=e=>T.joueursEquipe(S,e).map(x=>esc(x.nom)+(x.role==='chef'?' (chef)':'')).join(', ')||'personne';
   const tele=S.joueurs.some(x=>x&&x.ecran);
-  return `<div class="statut">${G?'<b>Une partie est en cours.</b> Choisissez votre équipe pour la rejoindre.':'<b>Choisissez votre équipe et votre rôle.</b> Un chef par équipe, les autres sont agents.'}</div>
-    <div class="choix">${bouton('r','chef')}${bouton('b','chef')}${bouton('r','agent')}${bouton('b','agent')}</div>
+  return `<div class="statut">${G?'<b>Une partie est en cours.</b> Choisissez votre équipe pour la rejoindre.':'<b>Vous êtes chef ?</b> Choisissez votre équipe : vous verrez la carte secrète ici. Il faut un chef rouge et un chef bleu.'}</div>
+    <div class="choix">${bouton('r','chef')}${bouton('b','chef')}</div>
+    <p class="astuce">Les agents jouent sur la télé. Facultatif : un agent peut aussi suivre et toucher les mots sur son téléphone.</p>
+    <div class="choix">${bouton('r','agent')}${bouton('b','agent')}</div>
     <div class="liste"><b class="r">Rouge</b> : ${qui('r')}<br><b class="b">Bleue</b> : ${qui('b')}${ps.some(x=>!x.e)?'<br>En train de choisir : '+ps.filter(x=>!x.e).map(x=>esc(x.nom)).join(', '):''}</div>
     ${G?'':`<p class="mut">${m.length?'Il manque '+m.join(', ')+'.':'Tout le monde est prêt !'}</p>
     <div class="ligne"><button data-a="hasard"${ps.length<2?' disabled':''}>Équipes au hasard</button><button class="pri" data-a="lancer"${m.length||!j.e?' disabled':''}>Lancer la partie</button></div>`}

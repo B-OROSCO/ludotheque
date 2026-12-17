@@ -84,7 +84,7 @@ python3 serveur-local.py
 ## À la télé, avec les téléphones (Les Taupes)
 
 - `tv.html` : écran pour la télé (Android TV, Google TV, ou un ordinateur branché sur la télé). Il se pilote aux flèches de la télécommande. « Nouvelle partie » crée une salle et affiche un QR code ; « Afficher une partie en cours » ouvre une partie déjà lancée avec son code de 4 lettres (`tv.html#ABCD` marche aussi).
-- `manette.html` : page des téléphones. Chaque joueur choisit son équipe et son rôle ; le chef voit la carte secrète et donne son indice, les agents touchent les mots. Une partie peut aussi se créer depuis un téléphone, avec ou sans télé.
+- `manette.html` : page des téléphones. Seuls les deux chefs en ont besoin : ils y voient la carte secrète et donnent leur indice. Les agents choisissent les mots sur la télé, à la télécommande (OK deux fois pour retourner une carte) ; un agent peut aussi, s'il le veut, jouer sur son téléphone. Une partie peut aussi se créer depuis un téléphone, avec ou sans télé.
 - `salon.js` : liaison avec le relais (`api/salle.php` ou `serveur-local.py`, salles jusqu'à 16 places), QR code sans bibliothèque, navigation à la télécommande, écran maintenu allumé.
 - `taupes-regles.js` : mots, tirage et règles des Taupes, partagés par `taupes.js`, la télé et les téléphones. L'état de la partie se déduit du journal des coups : chaque appareil le rejoue et arrive au même résultat.
 
