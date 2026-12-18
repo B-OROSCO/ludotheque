@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1129">
+<title>Empilo · duel à la télé</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Empilo en duel sur la télé (Android TV, Google TV, ou un ordinateur branché sur la télé).
+   Chaque joueur joue son puits sur son téléphone (empilo-manette.html) ; la télé montre les deux puits
+   côte à côte, en direct : scores, lignes, niveau, pièces suivantes et lignes grises en attente.
+   Les tailles suivent la hauteur de l'écran (vh) ; une marge de 4 % évite les bords rognés des télés. */
+:root{--fond:#0b1129;--fond2:#161e44;--ink:#f1efe9;--mut:#b9bdd6;--or:#ffb400;--g:#2ec4b6;--d:#ff8c42}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--ink);font:700 2.4vh/1.3 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+.ecran{position:fixed;inset:0;padding:4vh 4vw;display:flex;flex-direction:column;gap:2.2vh}
+button{font:800 2.5vh/1.1 Nunito,sans-serif;border:0;border-radius:1.4vh;padding:1.5vh 2.4vh;background:#2a335c;color:var(--ink);cursor:pointer;outline:none;transition:transform .12s,box-shadow .12s}
+button.pri{background:var(--or);color:#2a1d00}
+button:focus{box-shadow:0 0 0 .5vh var(--fond),0 0 0 1vh #fff;transform:scale(1.05);position:relative;z-index:2}
+button:disabled{opacity:.35;cursor:default}
+.mut{color:var(--mut)}
+.err{color:#ff8f7d;min-height:3vh;margin:0}
+.actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
+/* ----- accueil ----- */
+#accueil{align-items:center;justify-content:center;text-align:center}
+#accueil h1{font-size:9vh;letter-spacing:-.02em}
+#accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;letter-spacing:0;margin-top:1vh}
+.affiche{display:flex;gap:6vh;align-items:flex-end;justify-content:center;margin:1vh 0}
+.affiche canvas{border-radius:1vh;box-shadow:0 0 0 .5vh var(--c)}
+.affiche .vs{font:800 7vh/1 "Baloo 2",sans-serif;color:var(--mut);align-self:center}
+.aide{max-width:120vh;color:var(--mut);font-size:2.1vh;margin:0 auto}
+/* ----- saisie du code ----- */
+#saisie{align-items:center;justify-content:center;text-align:center}
+.cases{display:flex;gap:1.6vh;justify-content:center;margin:2vh 0}
+.cases span{width:9vh;height:11vh;border-radius:1.4vh;background:#1d2650;display:grid;place-items:center;font:800 7vh/1 "Baloo 2",sans-serif;box-shadow:inset 0 0 0 .4vh #ffffff22}
+.cases span.ici{box-shadow:inset 0 0 0 .5vh var(--or)}
+.clavier{display:grid;grid-template-columns:repeat(8,8.4vh);gap:1.2vh;justify-content:center}
+.clavier button{padding:0;height:7.4vh;font-size:3.6vh}
+/* ----- salon ----- */
+.haut{display:flex;align-items:center;gap:2vh;flex:none}
+.haut h1{font-size:4.4vh}
+.haut .type{font-size:2.3vh;color:var(--mut)}
+.haut .code{margin-left:auto;display:flex;align-items:center;gap:1.4vh;font-size:2.2vh;color:var(--mut)}
+.haut .code b{font:800 4.2vh/1 "Baloo 2",sans-serif;letter-spacing:.4vh;color:var(--ink)}
+.etat{font-size:2vh;color:#ff8f7d}
+.salon{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5vh;min-height:0}
+.rejoindre{display:flex;flex-direction:column;align-items:center;gap:1.4vh;text-align:center;width:48vh}
+.rejoindre .qr{width:40vh;height:40vh;border-radius:1.6vh}
+.rejoindre .url{font-size:1.9vh;color:var(--mut);word-break:break-all}
+.rejoindre .gros{font:800 9vh/1 "Baloo 2",sans-serif;letter-spacing:1.4vh}
+.droite{display:flex;flex-direction:column;gap:2.4vh;min-height:0}
+.cotes{display:grid;grid-template-columns:1fr 1fr;gap:3vh}
+.cotes>div{border-radius:2vh;padding:2.2vh 2.6vh;background:#ffffff0a;box-shadow:inset 0 .8vh 0 var(--c)}
+.cotes h2{font-size:4vh;color:var(--c)}
+.cotes p{margin:.6vh 0 0;font-size:3.4vh}
+.cotes p.libre{color:var(--mut);font-size:2.4vh}
+.cotes button{margin-top:1.4vh;font-size:1.9vh;padding:1vh 1.6vh}
+.opt{display:grid;grid-template-columns:24vh 1fr;align-items:center;gap:2vh}
+.opt>span{font-size:2.2vh;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:flex;gap:1.4vh}
+.seg button{flex:1;padding:1.1vh .8vh;font-size:2.2vh}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--fond)}
+.regles{font-size:2.1vh;color:var(--mut);margin:0}
+.bas{display:flex;gap:2vh;align-items:center;flex-wrap:wrap;margin-top:auto}
+.bas .msg{font-size:2.5vh;margin-right:auto}
+/* ----- la manche : deux puits côte à côte ----- */
+#jeu{padding-top:3vh;padding-bottom:3vh;gap:1.6vh}
+.arene{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:3vh;align-items:stretch}
+.joueur{display:flex;gap:2vh;min-height:0;justify-content:flex-end}
+.joueur.d{flex-direction:row-reverse}
+.joueur .puits{position:relative;display:flex;flex-direction:column;gap:1vh;min-height:0}
+.joueur .nom{font:800 3.6vh/1 "Baloo 2",sans-serif;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.joueur canvas.grand{display:block;border-radius:.8vh;box-shadow:0 0 0 .5vh var(--c)}
+.joueur .gagne canvas.grand{box-shadow:0 0 0 .5vh var(--c),0 0 4vh var(--c)}
+.infos{display:flex;flex-direction:column;gap:1.2vh;width:17vh;padding-top:4.6vh}
+.infos .bloc{background:var(--fond2);border-radius:1.2vh;padding:1vh 1.2vh;text-align:center}
+.infos .bloc span{display:block;font-size:1.6vh;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.infos .bloc b{font:800 3.6vh/1.1 "Baloo 2",sans-serif}
+.infos canvas{display:block;margin:.4vh auto 0}
+.infos .att{background:#5a1420;color:#ffd0d0}
+.infos .att.vide{background:var(--fond2);color:var(--mut)}
+.centre{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2vh;width:26vh;text-align:center}
+.centre .vs{font:800 6vh/1 "Baloo 2",sans-serif;color:var(--mut)}
+.centre .manches{font:800 7vh/1 "Baloo 2",sans-serif}
+.centre .manches i{font-style:normal;color:var(--mut);margin:0 1vh}
+.centre .petit{font-size:1.9vh;color:var(--mut)}
+.mini{display:flex;flex-direction:column;align-items:center;gap:.6vh;font-size:1.8vh;color:var(--mut)}
+.mini .qr{width:15vh;height:15vh;border-radius:.8vh}
+.mini b{display:block;font:800 3.4vh/1 "Baloo 2",sans-serif;color:var(--ink);letter-spacing:.3vh}
+.outils{display:flex;flex-direction:column;gap:1.2vh;width:100%}
+.outils button{font-size:1.9vh;padding:1vh 1.4vh;background:#222b55}
+.annonce{position:absolute;left:0;right:0;top:40%;text-align:center;font:800 6vh/1.05 "Baloo 2",sans-serif;color:var(--or);text-shadow:0 .4vh 1.4vh #000;pointer-events:none}
+.annonce small{display:block;font-size:2.6vh;color:#fff}
+.decompte{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:800 30vh/1 "Baloo 2",sans-serif;color:var(--or);text-shadow:0 1vh 4vh #000}
+/* fin de manche */
+.voile{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:5}
+.fin{background:var(--fond2);border-radius:3vh;padding:5vh 6vh;text-align:center;max-width:120vh;box-shadow:0 2vh 6vh #000a}
+.fin h2{font-size:8vh;margin-bottom:1vh}
+.fin p{font-size:3vh;margin:0 0 3vh}
+.fin table{margin:0 auto 3vh;border-collapse:collapse;font-size:2.6vh}
+.fin td,.fin th{padding:.6vh 2.4vh}
+.fin th{font-size:2vh;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+
+<section class="ecran" id="accueil">
+  <h1>Empilo en duel<small>chacun son puits sur son téléphone · les deux puits côte à côte à la télé</small></h1>
+  <div class="affiche" id="affiche"></div>
+  <div class="actions">
+    <button class="pri" id="b-nouveau" autofocus>Nouveau duel</button>
+    <button id="b-reprendre" hidden></button>
+    <button id="b-afficher">Afficher un duel en cours</button>
+    <button id="b-autres">Autres jeux à la télé</button>
+  </div>
+  <p class="err" id="err-accueil" role="alert"></p>
+  <p class="aide">Les lignes complétées par un joueur montent en lignes grises chez l’autre (2 lignes → 1, 3 → 2, 4 → 4). Le premier dont le puits déborde perd la manche. Flèches de la télécommande pour choisir, bouton central pour valider.</p>
+</section>
+
+<section class="ecran" id="saisie" hidden>
+  <h1 style="font-size:6vh">Code du duel</h1>
+  <p class="mut">Le code de 4 lettres est affiché en haut de l’écran des téléphones.</p>
+  <div class="cases" id="cases"></div>
+  <div class="clavier" id="clavier"></div>
+  <div class="actions" style="margin-top:2vh"><button id="s-efface">Effacer</button><button class="pri" id="s-valide">Afficher le duel</button><button id="s-retour">Retour</button></div>
+  <p class="err" id="err-saisie" role="alert"></p>
+</section>
+
+<section class="ecran" id="salon" hidden>
+  <div class="haut"><h1>Empilo</h1><span class="type">duel avec les téléphones</span><span class="etat" id="etat-salon"></span><div class="code" id="code-salon"></div></div>
+  <div class="salon" id="vue-salon"></div>
+</section>
+
+<section class="ecran" id="jeu" hidden>
+  <div class="haut"><h1>Empilo</h1><span class="type" id="j-type"></span><span class="etat" id="etat-jeu"></span><div class="code" id="code-jeu"></div></div>
+  <div class="arene">
+    <div class="joueur g" id="j0"></div>
+    <div class="centre" id="centre"></div>
+    <div class="joueur d" id="j1"></div>
+  </div>
+</section>
+<div class="decompte" id="decompte" hidden></div>
+<div class="voile" id="voile" hidden><div class="fin" id="fin"></div></div>
+
+<script src="empilo-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const E=window.EmpiloRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='empilo',PAGE_MANETTE='empilo-manette.html';
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ';
+Salon.telecommande();
+
+let lien=null,S=null,synchro=false,prevu=false,vue=[null,null],flash=[null,null],decompte=0,finVue=0,qrSalon='',urlSalon='';
+const ECRANS=['accueil','saisie','salon','jeu'];
+function montrer(id){
+  for(const s of ECRANS)$(s).hidden=s!==id;
+  const f=$(id).querySelector('[autofocus],button.pri,button');
+  if(f&&(!document.activeElement||document.activeElement===document.body||!$(id).contains(document.activeElement)))setTimeout(()=>f.focus(),0);
+}
+const plus=()=>{if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});};
+
+/* ---------- accueil : deux petits puits en démonstration ---------- */
+(()=>{
+  const demo=[['..........','..........','LL........','LJJJ..TT..','LZZJ.TTSSI','OOZZ.SSS.I','OOIIII.OOI'],['..........','.......SS.','......SS..','TTT...ZZOO','GGGGG.GGGG','GGG.GGGGGG','GGGGGG.GGG']];
+  const cs=Math.floor(window.innerHeight*.022);
+  $('affiche').innerHTML=`<canvas id="dm0" style="--c:${E.COUL[0]}"></canvas><span class="vs">contre</span><canvas id="dm1" style="--c:${E.COUL[1]}"></canvas>`;
+  demo.forEach((rows,s)=>{
+    const cv=$('dm'+s),dpr=window.devicePixelRatio||1;cv.width=E.W*cs*dpr;cv.height=E.H*cs*dpr;cv.style.width=E.W*cs+'px';cv.style.height=E.H*cs+'px';
+    const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+    const g=('.'.repeat(E.W*(E.H-rows.length))+rows.join(''));
+    E.peindre(x,cs,g,s?{k:'I',r:1,x:4,y:5}:{k:'T',r:2,x:4,y:8},{attente:s?0:3});
+  });
+})();
+function majReprendre(){const d=Salon.store.get('empilo-tv-salle');$('b-reprendre').hidden=!(d&&d.code);if(d&&d.code)$('b-reprendre').textContent='Reprendre le duel '+d.code;}
+majReprendre();
+$('b-nouveau').onclick=async()=>{
+  $('err-accueil').textContent='Création du duel…';
+  try{entrer(await Salon.creer(JEU,'Télé'));$('err-accueil').textContent='';}
+  catch(e){$('err-accueil').textContent=e.reseau?'Pas de serveur de parties : ouvrez le site publié, ou lancez serveur-local.py sur un ordinateur du réseau.':e.message;}
+};
+$('b-reprendre').onclick=()=>ouvrir(Salon.store.get('empilo-tv-salle').code,'err-accueil');
+$('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');setTimeout(()=>$('clavier').querySelector('button').focus(),0);};
+$('b-autres').onclick=()=>{location.href='tv.html';};
+
+/* ---------- le duel ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=E.salonVide();synchro=false;vue=[null,null];finVue=0;
+  Salon.store.set('empilo-tv-salle',{code:info.code});
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  urlSalon=Salon.adresse(PAGE_MANETTE,info.code);qrSalon=Salon.qr(urlSalon);
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){
+      if(!S)return;
+      const b=S.b;
+      E.appliquer(S,d,p);
+      if(p===info.place&&d.t==='ecran')annonce=true;
+      if(synchro&&S.b!==b){decompte=performance.now()+3000;animer();}
+      if(d.t==='pl'||d.t==='perdu'){
+        const s=S.cote.indexOf(p);
+        if(s>=0&&S.P&&d.b===S.P.b){
+          majVue(s,S.P.j[s]);
+          if(synchro&&d.at&&d.at.n>0){flash[s]={t:performance.now()+1600,n:d.at.n};animer();}
+        }
+      }
+      plus();
+    },
+    etat(ok,msg){
+      for(const id of['etat-salon','etat-jeu'])$(id).textContent=msg;
+      if(ok&&!synchro){synchro=true;plus();}
+      if(ok&&!annonce&&info.place>=0&&S.n>0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)lien.envoyer({t:'ecran'});}
+    },
+    eclair(d,p){ // les téléphones reliés en direct envoient la pièce qui tombe, en continu
+      if(!S)return;
+      const s=S.cote.indexOf(p);if(s<0||!S.P||d.b!==S.P.b)return;
+      if(d.g)majVue(s,d);else if(vue[s]&&vue[s].b===S.P.b&&d.np>=vue[s].np){vue[s].np=d.np;vue[s].cur=d.cur;}
+      else if(!vue[s]||vue[s].b!==S.P.b){vue[s]={...S.P.j[s],b:S.P.b,np:d.np,cur:d.cur};}
+      plus();
+    }
+  });
+  for(const id of['code-salon','code-jeu'])$(id).innerHTML=`Duel <b>${info.code}</b>`;
+  Salon.eveil(true);
+  montrer('salon');plus();
+}
+function majVue(s,j){
+  if(!j)return;
+  const v=vue[s];
+  if(v&&v.b===S.P.b&&(j.np|0)<v.np)return;
+  vue[s]={...j,b:S.P.b,cur:j.cur||(v&&v.b===S.P.b&&v.np===j.np?v.cur:null)};
+}
+async function ouvrir(code,err){
+  $(err).textContent='Recherche du duel…';
+  try{
+    const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999').catch(()=>null);
+    if(r&&r.jeu&&r.jeu!==JEU&&PAGES_TELE[r.jeu]){location.href=PAGES_TELE[r.jeu]+'#'+String(code).toUpperCase();return;}
+    entrer(await Salon.rejoindre(code,'Télé',JEU));$(err).textContent='';
+  }catch(e){$(err).textContent=e.message;}
+}
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html'};
+const peutJouer=()=>lien&&lien.place>=0;
+
+/* animations (décompte, annonces de lignes envoyées) : on redessine tant qu'il y en a */
+let animRaf=0;
+function animer(){if(animRaf)return;const f=()=>{animRaf=0;dessiner();const t=performance.now();if(decompte>t||flash.some(x=>x&&x.t>t))animRaf=requestAnimationFrame(f);};animRaf=requestAnimationFrame(f);}
+
+function dessiner(){
+  if(!S)return;
+  const jeu=S.phase==='jeu'&&S.P;
+  if(jeu){if($('jeu').hidden){montrer('jeu');CS=0;}dessinerJeu();}
+  else{
+    if($('salon').hidden){$('voile').hidden=true;for(const s of ECRANS)$(s).inert=false;$('decompte').hidden=true;montrer('salon');}
+    dessinerSalon();
+  }
+}
+let lancerPret=false;
+function dessinerSalon(){
+  const libres=[0,1].filter(s=>S.cote[s]<0);
+  const spect=S.joueurs.map((j,p)=>({...j,p})).filter(j=>j&&j.nom&&!j.ecran&&!S.cote.includes(j.p));
+  const cote=s=>`<div style="--c:${E.COUL[s]}"><h2>Puits ${E.NOMS[s].toLowerCase()}</h2>${S.cote[s]>=0?`<p>${esc(E.nomCote(S,s))}</p>${peutJouer()?`<button id="lib-${s}">Libérer la place</button>`:''}`:'<p class="libre">Place libre : choisissez « '+E.NOMS[s]+' » sur un téléphone.</p>'}</div>`;
+  const seg=`<div class="seg" data-o="niv">${[[1,'1 · tranquille'],[5,'5 · rapide'],[10,'10 · très rapide']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${S.R.niv===v}">${t}</button>`).join('')}</div>`;
+  const vic=S.vic[0]+S.vic[1]?`<p class="regles">Manches gagnées : ${esc(E.nomCote(S,0))} <b>${S.vic[0]} – ${S.vic[1]}</b> ${esc(E.nomCote(S,1))}</p>`:'';
+  const html=`<div class="rejoindre">
+      <h2 style="font-size:3.4vh">Joueurs, rejoignez le duel</h2>
+      ${qrSalon}
+      <div class="url">Scannez le code avec votre téléphone, ou ouvrez<br>${esc(urlSalon)}</div>
+      <div class="gros">${lien.code}</div>
+    </div>
+    <div class="droite">
+      <div class="cotes">${cote(0)}${cote(1)}</div>
+      ${spect.length?`<p class="mut" style="margin:0">Spectateurs : ${spect.map(j=>esc(j.nom)).join(', ')}</p>`:''}
+      <div class="opt"><span>Niveau de départ</span>${seg}</div>
+      <p class="regles">Chaque joueur reçoit les mêmes pièces. Les lignes complétées envoient des lignes grises à l’adversaire : 2 lignes → 1, 3 → 2, 4 d’un coup → 4. Elles annulent d’abord celles qu’on a reçues. Le premier dont le puits déborde perd la manche.</p>
+      ${vic}
+      <div class="bas">
+        <span class="msg">${libres.length?'Il manque '+libres.map(s=>s?'le joueur de droite':'le joueur de gauche').join(' et ')+'.':'Les deux joueurs sont là !'}</span>
+        ${peutJouer()?`<button class="pri" id="b-lancer"${libres.length?' disabled':''}>Lancer la manche</button>`:''}
+        <button id="b-quitter">Quitter</button>
+      </div>
+    </div>`;
+  const v=$('vue-salon');
+  if(v.dataset.h!==html){
+    const a=document.activeElement,id=a&&a.id,key=a&&a.dataset&&a.dataset.v!=null?a.dataset.v:null;
+    v.innerHTML=html;v.dataset.h=html;
+    let f=id&&$(id)&&!$(id).disabled?$(id):key?v.querySelector(`[data-o="niv"] [data-v="${key}"]`):null;
+    if(!f&&!libres.length&&$('b-lancer'))f=$('b-lancer');
+    if(!f)f=v.querySelector('.seg button');
+    if(f&&(!document.activeElement||document.activeElement===document.body||!v.contains(document.activeElement)))f.focus();
+  }
+  if(!libres.length&&peutJouer()&&!lancerPret&&$('b-lancer'))$('b-lancer').focus();
+  lancerPret=!libres.length;
+}
+$('vue-salon').addEventListener('click',e=>{
+  const b=e.target.closest('[data-o]>button');if(!b||!peutJouer())return;
+  lien.envoyer({t:'regl',niv:+b.dataset.v});
+});
+
+/* les deux puits */
+let CS=0;
+function construireArene(){
+  for(const s of [0,1]){
+    $('j'+s).style.setProperty('--c',E.COUL[s]);
+    $('j'+s).innerHTML=`<div class="puits"><div class="nom" id="n${s}"></div><canvas class="grand" id="cv${s}"></canvas><div class="annonce" id="an${s}"></div></div>
+      <div class="infos">
+        <div class="bloc"><span>Suivantes</span><canvas id="nx${s}"></canvas></div>
+        <div class="bloc"><span>Réserve</span><canvas id="rs${s}"></canvas></div>
+        <div class="bloc"><span>Score</span><b id="sc${s}">0</b></div>
+        <div class="bloc"><span>Lignes</span><b id="li${s}">0</b></div>
+        <div class="bloc"><span>Niveau</span><b id="nv${s}">1</b></div>
+        <div class="bloc att vide" id="ab${s}"><span>En attente</span><b id="at${s}">0</b></div>
+      </div>`;
+  }
+}
+construireArene();
+function tailles(){
+  const ar=document.querySelector('.arene').getBoundingClientRect();
+  const cs=Math.max(10,Math.floor(Math.min((ar.height-window.innerHeight*.06)/E.H,(ar.width/2-window.innerHeight*.33)/E.W)));
+  if(cs===CS)return;CS=cs;
+  const dpr=window.devicePixelRatio||1;
+  for(const s of [0,1]){
+    const cv=$('cv'+s);cv.width=E.W*cs*dpr;cv.height=E.H*cs*dpr;cv.style.width=E.W*cs+'px';cv.style.height=E.H*cs+'px';cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+    const m=Math.floor(window.innerHeight*.15),nx=$('nx'+s),rs=$('rs'+s);
+    nx.width=m*dpr;nx.height=Math.floor(m*1.9)*dpr;nx.style.width=m+'px';nx.style.height=Math.floor(m*1.9)+'px';
+    rs.width=m*dpr;rs.height=Math.floor(m*.62)*dpr;rs.style.width=m+'px';rs.style.height=Math.floor(m*.62)+'px';
+  }
+}
+window.addEventListener('resize',()=>{CS=0;plus();});
+const fr=n=>Number(n||0).toLocaleString('fr-FR');
+function dessinerJeu(){
+  tailles();
+  const P=S.P,t=performance.now(),dpr=window.devicePixelRatio||1;
+  $('j-type').textContent=`duel · niveau de départ ${P.niv} · manche ${S.vic[0]+S.vic[1]+(P.fin?0:1)}`;
+  for(const s of [0,1]){
+    const J=P.j[s],V=vue[s]&&vue[s].b===P.b?vue[s]:null,src=V&&V.np>=J.np?V:J;
+    const perdu=P.fin&&P.fin.perdant===s,gagne=P.fin&&P.fin.gagnant===s;
+    $('n'+s).textContent=E.nomCote(S,s)+(gagne?' gagne !':'');
+    $('j'+s).querySelector('.puits').classList.toggle('gagne',!!gagne);
+    const att=E.attente(S,s);
+    E.peindre($('cv'+s).getContext('2d'),CS,src.g,!P.fin&&decompte<=t?src.cur:null,{fantome:true,attente:att,perdu});
+    const m=Math.floor(window.innerHeight*.15),sz=Math.floor(m/5);
+    const nxc=$('nx'+s);nxc.getContext('2d').setTransform(1,0,0,1,0,0);
+    E.minis(nxc,(src.nx||J.nx||'').slice(0,3),{s:Math.floor(sz*dpr*.8),pas:Math.floor(sz*dpr*.8*3.4)});
+    E.minis($('rs'+s),src.rs?[src.rs]:[],{s:Math.floor(sz*dpr*.8)});
+    $('sc'+s).textContent=fr(src.sc);$('li'+s).textContent=src.li|0;$('nv'+s).textContent=src.nv||P.niv;
+    $('at'+s).textContent=att;$('ab'+s).classList.toggle('vide',!att);
+    const f=flash[s]&&flash[s].t>t?flash[s]:null;
+    const an=f?`+${f.n} ligne${f.n>1?'s':''}<small>chez ${esc(E.nomCote(S,1-s))}</small>`:'';
+    if($('an'+s).innerHTML!==an)$('an'+s).innerHTML=an;
+  }
+  const centre=`<div class="vs">contre</div>
+    <div><div class="petit">Manches</div><div class="manches" style="color:var(--ink)"><span style="color:${E.COUL[0]}">${S.vic[0]}</span><i>–</i><span style="color:${E.COUL[1]}">${S.vic[1]}</span></div></div>
+    <div class="mini">${qrSalon}<div>Pour regarder sur un téléphone :<b>${lien.code}</b></div></div>
+    <div class="outils">${peutJouer()?'<button id="o-salon">Réglages et joueurs</button>':''}<button id="b-quitter">Quitter</button></div>`;
+  if($('centre').dataset.h!==centre){$('centre').innerHTML=centre;$('centre').dataset.h=centre;}
+  // décompte de départ
+  const dc=decompte>t?Math.ceil((decompte-t)/1000):0;
+  $('decompte').hidden=!dc;if(dc)$('decompte').textContent=dc;
+  // fin de manche
+  if(P.fin&&$('voile').hidden&&finVue!==P.b){
+    finVue=P.b;
+    const g=P.fin.gagnant,p=P.fin.perdant;
+    const ligne=(t,f)=>`<tr><th>${t}</th><td style="color:${E.COUL[0]}">${f(P.j[0])}</td><td style="color:${E.COUL[1]}">${f(P.j[1])}</td></tr>`;
+    ouvrirVoile(`<h2 style="color:${E.COUL[g]}">${esc(E.nomCote(S,g))} gagne !</h2>
+      <p>Le puits de ${esc(E.nomCote(S,p))} a débordé. Manches : ${S.vic[0]} – ${S.vic[1]}</p>
+      <table><tr><th></th><th>${esc(E.nomCote(S,0))}</th><th>${esc(E.nomCote(S,1))}</th></tr>
+      ${ligne('Score',j=>fr(j.sc))}${ligne('Lignes',j=>j.li)}${ligne('Lignes envoyées',j=>j.en)}${ligne('Niveau',j=>j.nv)}</table>
+      <div class="actions">${peutJouer()?'<button class="pri" id="f-rejouer">Rejouer</button><button id="f-regl">Réglages et joueurs</button>':''}<button id="f-voir">Voir les puits</button><button id="f-accueil">Accueil</button></div>`);
+  }
+  if(!P.fin&&!$('voile').hidden&&!aConfirmer)fermerVoile();
+  if($('voile').hidden&&(!document.activeElement||document.activeElement===document.body)){const b=$('centre').querySelector('button');b&&b.focus();}
+}
+
+/* ---------- fin, confirmations, commandes ---------- */
+function ouvrirVoile(h){
+  $('fin').innerHTML=h;$('voile').hidden=false;
+  for(const s of ECRANS)$(s).inert=true;
+  setTimeout(()=>{const b=$('fin').querySelector('button');b&&b.focus();},30);
+}
+function fermerVoile(){
+  $('voile').hidden=true;for(const s of ECRANS)$(s).inert=false;
+  const b=$('centre').querySelector('button');if(b&&!$('jeu').hidden)b.focus();
+}
+let aConfirmer=null;
+function confirmer(question,action){
+  ouvrirVoile(`<h2 style="font-size:5vh">${question}</h2><p>La manche en cours sera abandonnée.</p><div class="actions"><button id="c-non">Non, continuer</button><button class="pri" id="c-oui">Oui</button></div>`);
+  aConfirmer=action;
+}
+function versAccueil(){
+  if(lien){lien.fermer();lien=null;}
+  S=null;Salon.eveil(false);$('voile').hidden=true;$('decompte').hidden=true;for(const s of ECRANS)$(s).inert=false;
+  $('vue-salon').dataset.h='';$('centre').dataset.h='';
+  try{history.replaceState(null,'',location.pathname);}catch(x){}
+  majReprendre();$('err-accueil').textContent='';montrer('accueil');
+}
+const nouvelleGraine=()=>Math.floor(Math.random()*4294967295)+1;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const enCours=()=>S&&E.enJeu(S);
+  switch(b.id){
+    case 'f-rejouer':fermerVoile();lien.envoyer({t:'lancer',g:nouvelleGraine()});break;
+    case 'f-regl':fermerVoile();lien.envoyer({t:'salon'});break;
+    case 'f-voir':fermerVoile();break;
+    case 'f-accueil':versAccueil();break;
+    case 'o-salon':if(enCours())confirmer('Revenir aux réglages et aux joueurs ?',()=>lien.envoyer({t:'salon'}));else lien.envoyer({t:'salon'});break;
+    case 'b-lancer':lien.envoyer({t:'lancer',g:nouvelleGraine()});break;
+    case 'lib-0':case 'lib-1':lien.envoyer({t:'liberer',s:+b.id.slice(4)});break;
+    case 'b-quitter':if(enCours())confirmer('Quitter le duel ?',versAccueil);else versAccueil();break;
+    case 'c-oui':{const a=aConfirmer;aConfirmer=null;fermerVoile();if(a)a();break;}
+    case 'c-non':aConfirmer=null;fermerVoile();break;
+  }
+});
+/* bouton Retour de la télécommande */
+document.addEventListener('keydown',e=>{
+  if(!(e.key==='Escape'||e.key==='GoBack'||e.key==='BrowserBack'||e.key==='Backspace'&&$('saisie').hidden))return;
+  if(!$('voile').hidden){aConfirmer=null;fermerVoile();e.preventDefault();return;}
+  if(!$('saisie').hidden){montrer('accueil');e.preventDefault();}
+});
+
+/* ---------- saisie du code ---------- */
+let saisie='';
+$('clavier').innerHTML=[...LETTRES].map(l=>`<button data-l="${l}">${l}</button>`).join('');
+function majSaisie(){$('cases').innerHTML=[0,1,2,3].map(i=>`<span class="${i===saisie.length?'ici':''}">${saisie[i]||''}</span>`).join('');$('err-saisie').textContent='';}
+$('clavier').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||saisie.length>=4)return;saisie+=b.dataset.l;majSaisie();if(saisie.length===4)$('s-valide').focus();};
+$('s-efface').onclick=()=>{saisie=saisie.slice(0,-1);majSaisie();};
+$('s-retour').onclick=()=>montrer('accueil');
+$('s-valide').onclick=()=>ouvrir(saisie,'err-saisie');
+document.addEventListener('keydown',e=>{
+  if($('saisie').hidden)return;
+  const l=e.key.toUpperCase();
+  if(/^[A-Z]$/.test(l)&&LETTRES.includes(l)&&saisie.length<4){saisie+=l;majSaisie();e.preventDefault();if(saisie.length===4)$('s-valide').focus();}
+  else if(e.key==='Backspace'){saisie=saisie.slice(0,-1);majSaisie();e.preventDefault();}
+});
+majSaisie();
+
+/* lien direct empilo-tv.html#ABCD : afficher ce duel */
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(h))ouvrir(h,'err-accueil');
+}
+</script>
+</body>
+</html>

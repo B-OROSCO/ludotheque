@@ -16,7 +16,7 @@
     dixit:{alias:'Rêveries',kw:'imagination images illustrations devinettes créativité'},
     pigeon:{alias:'Vrai ou Bobard',kw:'bluff culture générale équipes mensonge quiz'},
     treize:{alias:'Même idée',kw:'coopératif mots association idées'},
-    blocs:{alias:'Empilo',kw:'tetris adresse réflexes solo arcade'},
+    blocs:{alias:'Empilo',kw:'tetris adresse réflexes solo arcade duel à deux télé tv téléphone lignes grises'},
     filon:{alias:'Filon',kw:'plateformes aventure solo arcade niveaux'},
     pong:{alias:'Rebond',kw:'raquettes adresse réflexes arcade contre l’ordinateur'},
     mahjong:{alias:'Mahjong solitaire',kw:'mahjong majong mah-jong tuiles paires shanghai tortue patience casse-tête solo chronomètre'},
