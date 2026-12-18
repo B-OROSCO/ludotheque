@@ -330,7 +330,9 @@ function win(){
   const w=G.players.filter(p=>p.score===top);
   G.phase='over';
   G.msg=w.length>1?w.map(p=>p.name).join(' et ')+' finissent ex æquo avec '+top+' points : partie terminée.':(w[0].ai||G.mode==='duo'?w[0].name+' gagne la partie avec '+top+' points !':'Vous gagnez la partie avec '+top+' points !');
-  log(G.msg);render();return true;
+  log(G.msg);render();
+  if(!G.compte&&window.Profil){G.compte=true;const moi=G.mode==='duo'?-1:0;Profil.fin('chouette',moi<0?null:G.players[0].score<top?'p':w.length>1?'n':'g',moi<0?{}:{score:G.players[0].score});}
+  return true;
 }
 function endTurn(){if(win())return;G.cur=(G.cur+1)%G.players.length;startTurn();}
 

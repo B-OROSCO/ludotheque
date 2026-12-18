@@ -235,6 +235,7 @@ function retirer(a,b){
     finie=Date.now();clearInterval(timer);
     const s=Math.floor((finie-t0)/1000),r=record();
     if(!melanges&&(r==null||s<r))try{localStorage.setItem(cleRec(),JSON.stringify(s));}catch(e){}
+    if(window.Profil)Profil.fin('mahjong','g',melanges?{}:{score:s,mieux:'bas',u:'s',niv:{tortue:'Tortue',pyramide:'Pyramide',temple:'Temple'}[lay]||lay});
   }
 }
 function toucher(i){

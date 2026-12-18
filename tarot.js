@@ -322,6 +322,7 @@ function endHand(){
     M.over=true;
     const top=Math.max(...M.score),w=M.score.map((s,p)=>s===top?p:-1).filter(p=>p>=0);
     msg+=w.length>1?` Partie terminée : égalité entre ${w.map(nm).join(' et ')}.`:` Partie terminée : ${nm(w[0])} ${vb(w[0],'gagne','gagnez')} la partie.`;
+    if(window.Profil){const moi=nHum()===1?R.seats.findIndex(s=>s.h):-1;Profil.fin('tarot',moi<0?null:w.includes(moi)?(w.length>1?'n':'g'):'p',moi<0?{}:{score:M.score[moi],niv:n+' joueurs'});}
   }
 }
 

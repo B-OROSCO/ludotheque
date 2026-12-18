@@ -142,7 +142,7 @@ function autoNotes(){
   after();
 }
 function after(){
-  if(S.val.every((v,i)=>v===S.sol[i])){S.done=true;S.sel=-1;}
+  if(!S.done&&S.val.every((v,i)=>v===S.sol[i])){S.done=true;S.sel=-1;if(window.Profil)Profil.fin('sudoku','g',S.hints?{}:{score:S.time,mieux:'bas',u:'s',niv:LEVELS[S.level].label});}
   save();render();
 }
 

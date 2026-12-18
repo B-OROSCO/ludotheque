@@ -73,7 +73,7 @@ function fillEmpty(p,i,to){
 }
 function crapette(p){
   clearTimeout(aiT);clearTimeout(stuckT);
-  if(!G.stock[p].length){G.over=true;msg=p===0?'Crapette ! Vous n’avez plus aucune carte : partie gagnée !':'L’ordinateur s’est débarrassé de toutes ses cartes : partie perdue.';render();return;}
+  if(!G.stock[p].length){G.over=true;msg=p===0?'Crapette ! Vous n’avez plus aucune carte : partie gagnée !':'L’ordinateur s’est débarrassé de toutes ses cartes : partie perdue.';render();if(window.Profil)Profil.fin('crapette',p===0?'g':'p');return;}
   msg=p===0?'Crapette ! Vous prenez la pile la plus petite.':'Crapette de l’ordinateur ! Il prend la pile la plus petite.';
   endRound(p);
 }

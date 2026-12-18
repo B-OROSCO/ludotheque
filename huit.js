@@ -67,7 +67,7 @@ function endRound(w){
   pts.forEach((x,i)=>M.scores[i]+=x);
   const lost=M.scores.some(x=>x>=200);
   G.msg=`${NAMES[w]} ${w===0?'avez':'a'} posé toutes ${w===0?'vos':'ses'} cartes ! `+pts.map((x,i)=>i===w?'':`${NAMES[i]} +${x}`).filter(Boolean).join(', ')+'.';
-  if(lost){const best=Math.min(...M.scores),win=M.scores.indexOf(best);G.msg+=` Fin de la partie : ${NAMES[win]} ${win===0?'gagnez':'gagne'} avec ${best} points.`;M.done=true;}
+  if(lost){const best=Math.min(...M.scores),win=M.scores.indexOf(best);G.msg+=` Fin de la partie : ${NAMES[win]} ${win===0?'gagnez':'gagne'} avec ${best} points.`;M.done=true;if(window.Profil)Profil.fin('huit',best===M.scores[0]?(M.scores.filter(x=>x===best).length>1?'n':'g'):'p',{score:M.scores[0],mieux:'bas',u:'pts de pénalité',niv:M.n+' joueurs'});}
   render();
 }
 function next(){

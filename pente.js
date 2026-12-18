@@ -65,6 +65,7 @@ function play(x,y){
   else if(S.moves>=S.n*S.n){S.over=true;}
   else S.turn=3-p;
   render();
+  if(S.over&&window.Profil)Profil.duel('pente',names(),S.win?S.win.p:-1);
   if(isAI())setTimeout(aiMove,420);
   return true;
 }

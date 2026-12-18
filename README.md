@@ -42,6 +42,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `reseau.js` : parties à distance (créer une partie, partager le code ou le lien, rejoindre) ; utilisé par Les Seize, Galets, Piments, Pousse-pousse, Archipels et Estoc
 - `api/salle.php` : relais des parties en ligne sur l'hébergement (PHP, sans base de données : une salle = un fichier dans `api/salles/`, effacé 24 h après la dernière activité)
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
+- `profil.js` : profil joueur (`#profil`, « Mon profil » dans le bandeau) : pseudo et statistiques par jeu gardées dans le navigateur (localStorage `ludo-profils`)
 - `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize, les échecs, Pousse-pousse et Croisemots
 - `api/comptes.php` : comptes et parties en différé côté serveur (PHP, sans base de données : fichiers JSON dans `api/donnees/`)
 
@@ -116,6 +117,14 @@ Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes par
 - Données dans `api/donnees/` (créé automatiquement, fermé à la lecture directe par `.htaccess`, jamais écrasé par le déploiement). Mots de passe hachés (`password_hash`), connexions par jeton.
 - Le serveur ne connaît pas les règles : il vérifie que c'est bien le tour du joueur et que son appareil a vu tous les coups ; chaque appareil rejoue la partie.
 - Ajouter un jeu : l'ajouter à `JEUX` dans `api/comptes.php` et `comptes.js`, une option `value="diff"` dans son sélecteur de mode, puis `Comptes.differe(select, div, {vue, opts, charger, coup, maj})` et `envoyer(coup, {tour, fin})` après chaque coup joué sur l'appareil.
+
+## Profil joueur et statistiques
+
+La page « Mon profil » (`#profil`) compte, pour chaque jeu, les parties jouées, les victoires, les défaites, le meilleur score et la date de la dernière partie. Tout reste sur l'appareil (localStorage `ludo-profils`), sans compte. Plusieurs profils peuvent cohabiter (un par membre de la famille) ; le profil actif reçoit les parties. Bouton pour remettre à zéro un jeu ou tout le profil.
+
+- Chaque jeu signale sa fin de partie avec `Profil.fin(jeu, res, {score, mieux, u, niv, cle})` : `res` = `'g'` victoire, `'p'` défaite, `'n'` nulle, `null` partie sans résultat personnel (à plusieurs sur le même écran, solo à score). `mieux: 'bas'` pour un temps ou un nombre d'essais, `u: 's'` pour une durée, `niv` garde un record par niveau, `cle` évite de recompter une partie en différé rouverte.
+- Raccourci `Profil.duel(jeu, noms, gagnant)` pour les jeux qui appellent « Vous » le joueur de l'appareil.
+- Nouveau jeu : appeler `Profil.fin` une seule fois à la fin de la partie (pas à chaque affichage).
 
 ## Application (PWA)
 

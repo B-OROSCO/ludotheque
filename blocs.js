@@ -97,11 +97,13 @@ function gameOver(){
   let rec='';
   if(st.mode==='marathon'&&st.score>getBest('marathon')){setBest('marathon',st.score);rec=' Nouveau record !';}
   overlay('Partie terminée',`${st.score.toLocaleString('fr-FR')} points, ${st.lines} lignes.${rec}`,'Rejouer');hud();draw();
+  if(window.Profil)Profil.fin('blocs',st.mode==='sprint'?'p':null,st.mode==='sprint'?{}:{score:st.score,niv:'Marathon'});
 }
 function finish(){
   running=false;st.over=true;
   const b=getBest('sprint');let rec='';
   if(!b||st.time<b){setBest('sprint',Math.round(st.time));rec=' Nouveau record !';}
+  if(window.Profil)Profil.fin('blocs','g',{score:st.time,mieux:'bas',u:'s',niv:'Sprint 40 lignes'});
   overlay('40 lignes !',`Temps : ${fmtT(st.time)}.${rec}`,'Rejouer');hud();draw();
 }
 function tile(c,x,y,s,col,alpha){

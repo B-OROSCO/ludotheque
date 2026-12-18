@@ -639,6 +639,14 @@ body.x-lock{overflow:hidden}
   </div></div>
 </div>
 
+<!-- ============ MON PROFIL (stats par jeu, sur cet appareil) ============ -->
+<div class="view" id="v-profil" hidden>
+  <header class="band lid lpf"><div class="wrap">
+    <div><h1>Mon profil</h1><p>Vos victoires et vos meilleurs scores, jeu par jeu. Tout est compté automatiquement à la fin de chaque partie et gardé sur cet appareil.</p></div>
+  </div></header>
+  <div class="band"><div class="wrap"><div id="pf-app"></div></div></div>
+</div>
+
 <!-- ============ MES PARTIES (comptes, parties en différé) ============ -->
 <div class="view" id="v-parties" hidden>
   <header class="band lid lcp"><div class="wrap">
@@ -3018,6 +3026,7 @@ body.x-lock{overflow:hidden}
 <script src="accueil.js"></script>
 <script src="reseau.js"></script>
 <script src="comptes.js"></script>
+<script src="profil.js"></script>
 <script src="quarto.js"></script>
 <script src="belote.js"></script>
 <script src="tarot.js"></script>
@@ -3064,7 +3073,7 @@ body.x-lock{overflow:hidden}
 <script src="taupes.js"></script>
 <script>
 {
-  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','421','chouette','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames','tarot'];
+  const views=['accueil','profil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','421','chouette','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames','tarot'];
   const show=()=>{
     let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';

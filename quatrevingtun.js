@@ -233,6 +233,7 @@ function bilan(){
     const p=G.players[reste[0]];
     G.msg=`${txt}${fin} Partie terminée : ${p.name==='Vous'?'vous gardez les 21 jetons et perdez':p.name+' garde les 21 jetons et perd'}.`;
     G.log.unshift(`Partie terminée : ${p.name==='Vous'?'vous perdez':p.name+' perd'}.`);
+    if(window.Profil)Profil.fin('421',G.players.some(q=>q.name==='Vous')?(p.name==='Vous'?'p':'g'):null);
   }else{
     G.etape='bilan';G.msg=txt+fin;
   }

@@ -204,6 +204,7 @@ function finish(){
   }
   match[w]+=mult;
   G.over={w,mult};G.dice=null;render();
+  if(window.Profil)Profil.fin('backgammon',G.mode==='ia'?(w===0?'g':'p'):null);
 }
 const who=(pl=G.cur)=>G.mode==='ia'?(pl===0?'Vous':'L’ordinateur'):NAME[pl];
 

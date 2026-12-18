@@ -168,6 +168,10 @@ function jouer(e){
   if(G.fini){
     score[G.codeur]+=G.essais.length+(G.trouve?0:1);
     if(G.mode==='duo')manche++;
+    if(window.Profil){
+      if(G.mode==='dec')Profil.fin('mastermind',G.trouve?'g':'p',G.trouve?{score:G.essais.length,mieux:'bas',u:'essais',niv:G.k+' pierres, '+G.c+' couleurs'}:{});
+      else Profil.fin('mastermind',G.mode==='cod'?(G.trouve?'p':'g'):null);
+    }
   }
   rendu();
 }
