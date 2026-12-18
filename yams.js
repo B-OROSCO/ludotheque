@@ -111,6 +111,8 @@ function mark(k){
   if(G.players.every(q=>CATS.every(c=>q.sheet[c.k]!=null))){G.over=true;end();}
   else G.cur=(G.cur+1)%G.players.length;
   render();next();
+  /* tournoi de la soirée : scores de la partie (en solo, le tournoi ne sait pas qui jouait : saisie à la main) */
+  if(G.over&&G.mode!=='solo'&&window.Tournoi)Tournoi.signaler('yams',{places:G.players.map(q=>({nom:q.name,score:total(q.sheet),ia:!!q.ai}))});
 }
 function end(){
   if(window.Profil){

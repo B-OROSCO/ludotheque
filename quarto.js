@@ -120,7 +120,11 @@ function render(){
 function place(i){
   S.board[i]=S.sel;S.last=i;S.sel=-1;
   S.win=winning(S.board,S.sqv);
-  if(S.win||!S.avail.length){S.over=true;render();if(window.Profil)Profil.duel('quarto',names(),S.win?S.turn:-1,{cle:dif()?'d'+D.partie.id:null});return;}
+  if(S.win||!S.avail.length){S.over=true;render();
+    if(window.Profil)Profil.duel('quarto',names(),S.win?S.turn:-1,{cle:dif()?'d'+D.partie.id:null});
+    /* tournoi de la soirée : résultat de la partie */
+    if(window.Tournoi)Tournoi.signaler('quarto',{places:names().map((nom,i)=>({nom,ia:S.mode==='ia'&&i===1})),gagnant:S.win?S.turn:-1,texte:$('q-status').textContent});
+    return;}
   S.phase='give';render();
 }
 function give(p){

@@ -317,6 +317,9 @@ function doMove(m,recu){
     const mat=!legal(state).length&&inCheck(state,state.t),gc=state.t==='w'?'b':'w',moi=partie()||isAI()?humanCol():null;
     Profil.fin('echecs',!moi?null:!mat?'n':gc===moi?'g':'p',{cle:partie()?'d'+partie().id:null});
   }
+  /* tournoi de la soirée : résultat de la partie */
+  if(over&&window.Tournoi){const mat=!legal(state).length&&inCheck(state,state.t);
+    Tournoi.signaler('echecs',{places:['w','b'].map(c=>({nom:c==='w'?'Blancs':'Noirs',ia:isAI()&&c!==humanCol()})),gagnant:mat?(state.t==='w'?1:0):-1,texte:over});}
 }
 /* en différé : le coup part au serveur avec le tour suivant et, s'il y a lieu, le résultat */
 function envoyerDiff(m){
