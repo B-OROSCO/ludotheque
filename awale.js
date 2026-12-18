@@ -176,6 +176,8 @@ function play(i){
     over=ending(state,seen[key]>=3);
     if(over){const[a,b]=over.g;score[a>b?0:b>a?1:2]++;}
     show({last:res.path[res.path.length-1],taken:res.taken});next();
+    /* tournoi de la soirée : résultat de la partie (graines prises) */
+    if(over&&window.Tournoi)Tournoi.signaler('awale',{places:[{nom:isAI()?'Vous':'Sud',score:over.g[0]},{nom:isAI()?'Ordinateur':'Nord',score:over.g[1],ia:isAI()}]});
   };
   step();
 }

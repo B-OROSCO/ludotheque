@@ -44,6 +44,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `serveur-local.py` / `serveur-local.bat` : mode réseau local (voir plus bas)
 - `comptes.js` : comptes de joueurs, page « Mes parties » (`#parties`) et parties en différé ; utilisé par Les Seize, les échecs, Pousse-pousse et Croisemots
 - `api/comptes.php` : comptes et parties en différé côté serveur (PHP, sans base de données : fichiers JSON dans `api/donnees/`)
+- `tournoi.js` : tournoi d'une soirée (`#tournoi`), plusieurs parties et plusieurs jeux, classement gardé sur l'appareil
 
 Aucun outil de compilation : ouvrir `index.html` dans un navigateur suffit.
 
@@ -116,6 +117,16 @@ Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes par
 - Données dans `api/donnees/` (créé automatiquement, fermé à la lecture directe par `.htaccess`, jamais écrasé par le déploiement). Mots de passe hachés (`password_hash`), connexions par jeton.
 - Le serveur ne connaît pas les règles : il vérifie que c'est bien le tour du joueur et que son appareil a vu tous les coups ; chaque appareil rejoue la partie.
 - Ajouter un jeu : l'ajouter à `JEUX` dans `api/comptes.php` et `comptes.js`, une option `value="diff"` dans son sélecteur de mode, puis `Comptes.differe(select, div, {vue, opts, charger, coup, maj})` et `envoyer(coup, {tour, fin})` après chaque coup joué sur l'appareil.
+
+## Tournoi de la soirée
+
+Page `#tournoi` (bouton « Tournoi » du bandeau) : on nomme les joueurs, on coche les jeux et le nombre de parties de chacun (on peut ajouter un jeu « sur la table », hors du site), on choisit le barème (victoire 3 / égalité 1, ou 1 point par adversaire battu). Pour un jeu à deux, les joueurs tournent : chacun affronte les autres à tour de rôle. Pour un jeu en solo, tout le monde joue chacun son tour et l'on compare les scores.
+
+Pendant une partie, un bouton en bas de l'écran donne le résultat à enregistrer. La fin de partie est repérée toute seule : par le message de fin du jeu (« Bob gagne. », « Partie nulle »…) ou, plus précisément, par `Tournoi.signaler(jeu, {places, gagnant, texte})` appelé par le jeu (Les Seize, Cascade, Yams, échecs, awalé pour l'instant). Le résultat est toujours présenté pour confirmation. Tout est gardé dans `localStorage` (`ludo-tournois`), sans serveur.
+
+Brancher un jeu : à la fin d'une partie, une seule fois,
+`window.Tournoi && Tournoi.signaler('<id de la fiche>', {places: [{nom:'Vous', score:12}, {nom:'Ordinateur', score:9, ia:true}], gagnant: 0})`
+(`gagnant` = indice de la place, `-1` pour une partie nulle ; sans `gagnant`, les scores décident, `scoreBas:true` si le plus petit gagne). Les places humaines vont, dans l'ordre, aux joueurs de la partie du tournoi.
 
 ## Application (PWA)
 

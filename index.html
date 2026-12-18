@@ -638,6 +638,14 @@ body.x-lock{overflow:hidden}
   <div class="band"><div class="wrap"><div id="cp-app"></div></div></div>
 </div>
 
+<!-- ============ TOURNOI (soirée : plusieurs parties, plusieurs jeux) ============ -->
+<div class="view" id="v-tournoi" hidden>
+  <header class="band lid ltn"><div class="wrap">
+    <div><h1>Tournoi de la soirée</h1><p>Plusieurs parties, un ou plusieurs jeux, un seul tableau des scores. Nommez les joueurs, choisissez les jeux : après chaque partie, le résultat s’ajoute au classement. Tout reste sur cet appareil.</p></div>
+  </div></header>
+  <div class="band"><div class="wrap"><div id="tn-app"></div></div></div>
+</div>
+
 <!-- ============ QUARTO ============ -->
 <div class="view" id="v-quarto" hidden>
   <header class="band lid lq"><div class="wrap">
@@ -3009,6 +3017,7 @@ body.x-lock{overflow:hidden}
 <script src="accueil.js"></script>
 <script src="reseau.js"></script>
 <script src="comptes.js"></script>
+<script src="tournoi.js"></script>
 <script src="quarto.js"></script>
 <script src="belote.js"></script>
 <script src="tarot.js"></script>
@@ -3055,7 +3064,7 @@ body.x-lock{overflow:hidden}
 <script src="taupes.js"></script>
 <script>
 {
-  const views=['accueil','parties','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','421','chouette','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames','tarot'];
+  const views=['accueil','parties','tournoi','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','sheep','sudoku','yams','421','chouette','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames','tarot'];
   const show=()=>{
     let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';
@@ -3188,7 +3197,7 @@ body.x-lock{overflow:hidden}
   sync();
   /* une partie commence : premier geste dans la zone de jeu */
   const start=e=>{
-    const p=e.target.closest&&e.target.closest('.band.play');if(!p||e.target.closest('.x-bar'))return;
+    const p=e.target.closest&&e.target.closest('.band.play');if(!p||e.target.closest('.x-bar,.tn-bar,.tn-dlg'))return;
     if(e.type==='keydown'&&(e.target.closest('input,textarea,select')||!/^(Arrow|Enter| |Space)/.test(e.key)))return;
     if(e.type==='click'&&!e.target.closest('button,canvas,svg,.card,.sq-c,.sq-row,.q-cell,.d-card,input,label'))return;
     const v=p.closest('.view');if(v.dataset.auto==='done')return;

@@ -313,6 +313,9 @@ function doMove(m,recu){
   state=make(state,m);sel=-1;finish();
   if(!recu&&partie())envoyerDiff(m);
   draw();status();next();
+  /* tournoi de la soirée : résultat de la partie */
+  if(over&&window.Tournoi){const mat=!legal(state).length&&inCheck(state,state.t);
+    Tournoi.signaler('echecs',{places:['w','b'].map(c=>({nom:c==='w'?'Blancs':'Noirs',ia:isAI()&&c!==humanCol()})),gagnant:mat?(state.t==='w'?1:0):-1,texte:over});}
 }
 /* en différé : le coup part au serveur avec le tour suivant et, s'il y a lieu, le résultat */
 function envoyerDiff(m){
