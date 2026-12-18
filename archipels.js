@@ -20,69 +20,177 @@ st.textContent=`
 #ar-app .ar-card{display:inline-grid;place-items:center;width:20px;height:27px;border-radius:4px;background:#fdf6e3;border:1px solid #0003;font-size:13px;line-height:1}
 #ar-app .ar-reg{font-size:13px;color:var(--mut);margin:6px 0 0;line-height:1.5}
 #ar-app .ar-reg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-#ar-app .pz-board svg{cursor:pointer}
+#ar-app .pz-board svg{cursor:default}
 #ar-app .pz-side>.ar-main{grid-column:1;grid-row:1}#ar-app .pz-side>.pz-score{grid-column:2;grid-row:1/3}#ar-app .pz-side>.ar-more{grid-column:1;grid-row:2}
-#ar-app .ar-main .q-status{margin-bottom:6px}#ar-app .ar-dice:empty,#ar-app .ar-act:empty{display:none}
+#ar-app .ar-main .q-status{margin-bottom:6px;min-height:2.6em}
+#ar-app .ar-reg+.ar-reg{margin-top:2px}
+#ar-app .ar-act .ar-nb{font-size:13px;color:var(--mut)}
+#ar-app [data-t]{cursor:pointer}
+#ar-app .ar-dice{min-height:34px}
+/* écran large en partie : panneau à droite de la carte, à la hauteur de la carte (il défile au besoin),
+   pour que la carte garde sa place quoi qu'affiche le panneau */
+@media (min-aspect-ratio:5/4) and (min-width:700px){
+ .view.jeu #ar-app .pz-wrap{flex-direction:row;align-items:stretch;gap:16px}
+ .view.jeu #ar-app .pz-board{flex:1 1 auto;max-width:calc((100svh - 96px)*var(--r));margin:0;align-self:flex-start}
+ .view.jeu #ar-app .pz-side{display:block;flex:0 0 300px;min-width:0;max-width:300px;contain:size;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+ .view.jeu #ar-app .pz-side .pz-score{margin:8px 0}
+ .view.jeu #ar-app .pz-side .pz-pl{padding:6px 10px;min-height:0}
+}
+@media (min-aspect-ratio:5/4) and (min-width:700px) and (max-height:520px){
+ .view.jeu #ar-app .pz-board{max-width:calc((100svh - 20px)*var(--r))}
+ .view.jeu #ar-app .pz-side{flex-basis:clamp(200px,28vw,300px)}
+ .view.jeu #ar-app .pz-score{grid-template-columns:1fr}
+}
 `;
 document.head.append(st);
 
-/* ---------- la carte ---------- */
-const GW=36,GH=22,HS=20,SQ=Math.sqrt(3),PADT=36,PADB=36;
-const REG=[
+/* ---------- les cartes ----------
+   Chaque carte : une grille de cases hexagonales (gw × gh), des régions (bonus, couleur, territoires et case
+   centrale de chacun), et des routes (paires de territoires reliés par-delà la mer ou le vide).
+   Les territoires naissent autour de leur case centrale (rayon 2) ; deux centres à 3 cases se touchent,
+   à 6 cases ou plus ils sont séparés. Route [a,b,'w'] : passe par le bord de la carte (le monde est rond). */
+const MONDES=[
+{id:'archipels',nom:'Archipels',univers:'Six archipels sur une mer chaude',gw:36,gh:22,fond:'#1d5c7a',motif:'vagues',routes:'routes maritimes',
+ reg:[
   {nom:'Les Brumes',bonus:3,col:'#7c8fa6',t:['Phare-Gris','Vieux-Port','Cap Brumeux','Lande','Tourbière'],c:[[3,3],[6,2],[9,3],[4,6],[7,6]]},
   {nom:'Les Falaises',bonus:3,col:'#9b7653',t:['Nid-d’Aigle','Pointe-Nord','Grand-Récif','Anse Bleue','Hautes-Roches','Belvédère'],c:[[24,2],[27,2],[30,2],[32,5],[29,5],[26,5]]},
   {nom:'La Grande Terre',bonus:5,col:'#5f8d4e',t:['Moulins','Citadelle','Vergers','Carrières','Lac-Miroir','Plaine d’Or','Forêt-Profonde'],c:[[14,9],[17,8],[20,9],[13,12],[16,12],[19,12],[22,12]]},
-  {nom:'Les Dunes',bonus:2,col:'#c9a66b',t:['Oasis','Mirage','Erg Rouge','Caravansérail'],c:[[3,14],[6,13],[4,17],[7,16]]},
-  {nom:'Les Palmes',bonus:3,col:'#3f9c8f',t:['Lagune','Cocotiers','Mangrove','Volcan','Baie-des-Tortues'],c:[[28,12],[31,12],[29,15],[32,15],[30,18]]},
-  {nom:'L’Atoll',bonus:2,col:'#d97a8a',t:['Corail','Perles','Îlot-Sable'],c:[[15,18],[18,18],[16,20]]},
+  {nom:'Les Dunes',bonus:2,col:'#c9a66b',lab:'b',t:['Oasis','Mirage','Erg Rouge','Caravansérail'],c:[[3,14],[6,13],[4,17],[7,16]]},
+  {nom:'Les Palmes',bonus:3,col:'#3f9c8f',lab:'b',t:['Lagune','Cocotiers','Mangrove','Volcan','Baie-des-Tortues'],c:[[28,12],[31,12],[29,15],[32,15],[30,18]]},
+  {nom:'L’Atoll',bonus:2,col:'#d97a8a',lab:'b',t:['Corail','Perles','Îlot-Sable'],c:[[15,18],[18,18],[16,20]]},
+ ],
+ mer:[['Tourbière','Moulins'],['Cap Brumeux','Citadelle'],['Tourbière','Mirage'],['Belvédère','Vergers'],['Hautes-Roches','Lagune'],['Anse Bleue','Cocotiers'],
+  ['Forêt-Profonde','Lagune'],['Lac-Miroir','Corail'],['Carrières','Mirage'],['Caravansérail','Corail'],['Perles','Mangrove'],['Belvédère','Forêt-Profonde']]},
+{id:'monde',nom:'Le Monde',univers:'Les continents de la Terre',gw:47,gh:29,fond:'#24587c',motif:'graticule',routes:'routes maritimes',
+ reg:[
+  {nom:'Amérique du Nord',bonus:5,col:'#c98a3e',t:['Alaska','Arctique','Groenland','Côte Pacifique','Prairies','Labrador','Grands Lacs','Golfe du Mexique'],c:[[2,3],[5,2],[13,1],[3,6],[6,5],[9,3],[9,6],[7,9]]},
+  {nom:'Amérique latine',bonus:3,col:'#5f9e4f',lab:'b',t:['Mexique','Caraïbes','Colombie','Amazonie','Andes','Patagonie'],c:[[5,12],[13,11],[7,15],[10,17],[7,18],[8,22]]},
+  {nom:'Europe',bonus:5,col:'#4f7fbf',t:['Islande','Îles Britanniques','Scandinavie','Ibérie','Europe de l’Ouest','Europe centrale','Balkans','Europe de l’Est'],c:[[19,2],[19,8],[27,2],[22,11],[25,8],[28,7],[28,10],[30,4]]},
+  {nom:'Afrique',bonus:3,col:'#d0a33a',lab:'b',t:['Maghreb','Vallée du Nil','Afrique de l’Ouest','Congo','Afrique de l’Est','Afrique australe','Madagascar'],c:[[24,17],[28,16],[22,20],[26,20],[29,19],[27,23],[33,25]]},
+  {nom:'Moyen-Orient',bonus:2,col:'#b06a8f',lab:[26.5,13.4],t:['Anatolie','Arabie','Perse'],c:[[31,11],[32,15],[34,12]]},
+  {nom:'Asie',bonus:7,col:'#8e6fc0',t:['Oural','Sibérie','Extrême-Orient','Asie centrale','Mongolie','Chine','Inde','Indochine','Japon'],c:[[33,5],[36,2],[41,3],[35,8],[39,6],[39,10],[36,15],[40,14],[45,8]]},
+  {nom:'Océanie',bonus:2,col:'#3fa3a8',lab:'b',t:['Insulinde','Nouvelle-Guinée','Australie','Nouvelle-Zélande'],c:[[40,19],[44,19],[41,25],[46,27]]},
+ ],
+ mer:[['Groenland','Islande'],['Islande','Îles Britanniques'],['Îles Britanniques','Europe de l’Ouest'],['Îles Britanniques','Scandinavie'],
+  ['Ibérie','Maghreb'],['Caraïbes','Golfe du Mexique'],['Caraïbes','Colombie'],['Amazonie','Afrique de l’Ouest'],['Alaska','Extrême-Orient','w'],
+  ['Japon','Extrême-Orient'],['Japon','Chine'],['Madagascar','Afrique de l’Est'],['Insulinde','Australie'],['Nouvelle-Guinée','Australie'],
+  ['Nouvelle-Zélande','Australie']]},
+{id:'royaumes',nom:'Royaumes d’Occident',univers:'L’Europe médiévale',gw:36,gh:28,fond:'#4f7884',motif:'vagues',routes:'routes maritimes',
+ reg:[
+  {nom:'Îles du Nord',bonus:3,col:'#6f8f6a',t:['Irlande','Écosse','Northumbrie','Wessex'],c:[[2,5],[6,1],[7,4],[7,7]]},
+  {nom:'Royaume de France',bonus:4,col:'#4a6fb5',lab:[3.6,11.2],t:['Normandie','Bretagne','Flandre','Île-de-France','Aquitaine','Bourgogne','Languedoc'],c:[[12,11],[9,13],[15,9],[14,12],[11,16],[16,14],[13,18]]},
+  {nom:'Ibérie',bonus:3,col:'#c58b3a',lab:'b',t:['Portugal','León','Aragon','Castille','Al-Andalus'],c:[[3,21],[5,18],[10,20],[7,21],[6,24]]},
+  {nom:'Saint-Empire',bonus:5,col:'#9a8a4c',lab:[25.4,5.3],t:['Saxe','Lotharingie','Bohême','Souabe','Bavière','Autriche'],c:[[20,8],[18,11],[23,9],[19,14],[22,12],[25,12]]},
+  {nom:'Italie',bonus:3,col:'#b8584a',lab:'b',t:['Lombardie','Venise','Toscane','États du Pape','Naples','Sicile'],c:[[19,17],[22,16],[19,20],[22,19],[24,22],[20,26]]},
+  {nom:'Scandinavie',bonus:2,col:'#5e8fa8',t:['Norvège','Suède','Danemark'],c:[[18,2],[22,2],[18,5]]},
+  {nom:'Marches de l’Est',bonus:4,col:'#8a6aa8',t:['Novgorod','Pologne','Kiev','Hongrie','Serbie','Byzance'],c:[[29,3],[27,7],[31,8],[28,13],[28,17],[31,19]]},
+ ],
+ mer:[['Irlande','Wessex'],['Wessex','Normandie'],['Wessex','Bretagne'],['Northumbrie','Flandre'],['Écosse','Norvège'],['Northumbrie','Danemark'],
+  ['Suède','Novgorod'],['Suède','Pologne'],['Bretagne','León'],['Al-Andalus','Sicile'],['Sicile','Naples'],['Venise','Serbie'],['Naples','Byzance']]},
+{id:'galaxie',nom:'La Galaxie',univers:'Des systèmes stellaires reliés par des hyperroutes',gw:36,gh:22,fond:'#0c1230',motif:'etoiles',routes:'hyperroutes',
+ reg:[
+  {nom:'Le Noyau',bonus:5,col:'#e0b44c',t:['Héliopolis','Nexus','Zénith','Orbe','Kardan'],c:[[16,10],[19,10],[22,10],[17,13],[20,13]]},
+  {nom:'Bras d’Orion',bonus:3,col:'#5aa2e0',t:['Véga','Altaïr','Rigel','Bételgeuse'],c:[[3,3],[6,2],[4,6],[7,5]]},
+  {nom:'Nébuleuse Écarlate',bonus:3,col:'#e05a6a',t:['Antarès','Pyrrhos','Braise','Cendrelune'],c:[[29,2],[32,3],[29,5],[32,6]]},
+  {nom:'Amas de Cristal',bonus:2,col:'#7fd6c8',lab:'b',t:['Quartz','Prisme','Opale'],c:[[3,16],[6,16],[4,19]]},
+  {nom:'La Bordure',bonus:3,col:'#a77ae0',lab:'b',t:['Thulé','Avant-Poste','Ultima','Ténèbre'],c:[[28,15],[31,15],[29,18],[32,18]]},
+  {nom:'Ceinture d’Astéroïdes',bonus:3,col:'#a0a6b4',lab:'b',t:['Cérès','Pallas','Vesta','Junon'],c:[[13,3],[22,3],[12,18],[22,19]]},
+ ],
+ mer:[['Bételgeuse','Cérès'],['Cérès','Héliopolis'],['Cérès','Pallas'],['Pallas','Zénith'],['Pallas','Antarès'],['Braise','Zénith'],['Cendrelune','Thulé'],
+  ['Rigel','Quartz'],['Bételgeuse','Héliopolis'],['Prisme','Vesta'],['Vesta','Orbe'],['Vesta','Junon'],['Junon','Kardan'],['Junon','Ultima'],['Thulé','Kardan'],['Véga','Ténèbre','w'],['Opale','Antarès','w']]},
+{id:'legendes',nom:'Terres de légende',univers:'Elfes, nains, orcs et dragons',gw:36,gh:24,fond:'#20475a',motif:'vagues',routes:'passages',
+ reg:[
+  {nom:'Sylvanie',bonus:3,col:'#4f9a5a',t:['Bois-Doré','Clairelune','Sylve Ancienne','Cœur-de-Chêne'],c:[[3,3],[6,2],[4,6],[7,5]]},
+  {nom:'Monts de Fer',bonus:4,col:'#8d8d99',t:['Forge-Profonde','Pic du Tonnerre','Mines d’Argent','Col des Géants','Roc-Gardien'],c:[[11,3],[14,2],[17,3],[12,6],[15,6]]},
+  {nom:'Marais Brumeux',bonus:2,col:'#6f7f4f',lab:'b',t:['Fange-Noire','Saule-Pleureur','Tourbe-Morte'],c:[[4,11],[7,10],[5,14]]},
+  {nom:'Plaines du Royaume',bonus:5,col:'#d0b04a',lab:[21.8,7.4],t:['Hautcastel','Blés-d’Or','Pont-aux-Rois','Val-Fleuri','Tour-de-Garde','Port-Royal'],c:[[11,10],[14,9],[17,9],[12,13],[15,12],[18,12]]},
+  {nom:'Steppes des Orcs',bonus:3,col:'#b0573f',t:['Crocs-Rouges','Steppe Grise','Camp des Hordes','Ravin Hurlant'],c:[[25,2],[28,2],[31,3],[27,5]]},
+  {nom:'Désert de Cendres',bonus:3,col:'#c9823a',lab:'b',t:['Antre du Dragon','Dunes Brûlées','Obélisque','Oasis Perdue'],c:[[25,11],[28,10],[26,14],[29,13]]},
+  {nom:'Îles des Tempêtes',bonus:2,col:'#4a8fb0',lab:'b',t:['Île-Écume','Récif Hurlant','Phare des Naufragés'],c:[[10,20],[16,21],[22,20]]},
+ ],
+ mer:[['Tourbe-Morte','Île-Écume'],['Val-Fleuri','Île-Écume'],['Port-Royal','Récif Hurlant'],['Récif Hurlant','Île-Écume'],['Récif Hurlant','Phare des Naufragés'],
+  ['Phare des Naufragés','Obélisque'],['Port-Royal','Antre du Dragon'],['Roc-Gardien','Ravin Hurlant'],['Mines d’Argent','Crocs-Rouges']]},
 ];
-const TER=[];REG.forEach((r,ri)=>r.t.forEach((n,k)=>TER.push({nom:n,reg:ri,c:r.c[k]})));
-const NT=TER.length;
-/* routes maritimes (par nom de territoire) */
-const MER=[['Tourbière','Moulins'],['Cap Brumeux','Citadelle'],['Tourbière','Mirage'],['Belvédère','Vergers'],['Hautes-Roches','Lagune'],['Anse Bleue','Cocotiers'],
-  ['Forêt-Profonde','Lagune'],['Lac-Miroir','Corail'],['Carrières','Mirage'],['Caravansérail','Corail'],['Perles','Mangrove'],['Belvédère','Forêt-Profonde']];
+
+const HS=20,SQ=Math.sqrt(3),PADT=36,PADB=36;
 const cube=(c,r)=>{const q=c-(r-(r&1))/2;return[q,r,-q-r];};
 const hdist=(a,b)=>{const A=cube(a[0],a[1]),B=cube(b[0],b[1]);return Math.max(Math.abs(A[0]-B[0]),Math.abs(A[1]-B[1]),Math.abs(A[2]-B[2]));};
 const hash=(c,r)=>{let h=(c*374761393+r*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;};
-const HEX=[]; // {c,r,t,x,y}
-const own2=[];
-for(let r=0;r<GH;r++){own2[r]=[];for(let c=0;c<GW;c++){
-  let best=-1,bd=99;
-  TER.forEach((t,i)=>{const d=hdist([c,r],t.c)+hash(c+i,r*7)*.9;if(d<bd){bd=d;best=i;}});
-  const d0=hdist([c,r],TER[best].c);
-  const ok=d0<=1||(d0===2&&hash(c,r)<.8);
-  own2[r][c]=ok?best:-1;
-  if(ok)HEX.push({c,r,t:best,x:HS*SQ*(c+.5*(r&1))+HS,y:HS*1.5*r+HS+PADT});
-}}
-const VW=Math.ceil(HS*SQ*(GW+.5)+HS*.3),VH=Math.ceil(HS*1.5*(GH-1)+HS*2+PADT+PADB);
 const NBO=(c,r)=>(r&1?[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]]:[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]]).map(([a,b])=>[c+a,r+b]);
 /* côtés d'un hexagone (pointe en haut), dans le même ordre que NBO : E, NE, NO, O, SO, SE */
 const corner=(x,y,k)=>{const a=Math.PI/180*(60*k-30);return[x+HS*Math.cos(a),y+HS*Math.sin(a)];};
-const EDGE=[[0,1],[5,0],[4,5],[3,4],[2,3],[1,2]].map(([a,b])=>[a,b]);
-const ADJ=TER.map(()=>new Set());
-const shape=TER.map(()=>''),bord=TER.map(()=>''),cote=TER.map(()=>''),contour=TER.map(()=>'');
+const EDGE=[[0,1],[5,0],[4,5],[3,4],[2,3],[1,2]];
 const f1=v=>v.toFixed(1);
-for(const h of HEX){
-  const pts=[0,1,2,3,4,5].map(k=>corner(h.x,h.y,k));
-  shape[h.t]+='M'+pts.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z';
-  NBO(h.c,h.r).forEach(([c,r],k)=>{
-    const o=c>=0&&c<GW&&r>=0&&r<GH?own2[r][c]:-1;
-    if(o===h.t)return;
-    const[a,b]=EDGE[k],[p,q]=[corner(h.x,h.y,a),corner(h.x,h.y,b)];
-    const seg='M'+f1(p[0])+' '+f1(p[1])+'L'+f1(q[0])+' '+f1(q[1]);
-    contour[h.t]+=seg;
-    if(o<0)cote[h.t]+=seg;else{ADJ[h.t].add(o);if(o>h.t)bord[h.t]+=seg;}
+/* géométrie d'une carte : cases, contours, voisinages, routes (calculée une fois par carte) */
+const GEO={};
+function geo(M){
+  if(GEO[M.id])return GEO[M.id];
+  const GW=M.gw,GH=M.gh,REG=M.reg,TER=[];
+  REG.forEach((r,ri)=>r.t.forEach((n,k)=>TER.push({nom:n,reg:ri,c:r.c[k]})));
+  const NT=TER.length,own=[];
+  const dans=(c,r)=>c>=0&&c<GW&&r>=0&&r<GH;
+  for(let r=0;r<GH;r++){own[r]=[];for(let c=0;c<GW;c++){
+    let best=-1,bd=99;
+    TER.forEach((t,i)=>{const d=hdist([c,r],t.c)+hash(c+i,r*7)*.9;if(d<bd){bd=d;best=i;}});
+    const d0=hdist([c,r],TER[best].c);
+    own[r][c]=d0<=1||(d0===2&&hash(c,r)<.8)?best:-1;
+  }}
+  /* un territoire d'un seul tenant : les cases coupées de leur centre retournent à la mer */
+  TER.forEach((t,i)=>{
+    const vu=new Set([t.c[0]+','+t.c[1]]),pile=[t.c];
+    while(pile.length){const[c,r]=pile.pop();for(const[a,b]of NBO(c,r))if(dans(a,b)&&own[b][a]===i&&!vu.has(a+','+b)){vu.add(a+','+b);pile.push([a,b]);}}
+    for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(own[r][c]===i&&!vu.has(c+','+r))own[r][c]=-1;
   });
+  /* pas de lac d'une case au milieu des terres */
+  for(let r=1;r<GH-1;r++)for(let c=1;c<GW-1;c++){
+    if(own[r][c]>=0)continue;
+    const v=NBO(c,r).map(([a,b])=>own[b][a]);if(v.some(x=>x<0))continue;
+    const n={};for(const x of v)n[x]=(n[x]||0)+1;own[r][c]=+Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  }
+  const HEX=[];
+  for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(own[r][c]>=0)HEX.push({c,r,t:own[r][c],x:HS*SQ*(c+.5*(r&1))+HS,y:HS*1.5*r+HS+PADT});
+  const VW=Math.ceil(HS*SQ*(GW+.5)+HS*.3),VH=Math.ceil(HS*1.5*(GH-1)+HS*2+PADT+PADB);
+  const ADJ=TER.map(()=>new Set());
+  const shape=TER.map(()=>''),bord=TER.map(()=>''),cote=TER.map(()=>''),contour=TER.map(()=>'');
+  for(const h of HEX){
+    shape[h.t]+='M'+[0,1,2,3,4,5].map(k=>corner(h.x,h.y,k)).map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z';
+    NBO(h.c,h.r).forEach(([c,r],k)=>{
+      const o=dans(c,r)?own[r][c]:-1;
+      if(o===h.t)return;
+      const[a,b]=EDGE[k],p=corner(h.x,h.y,a),q=corner(h.x,h.y,b);
+      const seg='M'+f1(p[0])+' '+f1(p[1])+'L'+f1(q[0])+' '+f1(q[1]);
+      contour[h.t]+=seg;
+      if(o<0)cote[h.t]+=seg;else{ADJ[h.t].add(o);if(o>h.t)bord[h.t]+=seg;}
+    });
+  }
+  const idT=n=>{const i=TER.findIndex(t=>t.nom===n);if(i<0)throw new Error('Territoire inconnu : '+n);return i;};
+  const hexDe=i=>HEX.filter(h=>h.t===i);
+  /* routes : tracées entre les deux cases les plus proches, de part et d'autre de la mer */
+  const ROUTES=M.mer.map(([na,nb,w])=>{
+    const a=idT(na),b=idT(nb);ADJ[a].add(b);ADJ[b].add(a);
+    const A=hexDe(a),B=hexDe(b);
+    if(w){
+      /* par le bord : le territoire de gauche part vers la gauche, l'autre vers la droite */
+      const mx=l=>l.reduce((s,h)=>s+h.x,0)/l.length;
+      const[G,D]=mx(A)<mx(B)?[A,B]:[B,A];
+      const hg=G.reduce((m,h)=>h.x<m.x?h:m),hd=D.reduce((m,h)=>h.x>m.x?h:m);
+      return{a,b,w:1,seg:[[hg.x,hg.y,4,hg.y],[hd.x,hd.y,VW-4,hd.y]]};
+    }
+    let best=null,bd=1e9;
+    for(const p of A)for(const q of B){const d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;best=[p,q];}}
+    return{a,b,seg:[[best[0].x,best[0].y,best[1].x,best[1].y]]};
+  });
+  /* point d'ancrage du compteur : la case la plus proche du centre de gravité du territoire */
+  const ANC=TER.map((t,i)=>{const hs=hexDe(i);const mx=hs.reduce((a,h)=>a+h.x,0)/hs.length,my=hs.reduce((a,h)=>a+h.y,0)/hs.length;let b=hs[0],bd=1e9;for(const h of hs){const d=(h.x-mx)**2+(h.y-my)**2;if(d<bd){bd=d;b=h;}}return[b.x,b.y];});
+  return GEO[M.id]={M,REG,TER,NT,HEX,VW,VH,ADJ,ADJA:ADJ.map(s=>[...s]),shape,bord,cote,contour,ROUTES,ANC};
 }
-const idT=n=>TER.findIndex(t=>t.nom===n);
-for(const[a,b]of MER){const i=idT(a),j=idT(b);ADJ[i].add(j);ADJ[j].add(i);}
-/* point d'ancrage du compteur : la case la plus proche du centre de gravité du territoire */
-const ANC=TER.map((t,i)=>{const hs=HEX.filter(h=>h.t===i);const mx=hs.reduce((a,h)=>a+h.x,0)/hs.length,my=hs.reduce((a,h)=>a+h.y,0)/hs.length;let b=hs[0],bd=1e9;for(const h of hs){const d=(h.x-mx)**2+(h.y-my)**2;if(d<bd){bd=d;b=h;}}return[b.x,b.y];});
-const ADJA=ADJ.map(s=>[...s]);
+/* la carte en cours (variables reprises par les règles et l'ordinateur) */
+let M,REG,TER,NT,HEX,VW,VH,ADJ,ADJA,ANC,contour,ROUTES,TPATH=[];
+const carteDe=id=>MONDES.find(m=>m.id===id)||MONDES[0];
 
 /* ---------- interface ---------- */
-root.innerHTML=`<div class="pz-wrap pz-col" style="--r:${VW/VH}">
-  <div class="pz-board"><svg id="ar-svg" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Carte des archipels"></svg></div>
+root.innerHTML=`<div class="pz-wrap pz-col" id="ar-wrap">
+  <div class="pz-board"><svg id="ar-svg" role="img" aria-label="Carte"></svg></div>
   <div class="pz-side">
     <div class="ar-main"><div class="q-status" id="ar-status" aria-live="polite"></div>
       <div class="ar-dice" id="ar-dice"></div>
@@ -91,13 +199,15 @@ root.innerHTML=`<div class="pz-wrap pz-col" style="--r:${VW/VH}">
     <div class="ar-more">
       <div class="ctl"><button class="btn" id="ar-new">Nouvelle<span class="pz-l"> partie</span></button></div>
       <div class="ctl pz-opts">
+        <select id="ar-carte" aria-label="Carte">${MONDES.map(m=>`<option value="${m.id}">${m.nom} (${geo(m).NT} territoires)</option>`).join('')}</select>
         <select id="ar-mode" aria-label="Adversaires"><option value="ia">Contre l'ordinateur</option><option value="duo">À plusieurs sur cet écran</option><option value="net">À distance, chacun son appareil</option></select>
         <select id="ar-n" aria-label="Nombre de joueurs"><option value="2">2 joueurs</option><option value="3" selected>3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option></select>
-        <select id="ar-but" aria-label="Objectif"><option value="tout">Conquérir tout l'archipel</option><option value="20">Partie courte : 20 territoires</option></select>
+        <select id="ar-but" aria-label="Objectif"><option value="tout">Conquérir toute la carte</option><option value="court">Partie courte</option></select>
       </div>
       <div id="ar-net" hidden></div>
+      <p class="ar-reg" id="ar-univ"></p>
       <p class="ar-reg" id="ar-reg"></p>
-      <p class="q-legend">À votre tour : placez vos renforts en touchant vos territoires, puis attaquez un voisin depuis un territoire d'au moins deux armées, et finissez par une manœuvre. Les pointillés sont des routes maritimes.</p>
+      <p class="q-legend">À votre tour : placez vos renforts en touchant vos territoires, puis touchez un de vos territoires (au moins deux armées) et un voisin à attaquer. Après les attaques, regroupez vos armées autant de fois que vous voulez, puis finissez le tour. Les pointillés relient des territoires séparés par la mer.</p>
     </div>
   </div>
 </div>`;
@@ -107,30 +217,66 @@ const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAt
 const PCOL=['#e63946','#3a86ff','#2a9d8f','#f4a261','#8e5cc9','#6c757d'];
 const PNOM=['Rouge','Bleu','Vert','Orange','Violet','Gris'];
 const CARTES=['⚓','✦','⛵','★']; // ancre, étoile des vents, voile ; ★ = joker
+/* armées de départ : comme sur une carte de 30 territoires, à l'échelle de la carte choisie */
 const DEPART={2:26,3:23,4:20,5:17,6:15};
+const depart=n=>Math.max(Math.ceil(NT/n)+3,Math.round(DEPART[n]*NT/30));
+const butCourt=()=>Math.round(NT*2/3);
 
-/* couches fixes : mer, routes, territoires, frontières, côtes ; couches qui changent : surbrillance, compteurs */
-const fond=el('g',{}),terre=el('g',{}),haut=el('g',{}),badges=el('g',{});
-svg.append(fond,terre,haut,badges);
-{
-  const defs=el('defs',{}),pat=el('pattern',{id:'ar-vague',width:40,height:24,patternUnits:'userSpaceOnUse'});
-  pat.append(el('path',{d:'M0 12q10-7 20 0t20 0',fill:'none',stroke:'#ffffff1f','stroke-width':2}));
-  defs.append(pat);fond.append(defs);
-  fond.append(el('rect',{x:0,y:0,width:VW,height:VH,rx:16,fill:'#1d5c7a'}),el('rect',{x:0,y:0,width:VW,height:VH,rx:16,fill:'url(#ar-vague)'}));
-  for(const[a,b]of MER){const[x1,y1]=ANC[idT(a)],[x2,y2]=ANC[idT(b)];fond.append(el('line',{x1,y1,x2,y2,stroke:'#e9f5f7',opacity:.75,'stroke-width':3,'stroke-dasharray':'2 9','stroke-linecap':'round'}));}
-  /* nom de chaque archipel près de sa côte */
+/* couches : mer et noms (fixe), territoires (fixe), routes, surbrillance et compteurs (changent) */
+const fond=el('g',{'pointer-events':'none'}),noms=el('g',{'pointer-events':'none'}),terre=el('g',{}),routes=el('g',{'pointer-events':'none'}),haut=el('g',{'pointer-events':'none'}),badges=el('g',{});
+svg.append(fond,terre,noms,routes,haut,badges);
+function motif(M,defs){
+  const id='ar-motif-'+M.id,pat=el('pattern',{id,patternUnits:'userSpaceOnUse'});
+  if(M.motif==='etoiles'){
+    pat.setAttribute('width',160);pat.setAttribute('height',160);
+    for(let k=0;k<26;k++){const x=hash(k,3)*160,y=hash(7,k)*160,r=.6+hash(k,k)*1.6;pat.append(el('circle',{cx:f1(x),cy:f1(y),r:f1(r),fill:'#fff',opacity:f1(.25+hash(k,11)*.6)}));}
+  }else if(M.motif==='graticule'){
+    pat.setAttribute('width',80);pat.setAttribute('height',80);
+    pat.append(el('path',{d:'M0 .5H80M.5 0V80',fill:'none',stroke:'#ffffff1a','stroke-width':1.5}));
+  }else{
+    pat.setAttribute('width',40);pat.setAttribute('height',24);
+    pat.append(el('path',{d:'M0 12q10-7 20 0t20 0',fill:'none',stroke:'#ffffff1f','stroke-width':2}));
+  }
+  defs.append(pat);return id;
+}
+/* change la carte affichée (sans partie : les territoires prennent la couleur de leur région) */
+function charger(id){
+  const g=geo(carteDe(id));
+  if(M===g.M)return;
+  ({M,REG,TER,NT,HEX,VW,VH,ADJ,ADJA,ANC,contour,ROUTES}=g);
+  fond.textContent='';noms.textContent='';terre.textContent='';routes.textContent='';haut.textContent='';badges.textContent='';
+  svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);svg.setAttribute('aria-label','Carte : '+M.nom);
+  $('ar-wrap').style.setProperty('--r',VW/VH);
+  $('ar-carte').value=M.id;
+  const defs=el('defs',{}),mid=motif(M,defs);fond.append(defs);
+  fond.append(el('rect',{x:0,y:0,width:VW,height:VH,rx:16,fill:M.fond}),el('rect',{x:0,y:0,width:VW,height:VH,rx:16,fill:`url(#${mid})`}));
+  /* nom de chaque région près de sa côte */
   REG.forEach((r,ri)=>{
     const hs=HEX.filter(h=>TER[h.t].reg===ri);const minY=Math.min(...hs.map(h=>h.y)),maxY=Math.max(...hs.map(h=>h.y));
-    const mx=hs.reduce((a,h)=>a+h.x,0)/hs.length;const top=ri===3||ri===5||ri===4?maxY+HS*2.3:minY-HS*1.3;
-    const y=Math.max(18,Math.min(VH-8,top));
-    const t=el('text',{x:mx,y,'text-anchor':'middle','font-family':'Baloo 2,sans-serif','font-weight':800,'font-size':24,fill:'#ffffffd9',stroke:'#1d5c7a','stroke-width':5,'paint-order':'stroke'});
-    t.textContent=r.nom+' +'+r.bonus;fond.append(t);
+    const txt=r.nom+' +'+r.bonus,demi=txt.length*6.5;
+    let mx=Math.max(demi+6,Math.min(VW-demi-6,hs.reduce((a,h)=>a+h.x,0)/hs.length));
+    let y=Math.max(22,Math.min(VH-8,r.lab==='b'?maxY+HS*2.3:minY-HS*1.3));
+    if(Array.isArray(r.lab)){mx=HS*SQ*r.lab[0]+HS;y=HS*1.5*r.lab[1]+HS+PADT;} // position imposée (case)
+    const t=el('text',{x:f1(mx),y:f1(y),'text-anchor':'middle','font-family':'Baloo 2,sans-serif','font-weight':800,'font-size':24,fill:'#ffffffd9',stroke:M.fond,'stroke-width':5,'paint-order':'stroke'});
+    t.textContent=txt;noms.append(t);
   });
+  TPATH=TER.map((t,i)=>{const p=el('path',{d:g.shape[i],stroke:'none','data-t':i});const ti=el('title',{});ti.textContent=t.nom+' ('+REG[t.reg].nom+')';p.append(ti);terre.append(p);return p;});
+  for(let i=0;i<NT;i++)terre.append(el('path',{d:g.bord[i],stroke:'#00000059','stroke-width':2.5,'stroke-linecap':'round',fill:'none','pointer-events':'none'}));
+  for(let i=0;i<NT;i++)terre.append(el('path',{d:g.cote[i],stroke:REG[TER[i].reg].col,'stroke-width':6,'stroke-linecap':'round',fill:'none','pointer-events':'none'}));
+  /* routes : au-dessus des terres, d'une case à l'autre, avec un point à chaque bout */
+  ROUTES.forEach((R,k)=>{
+    const g2=el('g',{'data-r':k});
+    for(const[x1,y1,x2,y2]of R.seg){
+      g2.append(el('line',{x1:f1(x1),y1:f1(y1),x2:f1(x2),y2:f1(y2),stroke:'#0000004d','stroke-width':6,'stroke-linecap':'round'}));
+      g2.append(el('line',{x1:f1(x1),y1:f1(y1),x2:f1(x2),y2:f1(y2),stroke:'#f4fbfc','stroke-width':3,'stroke-dasharray':'3 7','stroke-linecap':'round'}));
+      g2.append(el('circle',{cx:f1(x1),cy:f1(y1),r:4.5,fill:'#f4fbfc',stroke:'#0006','stroke-width':1.5}));
+      if(!R.w)g2.append(el('circle',{cx:f1(x2),cy:f1(y2),r:4.5,fill:'#f4fbfc',stroke:'#0006','stroke-width':1.5}));
+    }
+    routes.append(g2);
+  });
+  $('ar-univ').textContent=M.nom+' : '+M.univers.toLowerCase()+'. '+NT+' territoires, '+REG.length+' régions ; les pointillés sont des '+M.routes+'.';
+  $('ar-but').options[1].textContent='Partie courte : '+butCourt()+' territoires';
 }
-const TPATH=TER.map((t,i)=>{const p=el('path',{d:shape[i],stroke:'none'});terre.append(p);return p;});
-for(let i=0;i<NT;i++)terre.append(el('path',{d:bord[i],stroke:'#00000059','stroke-width':2.5,'stroke-linecap':'round',fill:'none'}));
-for(let i=0;i<NT;i++)terre.append(el('path',{d:cote[i],stroke:REG[TER[i].reg].col,'stroke-width':6,'stroke-linecap':'round',fill:'none'}));
-for(let i=0;i<NT;i++){const t=el('title',{});t.textContent=TER[i].nom+' ('+REG[TER[i].reg].nom+')';TPATH[i].append(t);}
 
 /* ---------- règles ---------- */
 let G=null,net=null,gen=0,fast=false;
@@ -145,15 +291,15 @@ function tirage(n){
   ordre.forEach((t,k)=>own[t]=k%n);
   for(let p=0;p<n;p++){
     const mes=[...Array(NT).keys()].filter(t=>own[t]===p);
-    let reste=DEPART[n]-mes.length;
+    let reste=depart(n)-mes.length;
     while(reste-->0)arm[mes[rnd(mes.length)]]++;
   }
   return{own,arm,premier:rnd(n)};
 }
 function nouvelle(n,setup,o){
-  const s=salle();
-  G={n,own:setup.own.slice(),arm:setup.arm.slice(),cur:setup.premier,phase:'renfort',pool:0,conquis:false,echanges:0,
-    but:o.but==='20'?20:NT,
+  charger(o.carte||'archipels');delete root.dataset.fk;
+  G={n,own:setup.own.slice(),arm:setup.arm.slice(),cur:setup.premier,phase:'renfort',pool:0,conquis:false,echanges:0,nmv:0,
+    carte:M.id,but:o.but==='court'||o.but==='20'?butCourt():NT,
     joueurs:Array.from({length:n},(_,p)=>({nom:nomDe(p,n),ia:mode()==='ia'&&p!==0,cartes:[],out:false})),
     sel:-1,cible:-1,dep:null,des:null,over:-1,journal:[]};
   debutTour();
@@ -180,7 +326,7 @@ function brelan(c){
 }
 function debutTour(){
   const p=G.cur;
-  G.phase='renfort';G.pool=renforts(p);G.conquis=false;G.sel=-1;G.cible=-1;G.dep=null;
+  G.phase='renfort';G.pool=renforts(p);G.conquis=false;G.sel=-1;G.cible=-1;G.dep=null;G.nmv=0;
 }
 /* connectés par des territoires du même joueur (pour la manœuvre) */
 function relies(a,b){
@@ -235,23 +381,32 @@ function appliquer(d){
     case 'mv':{ // armées qui entrent dans le territoire conquis
       if(G.phase!=='deplacer')return false;
       const{a,b,min,max}=G.dep,n=Math.max(min,Math.min(max,d.n|0));
-      G.arm[a]-=n;G.arm[b]=n;G.dep=null;G.sel=G.arm[a]>1?a:b;G.cible=-1;
+      G.arm[a]-=n;G.arm[b]=n;G.dep=null;G.cible=-1;
+      const peut=t=>G.arm[t]>1&&ADJA[t].some(u=>G.own[u]!==p);
+      G.sel=peut(b)?b:peut(a)?a:-1;
       if(verifierFin(p))return true;
       /* trop de cartes après une élimination : on échange tout de suite */
       G.phase=J.cartes.length>=6&&brelan(J.cartes)?'renfort':'attaque';
       if(G.phase==='renfort')G.pool=0;
       return true;
     }
-    case 'fa':if(G.phase!=='attaque')return false;G.phase='manoeuvre';G.sel=-1;G.cible=-1;return true;
-    case 'fo':case 'ft':{ // manœuvre (facultative) puis fin du tour, avec la carte gagnée
+    case 'fa':if(G.phase!=='attaque')return false;G.phase='manoeuvre';G.sel=-1;G.cible=-1;G.des=null;return true;
+    case 'fo':{ // regroupement : autant qu'on veut, entre territoires reliés par les siens
       if(G.phase!=='manoeuvre'&&G.phase!=='attaque')return false;
-      if(d.t==='fo'){
-        const{a,b,n}=d;
-        if(G.own[a]!==p||G.own[b]!==p||a===b||n<1||n>G.arm[a]-1||!relies(a,b))return false;
-        G.arm[a]-=n;G.arm[b]+=n;
+      const{a,b,n}=d;
+      if(G.own[a]!==p||G.own[b]!==p||a===b||n<1||n>G.arm[a]-1||!relies(a,b))return false;
+      G.arm[a]-=n;G.arm[b]+=n;G.phase='manoeuvre';G.nmv++;G.des=null;
+      G.sel=-1;G.cible=-1;G.dernier=[a,b];
+      if(d.c!=null){ // ancien format : le regroupement finissait le tour
+        if(G.conquis&&d.c>=0&&d.c<=3)J.cartes.push(d.c);
+        suivant();
       }
+      return true;
+    }
+    case 'ft':{ // fin du tour, avec la carte gagnée
+      if(G.phase!=='manoeuvre'&&G.phase!=='attaque')return false;
       if(G.conquis&&d.c>=0&&d.c<=3)J.cartes.push(d.c);
-      G.des=null;suivant();return true;
+      G.des=null;G.dernier=null;suivant();return true;
     }
   }
   return false;
@@ -300,11 +455,11 @@ function iaCoup(){
   if(G.phase==='manoeuvre'){
     /* armées d'un territoire de l'intérieur vers la frontière la plus menacée qu'il rejoint */
     let src=-1,sa=1;
-    for(let t=0;t<NT;t++)if(G.own[t]===p&&G.arm[t]>sa&&!ADJA[t].some(u=>G.own[u]!==p)){sa=G.arm[t];src=t;}
+    if(G.nmv<4)for(let t=0;t<NT;t++)if(G.own[t]===p&&G.arm[t]>sa&&!ADJA[t].some(u=>G.own[u]!==p)){sa=G.arm[t];src=t;}
     if(src>=0){
       let dst=-1,dv=-1;
       for(let t=0;t<NT;t++){if(G.own[t]!==p||t===src)continue;const m=ADJA[t].filter(u=>G.own[u]!==p).reduce((x,u)=>x+G.arm[u],0);if(m>dv&&relies(src,t)){dv=m;dst=t;}}
-      if(dst>=0&&dv>0)return{t:'fo',a:src,b:dst,n:G.arm[src]-1,c:carteTiree()};
+      if(dst>=0&&dv>0&&G.nmv<4)return{t:'fo',a:src,b:dst,n:G.arm[src]-1};
     }
     return{t:'ft',c:carteTiree()};
   }
@@ -339,37 +494,57 @@ function aMoi(){
   if(mode()==='net'){const s=salle();return !!(s&&s.pret&&G.cur===s.place);}
   return !estIA();
 }
+let aide=''; // conseil affiché après un toucher qui ne fait rien (propre à cet appareil)
 const teinte=(hex,k)=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.round(v+(255-v)*k);return`rgb(${m(r)},${m(g)},${m(b)})`;};
+const peutAttaquer=t=>G.arm[t]>1&&ADJA[t].some(u=>G.own[u]!==G.own[t]);
+/* territoires à toucher maintenant (les autres sont pâlis) */
 function cibles(){
-  if(!G||!aMoi())return new Set();
-  const p=G.cur,s=new Set();
-  if(G.phase==='renfort'&&G.pool>0)for(let t=0;t<NT;t++)if(G.own[t]===p)s.add(t);
-  if(G.phase==='attaque'){
-    if(G.sel>=0&&G.arm[G.sel]>1)for(const b of ADJA[G.sel])if(G.own[b]!==p)s.add(b);
-    else for(let t=0;t<NT;t++)if(G.own[t]===p&&G.arm[t]>1&&ADJA[t].some(u=>G.own[u]!==p))s.add(t);
-  }
-  if(G.phase==='manoeuvre'){
-    if(G.sel>=0)for(let t=0;t<NT;t++){if(t!==G.sel&&G.own[t]===p&&relies(G.sel,t))s.add(t);}
-    else for(let t=0;t<NT;t++)if(G.own[t]===p&&G.arm[t]>1)s.add(t);
+  const s=new Set();
+  if(!G||!aMoi())return s;
+  const p=G.cur;
+  if(G.phase==='renfort'&&G.pool>0){for(let t=0;t<NT;t++)if(G.own[t]===p)s.add(t);}
+  else if(G.phase==='attaque'){
+    if(G.sel>=0&&G.arm[G.sel]>1){for(const b of ADJA[G.sel])if(G.own[b]!==p)s.add(b);}
+    else{for(let t=0;t<NT;t++)if(G.own[t]===p&&peutAttaquer(t))s.add(t);}
+  }else if(G.phase==='manoeuvre'){
+    if(G.sel>=0){for(let t=0;t<NT;t++)if(t!==G.sel&&G.own[t]===p&&relies(G.sel,t))s.add(t);}
+    else{for(let t=0;t<NT;t++)if(G.own[t]===p&&G.arm[t]>1&&ADJA[t].some(u=>G.own[u]===p))s.add(t);}
   }
   return s;
+}
+const routeEntre=(a,b)=>ROUTES.find(R=>R.a===a&&R.b===b||R.a===b&&R.b===a);
+/* flèche d'un compteur à l'autre (ou la route surlignée quand elle passe par le bord de la carte) */
+function fleche(a,b,col,dash){
+  const R=routeEntre(a,b);
+  if(R&&R.w){for(const[x1,y1,x2,y2]of R.seg)haut.append(el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':5,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));return;}
+  const[x1,y1]=ANC[a],[x2,y2]=ANC[b],L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L;
+  const sx=x1+ux*20,sy=y1+uy*20,ex=x2-ux*24,ey=y2-uy*24;
+  if(L<50)return;
+  haut.append(el('line',{x1:f1(sx),y1:f1(sy),x2:f1(ex-ux*8),y2:f1(ey-uy*8),stroke:'#0007','stroke-width':9,'stroke-linecap':'round'}));
+  haut.append(el('line',{x1:f1(sx),y1:f1(sy),x2:f1(ex-ux*8),y2:f1(ey-uy*8),stroke:col,'stroke-width':5,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));
+  const px=-uy,py=ux;
+  haut.append(el('path',{d:`M${f1(ex+ux*4)} ${f1(ey+uy*4)}L${f1(ex-ux*12+px*10)} ${f1(ey-uy*12+py*10)}L${f1(ex-ux*12-px*10)} ${f1(ey-uy*12-py*10)}Z`,fill:col,stroke:'#0007','stroke-width':1.5}));
 }
 function dessin(){
   haut.textContent='';badges.textContent='';
   if(!G){for(let t=0;t<NT;t++)TPATH[t].setAttribute('fill',teinte(REG[TER[t].reg].col,.35));return;}
   const c=cibles();
   for(let t=0;t<NT;t++){
-    const o=G.own[t];
-    TPATH[t].setAttribute('fill',teinte(PCOL[o],c.size&&!c.has(t)&&t!==G.sel?.62:.32));
+    const pale=c.size&&!c.has(t)&&t!==G.sel&&t!==G.cible;
+    TPATH[t].setAttribute('fill',teinte(PCOL[G.own[t]],pale?.66:.3));
   }
-  const ligne=(t,col,w,dash)=>{const e=el('path',{d:contour[t],'stroke-linecap':'round',fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round'});if(dash)e.setAttribute('stroke-dasharray',dash);haut.append(e);};
-  if(G.sel>=0)ligne(G.sel,'#fff',5);
-  if(G.cible>=0)ligne(G.cible,'#ffd23f',5);
+  const ligne=(t,col,w)=>haut.append(el('path',{d:contour[t],'stroke-linecap':'round',fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round'}));
+  for(const t of c)if(t!==G.sel&&t!==G.cible)ligne(t,'#ffffffa6',2.5);
+  if(G.sel>=0)ligne(G.sel,'#fff',6);
+  if(G.cible>=0)ligne(G.cible,'#ffd23f',6);
+  if(G.sel>=0&&G.cible>=0)fleche(G.sel,G.cible,G.phase==='attaque'?'#ffd23f':'#fff');
+  else if(G.phase==='deplacer'&&G.dep)fleche(G.dep.a,G.dep.b,'#ffd23f');
+  else if(G.dernier&&G.phase==='manoeuvre')fleche(G.dernier[0],G.dernier[1],'#ffffffb3','6 6');
   for(let t=0;t<NT;t++){
-    const[x,y]=ANC[t],o=G.own[t];
-    const g=el('g',{});
-    g.append(el('circle',{cx:x,cy:y,r:18,fill:PCOL[o],stroke:c.has(t)?'#fff':'#0006','stroke-width':c.has(t)?4:2}));
-    const tx=el('text',{x,y:y+7,'text-anchor':'middle','font-family':'Baloo 2,sans-serif','font-weight':800,'font-size':G.arm[t]>99?15:20,fill:'#fff'});tx.textContent=G.arm[t];
+    const[x,y]=ANC[t],o=G.own[t],on=c.has(t)||t===G.sel||t===G.cible;
+    const g=el('g',{'data-t':t});
+    g.append(el('circle',{cx:x,cy:y,r:18,fill:PCOL[o],stroke:t===G.cible?'#ffd23f':on?'#fff':'#0006','stroke-width':on?4:2}));
+    const tx=el('text',{x,y:y+7,'text-anchor':'middle','font-family':'Baloo 2,sans-serif','font-weight':800,'font-size':G.arm[t]>99?15:20,fill:'#fff','pointer-events':'none'});tx.textContent=G.arm[t];
     g.append(tx);badges.append(g);
   }
 }
@@ -379,46 +554,51 @@ function rendu(){
   const st=$('ar-status'),act=$('ar-act'),s=salle();
   act.innerHTML='';
   if(!G){
-    st.textContent=mode()==='net'?(s?'En attente des autres joueurs…':'Créez une partie ou rejoignez-en une avec son code.'):'Choisissez vos réglages, puis Nouvelle partie.';
-    $('ar-score').innerHTML='';$('ar-dice').innerHTML='';return;
+    st.textContent=mode()==='net'?(s?'En attente des autres joueurs…':'Créez une partie ou rejoignez-en une avec son code.'):'Choisissez une carte et vos réglages, puis Nouvelle partie.';
+    $('ar-score').innerHTML='';$('ar-dice').innerHTML='';$('ar-reg').textContent='';return;
   }
-  const J=G.joueurs[G.cur],nom=J.nom,vous=nom==='Vous',dir=aMoi();
+  const J=G.joueurs[G.cur],nom=J.nom,dir=aMoi(),qui=mode()==='duo'?nom+' : ':'';
   const B=(id,t,alt,dis)=>`<button class="btn${alt?' alt':''}" data-a="${id}"${dis?' disabled':''}>${t}</button>`;
+  const ech=()=>brelan(J.cartes)?B('tr','Échanger 3 cartes (+'+valeurEchange(G.echanges)+')',J.cartes.length<5):'';
   if(G.over>=0){const n=G.joueurs[G.over].nom;st.textContent=n==='Vous'?'Vous gagnez la partie !':n+' gagne la partie !';}
   else if(!dir)st.textContent=(estIA()?nom+' joue…':'Au tour de '+nom+'…');
   else if(G.phase==='renfort'){
-    st.textContent=(mode()==='duo'?nom+' : ':'')+(G.pool?`placez ${G.pool} renfort${G.pool>1?'s':''} sur vos territoires.`:'échangez vos cartes.');
-    if(brelan(J.cartes))act.innerHTML+=B('tr','Échanger 3 cartes (+'+valeurEchange(G.echanges)+')',J.cartes.length<5);
-    if(G.pool)act.innerHTML+=B('auto','Répartir le reste',1);
+    st.textContent=qui+(G.pool?`placez ${G.pool} renfort${G.pool>1?'s':''} sur vos territoires.`:'échangez vos cartes.');
+    act.innerHTML=ech()+(G.pool?B('auto','Répartir le reste',1):'');
   }else if(G.phase==='attaque'){
     if(G.sel>=0&&G.cible>=0&&G.arm[G.sel]>1&&G.own[G.cible]!==G.cur){
-      st.textContent=`${nomT(G.sel)} (${G.arm[G.sel]}) attaque ${nomT(G.cible)} (${G.arm[G.cible]}).`;
-      act.innerHTML=B('at1','Attaquer')+B('atx','Jusqu’au bout')+B('ann','Changer',1)+B('fa','Fin des attaques',1);
-    }else if(G.sel>=0&&G.arm[G.sel]>1){st.textContent=`Depuis ${nomT(G.sel)} : touchez un territoire voisin à attaquer.`;act.innerHTML=B('ann','Changer',1)+B('fa','Fin des attaques',1);}
-    else{st.textContent=(mode()==='duo'?nom+' : ':'')+'touchez un de vos territoires (au moins 2 armées) pour attaquer.';act.innerHTML=B('fa','Fin des attaques',1);}
+      st.textContent=`${nomT(G.sel)} (${G.arm[G.sel]}) attaque ${nomT(G.cible)} (${G.arm[G.cible]}). Touchez la cible ou Attaquer.`;
+      act.innerHTML=B('at1','Attaquer')+B('atx','Jusqu’au bout')+B('ann','Annuler',1)+B('fa','Fin des attaques',1);
+    }else if(G.sel>=0&&G.arm[G.sel]>1){st.textContent=`Depuis ${nomT(G.sel)} (${G.arm[G.sel]}) : touchez le voisin à attaquer.`;act.innerHTML=B('ann','Annuler',1)+B('fa','Fin des attaques',1);}
+    else{st.textContent=qui+'touchez le territoire qui attaque (2 armées ou plus), ou directement un voisin ennemi.';act.innerHTML=B('fa','Fin des attaques',1);}
     if(J.cartes.length>=5&&brelan(J.cartes))act.innerHTML=B('tr','Échanger 3 cartes (+'+valeurEchange(G.echanges)+')')+act.innerHTML;
   }else if(G.phase==='deplacer'){
     const{min,max,b}=G.dep;
     st.textContent=`${nomT(b)} est conquis ! Combien d’armées y entrent ?`;
     act.innerHTML=min===max?B('mv','Avancer '+min):`<input type="range" id="ar-n-mv" min="${min}" max="${max}" value="${max}" aria-label="Armées qui avancent"><b id="ar-n-v">${max}</b>`+B('mv','Avancer');
   }else if(G.phase==='manoeuvre'){
+    const fait=G.nmv?` <span class="ar-nb">${G.nmv} regroupement${G.nmv>1?'s':''} fait${G.nmv>1?'s':''}</span>`:'';
     if(G.sel>=0&&G.cible>=0){
       const max=G.arm[G.sel]-1;
-      st.textContent=`Manœuvre de ${nomT(G.sel)} vers ${nomT(G.cible)}.`;
-      act.innerHTML=`<input type="range" id="ar-n-mv" min="1" max="${max}" value="${max}" aria-label="Armées déplacées"><b id="ar-n-v">${max}</b>`+B('fo','Déplacer et finir')+B('ann','Changer',1);
+      st.textContent=`Regroupement de ${nomT(G.sel)} vers ${nomT(G.cible)} : combien d’armées ?`;
+      act.innerHTML=`<input type="range" id="ar-n-mv" min="1" max="${max}" value="${max}" aria-label="Armées déplacées"><b id="ar-n-v">${max}</b>`+B('fo','Déplacer')+B('ann','Annuler',1);
     }else{
-      st.textContent=G.sel>=0?`Depuis ${nomT(G.sel)} : touchez un de vos territoires reliés.`:'Manœuvre : déplacez des armées d’un territoire vers un autre relié, ou finissez le tour.';
-      act.innerHTML=(G.sel>=0?B('ann','Changer',1):'')+B('ft','Fin du tour');
+      st.textContent=G.sel>=0?`Depuis ${nomT(G.sel)} (${G.arm[G.sel]}) : touchez un de vos territoires reliés.`:qui+'regroupez vos armées (autant de fois que vous voulez) : touchez un territoire de départ, ou finissez le tour.';
+      act.innerHTML=(G.sel>=0?B('ann','Annuler',1):'')+B('ft','Fin du tour')+fait;
     }
   }
+  if(aide&&dir&&G.over<0)st.textContent=aide;
+  aide='';
   /* dés */
   const D=G.des;
   $('ar-dice').innerHTML=D?D.ra.map((v,k)=>`<i class="ar-die a${k>=D.rd.length?' x':''}">${v}</i>`).join('')+'<span>contre</span>'+D.rd.map(v=>`<i class="ar-die d">${v}</i>`).join('')+`<span>${D.pa?'−'+D.pa+' attaque':''}${D.pa&&D.pd?', ':''}${D.pd?'−'+D.pd+' défense':''}</span>`:'';
   /* joueurs */
   $('ar-score').innerHTML=G.joueurs.map((j,p)=>`<div class="pz-pl ar-pl${p===G.cur&&G.over<0?' on':''}${j.out?' out':''}"><span class="pz-dot" style="background:${PCOL[p]}"></span><span>${j.nom}<br><small>${terr(p)} territoires · ${armees(p)} armées${!j.out&&p===G.cur&&G.phase==='renfort'?' · +'+renforts(p)+' par tour':''}</small></span><span class="ar-cards" title="Cartes">${(p===moi()||mode()!=='net')&&!j.ia?j.cartes.map(c=>`<i class="ar-card">${CARTES[c]}</i>`).join(''):j.cartes.map(()=>'<i class="ar-card">?</i>').join('')}</span><b>${j.out?'':terr(p)}</b></div>`).join('');
   const r=$('ar-n-mv');if(r)r.oninput=()=>{$('ar-n-v').textContent=r.value;};
-  $('ar-reg').innerHTML='Bonus par archipel tenu en entier : '+REG.map((r,ri)=>{const p=G.own.find((_,t)=>TER[t].reg===ri);const tenu=TER.every((t,i)=>t.reg!==ri||G.own[i]===G.own[TER.findIndex(x=>x.reg===ri)]);return`<span><i style="background:${r.col}"></i>${r.nom} +${r.bonus}${tenu?' ('+G.joueurs[G.own[TER.findIndex(x=>x.reg===ri)]].nom+')':''}</span>`;}).join(' · ')+'. Échanges de cartes : 4, 6, 8, 10, 12, 15 puis +5.';
-  $('ar-n').disabled=$('ar-but').disabled=!!(s&&s.pret);
+  $('ar-reg').innerHTML='Bonus par région tenue en entier : '+REG.map((r,ri)=>{
+    const ts=TER.map((t,i)=>i).filter(i=>TER[i].reg===ri),o=G.own[ts[0]],tenu=ts.every(i=>G.own[i]===o);
+    return`<span><i style="background:${r.col}"></i>${r.nom} +${r.bonus}${tenu?' ('+G.joueurs[o].nom+')':''}</span>`;}).join(' · ')+'. Échanges de cartes : 4, 6, 8, 10, 12, 15 puis +5.'+(G.but<NT?' Victoire à '+G.but+' territoires.':'');
+  $('ar-n').disabled=$('ar-but').disabled=$('ar-carte').disabled=!!(s&&s.pret&&s.place!==0);
 }
 /* l'ordinateur enchaîne ses actions, une à une, pour qu'on les voie */
 function suite(){
@@ -434,25 +614,42 @@ function suite(){
 }
 function auTerritoire(t){
   if(!aMoi())return;
-  const p=G.cur;
-  if(G.phase==='renfort'){if(G.own[t]===p&&G.pool>0)jouer({t:'pl',l:[[t,1]]});return;}
-  if(G.phase==='attaque'){
-    if(G.own[t]===p){G.sel=G.arm[t]>1?t:-1;G.cible=-1;rendu();return;}
-    if(G.sel>=0&&ADJ[G.sel].has(t)){G.cible=t;rendu();}
+  const p=G.cur,mien=G.own[t]===p;
+  if(G.phase==='renfort'){
+    if(mien&&G.pool>0)jouer({t:'pl',l:[[t,1]]});
+    else if(G.pool>0){aide='Placez vos renforts sur vos propres territoires.';rendu();}
     return;
   }
+  if(G.phase==='attaque'){
+    if(mien){
+      if(t===G.sel){G.sel=-1;G.cible=-1;}
+      else if(G.arm[t]<2)aide=nomT(t)+' n’a qu’une armée : il en faut au moins 2 pour attaquer.';
+      else if(!peutAttaquer(t))aide=nomT(t)+' n’a aucun voisin ennemi.';
+      else{G.sel=t;if(!(G.cible>=0&&ADJ[t].has(G.cible)))G.cible=-1;}
+    }else if(t===G.cible&&G.sel>=0&&G.arm[G.sel]>1){jouer(attaque());return;}
+    else if(G.sel>=0&&G.arm[G.sel]>1&&ADJ[G.sel].has(t))G.cible=t;
+    else{
+      /* ennemi touché sans attaquant choisi (ou pas voisin) : le plus fort de ses voisins à soi attaque */
+      const att=ADJA[t].filter(u=>G.own[u]===p&&G.arm[u]>1).sort((x,y)=>G.arm[y]-G.arm[x])[0];
+      if(att!=null){G.sel=att;G.cible=t;}
+      else aide='Aucun de vos territoires voisins de '+nomT(t)+' n’a 2 armées pour l’attaquer.';
+    }
+    rendu();return;
+  }
   if(G.phase==='manoeuvre'){
-    if(G.own[t]!==p)return;
-    if(G.sel<0||G.cible>=0){if(G.arm[t]>1){G.sel=t;G.cible=-1;rendu();}return;}
-    if(t===G.sel){G.sel=-1;rendu();return;}
-    if(relies(G.sel,t)){G.cible=t;rendu();}
-    else if(G.arm[t]>1){G.sel=t;rendu();}
+    if(!mien){aide='Regroupement : touchez un de vos territoires.';rendu();return;}
+    if(G.sel<0){if(G.arm[t]>1)G.sel=t;else aide=nomT(t)+' n’a qu’une armée : choisissez un territoire qui en a au moins 2.';}
+    else if(t===G.sel){G.sel=-1;G.cible=-1;}
+    else if(relies(G.sel,t))G.cible=t;
+    else if(G.arm[t]>1){G.sel=t;G.cible=-1;}
+    else aide=nomT(t)+' n’est pas relié à '+nomT(G.sel)+' par vos territoires.';
+    rendu();
   }
 }
 function attaque(){return{t:'at',a:G.sel,b:G.cible,ra:[de(),de(),de()],rd:[de(),de()]};}
 $('ar-act').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!G||!aMoi())return;
-  const a=b.dataset.a,J=G.joueurs[G.cur];
+  const a=b.dataset.a;
   if(a==='tr')jouer({t:'tr'});
   else if(a==='auto'){
     /* le reste des renforts : sur les territoires en première ligne, au hasard */
@@ -470,32 +667,43 @@ $('ar-act').addEventListener('click',e=>{
   else if(a==='ann'){G.sel=-1;G.cible=-1;rendu();}
   else if(a==='fa')jouer({t:'fa'});
   else if(a==='mv'){const r=$('ar-n-mv');jouer({t:'mv',n:r?+r.value:G.dep.min});}
-  else if(a==='fo'){const r=$('ar-n-mv');jouer({t:'fo',a:G.sel,b:G.cible,n:+r.value,c:carteTiree()});}
+  else if(a==='fo'){const r=$('ar-n-mv');jouer({t:'fo',a:G.sel,b:G.cible,n:+r.value});}
   else if(a==='ft')jouer({t:'ft',c:carteTiree()});
 });
-const ptHex=e=>{const m=svg.getScreenCTM();if(!m)return -1;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());let b=-1,bd=HS*HS*1.1;for(const h of HEX){const d=(h.x-q.x)**2+(h.y-q.y)**2;if(d<bd){bd=d;b=h.t;}}
-  /* un compteur touché compte pour son territoire */
-  for(let t=0;t<NT;t++){const[x,y]=ANC[t];if((x-q.x)**2+(y-q.y)**2<400)return t;}
-  return b;};
-svg.addEventListener('click',e=>{const t=ptHex(e);if(t>=0)auTerritoire(t);});
+/* le toucher vise l'élément touché (territoire ou compteur) : pas de calcul de position, juste même zoomé */
+svg.addEventListener('click',e=>{
+  const n=e.target.closest&&e.target.closest('[data-t]');
+  if(n){auTerritoire(+n.getAttribute('data-t'));return;}
+  if(G&&aMoi()&&(G.phase==='attaque'||G.phase==='manoeuvre')&&G.sel>=0){G.sel=-1;G.cible=-1;rendu();}
+});
 
+const CLE='ludo-risk-carte';
+const options=()=>({but:$('ar-but').value,carte:$('ar-carte').value});
 function nouvellePartie(){
   gen++;
-  const n=+$('ar-n').value,o={but:$('ar-but').value};
-  if(mode()==='net'){const s=salle();if(s&&s.pret&&s.place===0){const d={t:'new',n:s.places,o:s.opts||o,setup:tirage(s.places)};s.envoyer(d);nouvelle(d.n,d.setup,d.o);rendu();}return;}
-  nouvelle(n,tirage(n),o);rendu();suite();
+  const n=+$('ar-n').value,o=options();
+  if(mode()==='net'){const s=salle();if(s&&s.pret&&s.place===0){const d={t:'new',n:s.places,o:s.opts||o,setup:null};charger(d.o.carte||'archipels');d.setup=tirage(s.places);s.envoyer(d);nouvelle(d.n,d.setup,d.o);rendu();}return;}
+  charger(o.carte);nouvelle(n,tirage(n),o);rendu();suite();
 }
 $('ar-new').onclick=nouvellePartie;
 for(const id of['ar-n','ar-but'])$(id).onchange=()=>{if(mode()!=='net')nouvellePartie();};
+$('ar-carte').onchange=()=>{
+  try{localStorage.setItem(CLE,$('ar-carte').value);}catch(e){}
+  if(mode()!=='net')nouvellePartie();
+  else{const s=salle();if(s&&s.pret&&s.place===0)nouvellePartie();else if(!G){charger($('ar-carte').value);rendu();}}
+};
 $('ar-mode').addEventListener('change',()=>{gen++;if(mode()==='net'){G=null;rendu();}else nouvellePartie();});
 
-/* ---------- à distance : 2 à 6 joueurs, l'hôte (place 0) tire la carte de départ ---------- */
+/* ---------- à distance : 2 à 6 joueurs, l'hôte (place 0) choisit la carte et tire la répartition ---------- */
 net=Reseau.brancher($('ar-mode'),$('ar-net'),{vue:'risk',
   get places(){return +$('ar-n').value;},
-  opts:()=>({but:$('ar-but').value}),
+  opts:options,
   entree:()=>{gen++;G=null;rendu();},
   debut:s=>{
-    gen++;G=null;$('ar-n').value=String(s.places);if(s.opts&&s.opts.but)$('ar-but').value=s.opts.but;rendu();
+    gen++;G=null;$('ar-n').value=String(s.places);
+    if(s.opts&&s.opts.but)$('ar-but').value=s.opts.but;
+    if(s.opts&&s.opts.carte)charger(s.opts.carte);
+    rendu();
     /* le journal est rejoué juste après : s'il ne contient pas encore de partie, l'hôte la lance */
     setTimeout(()=>{if(s.place===0&&!G)nouvellePartie();},0);
   },
@@ -511,7 +719,9 @@ setInterval(()=>{const s=salle();if(!s||!G||!s.pret)return;let ch=false;for(let 
 let started=false;
 const go=()=>{if(started)return;started=true;if(mode()!=='net')nouvellePartie();else rendu();};
 window.addEventListener('view',e=>{if(e.detail==='risk')go();});
+{let c0='archipels';try{c0=localStorage.getItem(CLE)||c0;}catch(e){}charger(c0);}
 dessin();rendu();
 if(location.hash.slice(1).split('/')[0]==='risk')go();
-window.__archipels={TER,ADJ,HEX,get G(){return G;},appliquer,iaCoup,brelan,renforts,REG};
+window.__archipels={get TER(){return TER;},get ADJ(){return ADJ;},get HEX(){return HEX;},get REG(){return REG;},get ROUTES(){return ROUTES;},get M(){return M;},
+  get G(){return G;},MONDES,geo,charger,appliquer,iaCoup,brelan,renforts,auTerritoire,rendu,cibles};
 }

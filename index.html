@@ -1881,8 +1881,8 @@ body.x-lock{overflow:hidden}
     <ul class="tags"><li>2 à 6 joueurs</li><li>dès 10 ans</li><li>1 à 3 h</li><li>Conquête, dés</li></ul>
   </div></header>
   <div class="band play"><div class="wrap">
-    <div id="ar-app"></div>
-    <p class="note" style="margin-top:14px">Version jouable « Archipels » : une adaptation originale de la mécanique de conquête aux dés, sur une carte inventée de six archipels et trente territoires. Risk est un jeu d’Albert Lamorisse, publié en 1957 sous le nom de <i>La Conquête du monde</i>, aujourd’hui édité par Hasbro.</p>
+    <div id="ar-app" data-fige></div>
+    <p class="note" style="margin-top:14px">Version jouable « Archipels » : une adaptation originale de la mécanique de conquête aux dés, sur cinq cartes au choix : six archipels inventés, le monde, les royaumes de l’Europe médiévale, une galaxie et des terres de légende. Risk est un jeu d’Albert Lamorisse, publié en 1957 sous le nom de <i>La Conquête du monde</i>, aujourd’hui édité par Hasbro.</p>
   </div></div>
   <div class="band"><div class="wrap cols">
     <div>
@@ -3242,8 +3242,9 @@ body.x-lock{overflow:hidden}
   function grow(a,availW,availH,natH){
     const prev=parseFloat(a.dataset.zg||0);
     a.style.zoom='';a.style.width='';
-    /* poker et Piments : leur table est déjà calée sur la hauteur de l'écran (svh), qu'un zoom fausserait */
-    if(a.querySelector('canvas')||a.id==='pk-app'||a.id==='sq-app')return;
+    /* poker et Piments : leur table est déjà calée sur la hauteur de l'écran (svh), qu'un zoom fausserait ;
+       Archipels : la carte prend déjà toute la place à côté de son panneau */
+    if(a.querySelector('canvas')||a.id==='pk-app'||a.id==='sq-app'||a.id==='ar-app')return;
     const at=z=>{a.style.width=(availW/z)+'px';a.style.zoom=z;
       return Math.max(a.scrollHeight,a.offsetHeight)*z<=availH&&a.scrollWidth*z<=availW+1;};
     /* pas plus étroit que 290 px de mise en page : en dessous, les panneaux des jeux se chevauchent */
@@ -3260,18 +3261,23 @@ body.x-lock{overflow:hidden}
     fitQ=0;mains();
     for(const v of document.querySelectorAll('.view')){
       const a=appOf(v);if(!a)continue;
-      if(v.hidden||!v.classList.contains('jeu')){if(a.style.zoom){a.style.zoom='';a.style.width='';}delete a.dataset.zg;continue;}
+      if(v.hidden||!v.classList.contains('jeu')){if(a.style.zoom){a.style.zoom='';a.style.width='';}delete a.dataset.zg;delete a.dataset.fk;continue;}
       phase(v,a);
       const band=a.closest('.band.play'),cs=getComputedStyle(band);
       a.style.zoom='';a.style.width='';
       const top=a.getBoundingClientRect().top-band.getBoundingClientRect().top;
       const availH=band.clientHeight-parseFloat(cs.paddingBottom)-top-2;
       const availW=largeurApp(a);
+      /* jeu marqué data-fige (carte de Risk) : la taille est calculée une fois par partie et par taille d'écran,
+         pour que le plateau ne bouge pas quand le texte du panneau change à chaque coup */
+      const fige=a.hasAttribute('data-fige'),cle=Math.round(availW)+'x'+Math.round(availH)+(v.classList.contains('pl')?'p':'');
+      if(fige&&a.dataset.fk===cle){a.style.zoom=a.dataset.fz;a.style.width=a.dataset.fw;continue;}
+      const memo=()=>{if(fige){a.dataset.fk=cle;a.dataset.fz=a.style.zoom;a.dataset.fw=a.style.width;}};
       const natH=Math.max(a.scrollHeight,a.offsetHeight),natW=Math.max(a.scrollWidth,a.offsetWidth);
       let z=Math.min(1,availH/natH,availW/natW);
-      if(z>.995){grow(a,availW,availH,natH);continue;}
+      if(z>.995){grow(a,availW,availH,natH);memo();continue;}
       delete a.dataset.zg;
-      if(!(z>0))continue;
+      if(!(z>0)){memo();continue;}
       /* largeur figée : le contenu garde sa mise en page et rétrécit d'un bloc */
       a.style.width=availW+'px';
       for(let i=0;i<3;i++){
@@ -3279,6 +3285,7 @@ body.x-lock{overflow:hidden}
         const h=Math.max(a.scrollHeight,a.offsetHeight)*z,w=a.scrollWidth*z;
         const k=Math.min(availH/h,(availW+1)/w);if(k>=.998)break;z*=k;
       }
+      memo();
     }
   }
   /* hauteur libre pour le canevas d'un jeu en mode partie (les jeux canvas s'en servent dans size()) */
