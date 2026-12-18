@@ -1,23 +1,33 @@
 /* bandeau : menus par catégorie, recherche, bandeau réductible (voir navigation.js) */
 nav.top .wrap{flex-wrap:nowrap;gap:6px;padding:8px max(5vw,16px)}
+/* aucun élément du bandeau ne rétrécit : s'il manque de place, navigation.js passe en icônes puis en menu « Jeux » */
+nav.top .wrap>*{flex:none}
 .logo{margin-right:auto;white-space:nowrap}
-/* bouton retour, en haut à gauche (absent sur l'accueil) */
-.n-back{padding:8px;width:42px;justify-content:center;margin-left:-6px;background:var(--panel)}
-.n-back:hover{background:var(--line)}
-.n-back[hidden],.n-back-f[hidden]{display:none!important}
-.n-back svg,.n-back-f svg{transition:transform .15s}
-.n-back:hover svg,.n-back-f:hover svg{transform:translateX(-2px)}
-.n-back-f{display:none;position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);box-shadow:0 6px 16px -6px #0004;cursor:pointer}
-.n-back-f svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav.top.n-court .logo{font-size:0;gap:0}
+nav.top.n-serre .wrap{gap:0}
+nav.top.n-serre .n-btn:not(.n-back){padding:8px 7px}
+/* icône du site en haut à gauche : bouton retour (sur l'accueil, simple rappel du logo) */
+nav.top .n-back{padding:4px;width:42px;height:42px;justify-content:center;margin-left:-6px;border-radius:12px}
+.n-back svg.n-de,.n-back-f svg.n-de,.x-back svg.n-de{fill:revert;stroke:none;transition:transform .15s}
+.n-back svg.n-de{width:32px;height:32px;flex:none}
+.n-back:not(.n-ret){cursor:default}
+.n-back:not(.n-ret):hover{background:transparent}
+.n-back.n-ret:hover svg,.n-back-f.n-ret:hover svg,.x-back:hover svg.n-de{transform:translateX(-3px) rotate(-8deg)}
+.n-back-f{display:none;position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:0 6px 16px -6px #0004;cursor:pointer}
+.n-back-f svg.n-de{width:30px;height:30px}
+.x-back svg.n-de{width:22px;height:22px;flex:none}
 body.n-mini .n-back-f{display:flex}
 body:has(.view.jeu:not([hidden])) .n-back-f{display:none}
+/* bandeau réduit : le dé seul suffit à droite (bouton « Afficher le bandeau »), sans doubler l'icône */
+body.n-mini .n-pill svg:first-child{display:none}
+body.n-mini .n-pill{padding:4px 10px}
 /* bandeau réduit : le titre de la page descend sous les boutons flottants */
-body.n-mini:has(.n-back-f:not([hidden])) .view:not([hidden]):not(.jeu)>.band:first-child{padding-top:max(60px,clamp(24px,4vw,56px))}
+body.n-mini .view:not([hidden]):not(.jeu)>.band:first-child{padding-top:max(60px,clamp(24px,4vw,56px))}
 .x-bar .x-back{display:none}
 .view.jeu .x-bar .x-back{display:inline-flex}
 .n-btn,.dd-b{border:0;background:transparent;color:inherit;font-weight:800;padding:8px 12px;min-height:42px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .n-btn:hover,.dd-b:hover{background:var(--panel)}
-.n-btn svg,.dd-b svg,.n-pill svg:last-child,.x-menu svg,.x-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.n-btn svg:not(.n-de),.dd-b svg,.n-pill svg:last-child,.x-menu svg,.x-back svg:not(.n-de){width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dd-b svg{width:14px;height:14px;transition:transform .2s}
 .dd.open .dd-b svg{transform:rotate(180deg)}
 .n-btn[aria-expanded=true],.dd.open .dd-b{background:var(--panel)}
@@ -63,18 +73,23 @@ body:has(.view.jeu:not([hidden])) .n-pill{display:none}
 nav.top.force{position:fixed;left:0;right:0;top:0;z-index:60;box-shadow:0 10px 30px -10px #0006}
 .view:not(.jeu) .x-bar .x-menu{display:none}
 @media(max-width:1000px){.n-find-b span{display:none}}
+nav.top.n-icones :is(.n-find-b,.pf-nav,.tn-nav,.cp-nav)>span{display:none}
+nav.top.n-dd:not(.n-compact) .dd-b{padding:8px 7px;gap:3px}
+/* catégories regroupées sous « Jeux » : liste déroulante pleine largeur sous le bandeau */
+nav.top.n-compact .n-menu{display:inline-flex}
+nav.top.n-compact .menus{display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 40px -16px #0005;max-height:calc(100svh - 58px);overflow:auto;overscroll-behavior:contain;padding:6px max(5vw,10px) 14px;flex-direction:column}
+nav.top.n-compact .menus.open{display:flex}
+nav.top.n-compact .dd{position:static;border-bottom:1px solid var(--line)}
+nav.top.n-compact .dd:last-child{border-bottom:0}
+nav.top.n-compact .dd-b{width:100%;justify-content:space-between;font-size:18px;min-height:50px;border-radius:12px}
+nav.top.n-compact .dd.on .dd-b{box-shadow:none;color:var(--b)}
+nav.top.n-compact .dd-p{position:static;min-width:0;max-height:none;border:0;box-shadow:none;padding:0 0 8px;background:none;display:none}
+nav.top.n-compact .dd.open .dd-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px}
+nav.top.n-compact .dd-g{grid-column:1/-1}
 @media(max-width:760px){
  nav.top .wrap{padding:6px 10px;gap:4px}
- .n-menu{display:inline-flex}
- .menus{display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 40px -16px #0005;max-height:calc(100svh - 58px);overflow:auto;overscroll-behavior:contain;padding:6px 10px 14px;flex-direction:column}
- .menus.open{display:flex}
- .dd{position:static;border-bottom:1px solid var(--line)}
- .dd:last-child{border-bottom:0}
- .dd-b{width:100%;justify-content:space-between;font-size:18px;min-height:50px;border-radius:12px}
- .dd.on .dd-b{box-shadow:none;color:var(--b)}
- .dd-p,.dd:nth-last-child(-n+2) .dd-p{position:static;min-width:0;max-height:none;border:0;box-shadow:none;padding:0 0 8px;background:none}
  .f-form{grid-template-columns:repeat(2,minmax(0,1fr))}
  .f-q{grid-column:1/-1}
  .f-res{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:420px){.logo{font-size:0;gap:0}.logo svg{width:30px;height:30px}}
+
