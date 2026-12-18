@@ -109,12 +109,12 @@ function stepHoles(dt){
   }
 }
 function die(){if(S.dead)return;S.dead=1;SND.die();running=false;S.lives--;
-  if(S.lives<=0){overlay('Partie terminée',`Score : ${S.score.toLocaleString('fr-FR')} points.`,'Recommencer au niveau 1');S.over=true;}
+  if(S.lives<=0){overlay('Partie terminée',`Score : ${S.score.toLocaleString('fr-FR')} points.`,'Recommencer au niveau 1');S.over=true;if(window.Profil)Profil.fin('filon','p',{score:S.score});}
   else overlay('Aïe, une taupe !',`Il vous reste ${S.lives} vie${S.lives>1?'s':''}. Le niveau recommence.`,'Continuer');
   draw();hud();}
 function levelDone(){running=false;S.score+=1500;S.won=1;
   try{const b=+(localStorage.getItem('filon-niveau')||0);if(S.lv+1>b)localStorage.setItem('filon-niveau',S.lv+1);}catch(e){}
-  if(S.lv+1>=LEVELS.length){overlay('Toute la mine est vidée !',`Bravo : ${S.score.toLocaleString('fr-FR')} points.`,'Rejouer depuis le début');S.over=true;}
+  if(S.lv+1>=LEVELS.length){overlay('Toute la mine est vidée !',`Bravo : ${S.score.toLocaleString('fr-FR')} points.`,'Rejouer depuis le début');S.over=true;if(window.Profil)Profil.fin('filon','g',{score:S.score});}
   else overlay(`Niveau ${S.lv+1} réussi`,`+1 500 points. Prochain niveau : ${LEVELS[S.lv+1].name}.`,'Niveau suivant');
   hud();}
 function overlay(t,p,b){$('f-ot').textContent=t;$('f-op').textContent=p;$('f-go').textContent=b;$('f-over').hidden=false;}

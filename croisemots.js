@@ -117,6 +117,10 @@ function finir(qui){
   if(qui!=null){let bonus=0;G.j.forEach((p,k)=>{if(k!==qui){const s=sommeChev(k);p.score-=s;bonus+=s;}});G.j[qui].score+=bonus;
     G.log.unshift(G.j[qui].nom+' a posé sa dernière lettre : +'+bonus+' (les lettres restantes des autres).');}
   else{G.j.forEach((p,k)=>{p.score-=sommeChev(k);});G.log.unshift('Plus personne ne peut jouer : chacun retire la valeur de ses lettres.');}
+  if(window.Profil){
+    const best=Math.max(...G.j.map(p=>p.score)),w=G.j.filter(p=>p.score===best),m=G.j.find(p=>p.nom==='Vous');
+    Profil.fin('scrabble',!m?null:m.score<best?'p':w.length>1?'n':'g',{score:m?m.score:undefined,cle:partie()?'d'+partie().id:null});
+  }
 }
 /* les trois sortes de coups ; p = la place qui joue */
 function appliquer(p,d){

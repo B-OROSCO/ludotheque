@@ -91,6 +91,7 @@ function settle(){
   side();
 }
 function end(){
+  if(window.Profil)Profil.fin('pigeon',null,G.mode==='solo'?{score:G.score,u:'jetons'}:{});
   const txt=G.mode==='solo'?`Vous avez gardé ${G.score} jetons sur ${G.max}.`:G.score[0]===G.score[1]?`Égalité, ${G.score[0]} partout !`:`L’équipe ${G.score[0]>G.score[1]?'A':'B'} gagne, ${Math.max(...G.score)} à ${Math.min(...G.score)}.`;
   $('vb-main').innerHTML=`<div class="vb-card"><h3>Fin de partie</h3><p class="d-big">${txt}</p><div class="ctl"><button class="btn" id="vb-menu">Rejouer</button></div></div>`;
   $('vb-menu').onclick=menu;

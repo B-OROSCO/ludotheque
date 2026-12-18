@@ -112,6 +112,7 @@ function guess(k,i){
   const ok=opp(k).secret.i===i;
   G.over={win:ok?k:1-k,who:k,name:P[i].n};
   G.phase='over';render();
+  if(window.Profil)Profil.duel('quiestce',G.pl.map(p=>p.name),G.over.win);
 }
 function endTurn(){
   G.asked=false;G.guess=false;G.turn=1-G.turn;

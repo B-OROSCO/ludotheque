@@ -156,6 +156,9 @@ function play(c){
     else if(hist.length===W*H){over=true;score.n++;}
     else turn=3-turn;
     draw();status();next();
+    if(over&&window.Profil)Profil.fin('puissance4',isAI()?(win?(win.p===human()?'g':'p'):'n'):null);
+    /* tournoi de la soirée : résultat de la partie */
+    if(over&&window.Tournoi)Tournoi.signaler('puissance4',{places:[1,2].map(p=>({nom:isAI()?(p===human()?'Vous':'Ordinateur'):NAME[p],ia:isAI()&&p!==human()})),gagnant:win?win.p-1:-1,texte:$('ca-status').textContent});
   },200+70*(H-r));
 }
 function next(){

@@ -76,7 +76,7 @@ function moves(p,limit){
 }
 function score(p){const left=S.left[p].reduce((a,i)=>a+PIECES[i].length,0);return -left+(S.left[p].length?0:15+(S.lastMono[p]?5:0));}
 function advance(){
-  if([0,1,2,3].every(p=>S.done[p])){S.over=true;const sc=[0,1,2,3].map(score),best=Math.max(...sc);const w=sc.map((s,i)=>s===best?COLORS[i].n:null).filter(Boolean);S.msg=`Partie terminée. ${w.length>1?'Égalité : '+w.join(', '):w[0]==='Vous'?'Vous gagnez !':w[0]+' gagne.'}`;render();return;}
+  if([0,1,2,3].every(p=>S.done[p])){S.over=true;const sc=[0,1,2,3].map(score),best=Math.max(...sc);const w=sc.map((s,i)=>s===best?COLORS[i].n:null).filter(Boolean);S.msg=`Partie terminée. ${w.length>1?'Égalité : '+w.join(', '):w[0]==='Vous'?'Vous gagnez !':w[0]+' gagne.'}`;render();if(window.Profil)Profil.fin('trigon',sc[0]<best?'p':w.length>1?'n':'g',{score:sc[0]});return;}
   do{S.turn=(S.turn+1)%4;}while(S.done[S.turn]);
   if(S.turn!==0){render();timer=setTimeout(botTurn,350);}
   else{if(!moves(0,1).length){S.done[0]=true;S.msg='Vous ne pouvez plus rien poser : les autres terminent la partie.';render();timer=setTimeout(advance,600);return;}S.msg='À vous de jouer.';render();}

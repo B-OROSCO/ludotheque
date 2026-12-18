@@ -194,6 +194,7 @@ function render(){
     return;
   }
   const over=G.phase==='over';
+  if(over&&!G.compte&&window.Profil){G.compte=true;Profil.fin('navale',duo?null:G.winner===0?'g':'p');}
   const k=duo?(over?G.winner:G.turn):0,me=G.pl[k],op=G.pl[1-k];
   const myTurn=!over&&(duo||G.turn===0);
   let status=G.msg;

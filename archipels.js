@@ -193,7 +193,7 @@ function suivant(){
   do p=(p+1)%G.n;while(G.joueurs[p].out);
   G.cur=p;debutTour();
 }
-function verifierFin(p){if(terr(p)>=G.but){G.over=p;G.phase='fin';return true;}return false;}
+function verifierFin(p){if(terr(p)>=G.but){const deja=G.over>=0;G.over=p;G.phase='fin';if(!deja&&window.Profil)Profil.duel('risk',G.joueurs.map(j=>j.nom),p);return true;}return false;}
 
 /* ---------- coups (identiques en local et à distance) ---------- */
 function appliquer(d){

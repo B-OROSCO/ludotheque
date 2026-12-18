@@ -35,7 +35,7 @@ function update(dt){
   const hit=(px,py,dir)=>{if(Math.abs(b.y-py)<=PH/2+BR&&((dir>0&&b.vx<0&&b.x-BR<=px+PW&&b.x>px)||(dir<0&&b.vx>0&&b.x+BR>=px&&b.x<px+PW))){const off=(b.y-py)/(PH/2),sp2=Math.min(900,Math.hypot(b.vx,b.vy)*1.06),ang=off*1.0;b.vx=Math.cos(ang)*sp2*dir;b.vy=Math.sin(ang)*sp2;b.x=dir>0?px+PW+BR:px-BR;beep(dir>0?520:640,.06);}};
   hit(24,S.l,1);hit(VW-24-PW,S.r,-1);
   if(b.x<-20||b.x>VW+20){const w=b.x<0?1:0;S.sc[w]++;S.ball=null;S.trail=[];S.serve=w===1?-1:1;S.wait=900;S.flash=.5;beep(w===1?880:180,.25);
-    if(S.sc[w]>=WIN&&S.sc[w]-S.sc[1-w]>=2){running=false;const you=S.mode!=='duo'?w===1:null;$('r-ot').textContent=you===null?`Victoire du joueur ${w===0?'de gauche':'de droite'}`:you?'Vous gagnez !':'L’ordinateur gagne';$('r-op').textContent=`${S.sc[0]} à ${S.sc[1]}.`;$('r-go').textContent='Rejouer';$('r-over').hidden=false;}}
+    if(S.sc[w]>=WIN&&S.sc[w]-S.sc[1-w]>=2){running=false;const you=S.mode!=='duo'?w===1:null;$('r-ot').textContent=you===null?`Victoire du joueur ${w===0?'de gauche':'de droite'}`:you?'Vous gagnez !':'L’ordinateur gagne';$('r-op').textContent=`${S.sc[0]} à ${S.sc[1]}.`;$('r-go').textContent='Rejouer';$('r-over').hidden=false;if(window.Profil)Profil.fin('pong',you===null?null:you?'g':'p',you===null?{}:{score:S.sc[1]-S.sc[0],u:'pts d’écart'});}}
 }
 function draw(){
   if(!S)return;

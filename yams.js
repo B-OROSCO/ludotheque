@@ -111,8 +111,14 @@ function mark(k){
   if(G.players.every(q=>CATS.every(c=>q.sheet[c.k]!=null))){G.over=true;end();}
   else G.cur=(G.cur+1)%G.players.length;
   render();next();
+  /* tournoi de la soirée : scores de la partie (en solo, le tournoi ne sait pas qui jouait : saisie à la main) */
+  if(G.over&&G.mode!=='solo'&&window.Tournoi)Tournoi.signaler('yams',{places:G.players.map(q=>({nom:q.name,score:total(q.sheet),ia:!!q.ai}))});
 }
 function end(){
+  if(window.Profil){
+    const tt=G.players.map(q=>total(q.sheet)),hi=Math.max(...tt),moi=G.mode==='ia'?0:-1;
+    Profil.fin('yams',moi<0?null:tt[0]<hi?'p':tt.filter(x=>x===hi).length>1?'n':'g',G.mode==='duo'?{}:{score:tt[0]});
+  }
   if(G.mode==='solo'){
     const t=total(G.players[0].sheet);
     try{const b=+localStorage.getItem('yz-best')||0;if(t>b)localStorage.setItem('yz-best',t);G.record=t>b;}catch(e){}

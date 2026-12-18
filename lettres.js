@@ -139,6 +139,7 @@ function terminer(){
   if(!G||G.fini)return;
   G.fini=true;clearInterval(minuteur);G.choix=[];
   if(G.mode==='chrono'&&G.score>S.record){S.record=G.score;sauve();}
+  if(window.Profil){if(G.mode==='chrono')Profil.fin('anagrammes',null,{score:G.score,niv:'Chrono'});else if(G.mode==='niv')Profil.fin('anagrammes','g',{score:S.niveau,u:'niveaux',niv:'Niveaux'});}
   if(G.mode==='niv'){S.niveau++;sauve();}
   dessiner();
 }

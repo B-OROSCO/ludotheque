@@ -541,7 +541,7 @@ html.appli .band.play.fs{padding-top:max(10px,env(safe-area-inset-top))}
 .yz-sheet th,.yz-sheet td{padding:4px 6px}
 .yz-sheet tbody th{font-weight:800}
 .yz-sheet tbody th small{display:block;font-weight:400;font-size:12px;color:var(--mut);line-height:1.2}
-.yz-sheet thead th.on{color:#8c2f39;box-shadow:inset 0 -3px 0 #8c2f39}
+.yz-sheet thead th.on{color:light-dark(#8c2f39,#f08c96);box-shadow:inset 0 -3px 0 light-dark(#8c2f39,#f08c96)}
 .yz-sheet td.zero{color:var(--mut)}
 .yz-sheet td.last{background:color-mix(in srgb,#ffb400 25%,transparent);font-weight:800}
 .yz-sheet tr.sub td,.yz-sheet tr.sub th,.yz-sheet tr.tot td,.yz-sheet tr.tot th{background:var(--panel)}

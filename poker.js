@@ -244,6 +244,7 @@ function finish(){
   const alive=M.seats.filter(s=>!s.out);
   if(alive.length===1)H.final=`${alive[0].name==='Vous'?'Vous remportez':alive[0].name+' remporte'} tous les jetons : fin de la partie !`;
   else if(!M.duo&&M.seats[0].out)H.final='Vous n’avez plus de jetons : fin de la partie.';
+  if(H.final&&!M.compte&&window.Profil){M.compte=true;Profil.fin('poker',M.duo?null:M.seats[0].out?'p':'g',M.duo?{}:{score:M.hand,u:'donnes',niv:M.seats.length+' joueurs'});}
   render();
 }
 

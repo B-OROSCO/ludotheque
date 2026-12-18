@@ -151,7 +151,9 @@ function verifier(){
   }
 }
 function fin(gagne){
-  running=false;S.fini=true;record();
+  running=false;S.fini=true;
+  if(window.Profil)Profil.fin('bubble',null,{score:S.score,niv:(S.mode==='fin'?'Sans fin':'Niveaux')+', '+S.nc+' couleurs'});
+  record();
   beep(160,.5,'sawtooth');
   $('bu-ot').textContent='Partie perdue';$('bu-op').textContent=`Les bulles ont touché la ligne. Score : ${S.score}${S.score>=best()&&S.score>0?' : nouveau record !':'.'}`;
   $('bu-go').textContent='Rejouer';$('bu-over').hidden=false;draw();

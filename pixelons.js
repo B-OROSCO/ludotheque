@@ -225,7 +225,9 @@ function perdreVie(){
 }
 function fin(){
   if(!running)return;
-  running=false;S.fin=true;record();
+  running=false;S.fin=true;
+  if(window.Profil)Profil.fin('invaders',null,{score:S.score,niv:['Tranquille','Normal','Infernal'][S.niv]});
+  record();
   $('px-ot').textContent='Partie terminée';
   $('px-op').textContent=`${S.score} points, jusqu’à la vague ${S.vague}.`+(S.score>=best()&&S.score>0?' Nouveau record !':'');
   $('px-go').textContent='Rejouer';$('px-over').hidden=false;

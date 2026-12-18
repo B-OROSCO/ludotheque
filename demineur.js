@@ -148,6 +148,7 @@ function fin(gagne,i){
     const s=Math.floor((tick-t0)/1000),r=record();
     if(r==null||s<r)try{localStorage.setItem('ludo-'+cle(),JSON.stringify(s));}catch(e){}
   }else for(const c of g)if(c.m&&!c.f)c.o=true;
+  if(window.Profil)Profil.fin('demineur',gagne?'g':'p',gagne?{score:Math.floor((tick-t0)/1000),mieux:'bas',u:'s',niv:['Débutant','Intermédiaire','Expert'][lvl]}:{});
 }
 function verifier(){if(g.every(c=>c.m||c.o))fin(true);}
 function creuser(i){

@@ -109,6 +109,11 @@ function nextPlayer(){
   const n=S.players.length;
   for(let i=1;i<=n;i++){const p=(S.cur+i)%n;if(movesOf(p).length){S.cur=p;return;}}
   S.phase='over';
+  if(window.Profil){
+    const sc=S.players.map(p=>score(p.i)),b=(x,y)=>sc[y].cells-sc[x].cells||sc[y].herd-sc[x].herd;
+    const ord=S.players.map(p=>p.i).sort(b),moi=S.mode==='ia'?0:-1;
+    Profil.fin('sheep',moi<0?null:b(moi,ord[0])===0?(ord.filter(i=>b(i,ord[0])===0).length>1?'n':'g'):'p',moi<0?{}:{score:sc[moi].cells,u:'cases'});
+  }
 }
 function step(){
   render();
