@@ -90,7 +90,10 @@
     find:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
     up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
     down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
-    x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+    light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
   };
   const oldLinks=wrap.querySelector('.links');if(oldLinks)oldLinks.remove();
   const bMenu=el('button','n-btn n-menu',ICO.menu+'<span>Jeux</span>');bMenu.type='button';bMenu.setAttribute('aria-expanded','false');bMenu.setAttribute('aria-controls','n-menus');
@@ -109,7 +112,23 @@
   }
   const bFind=el('button','n-btn n-find-b',ICO.find+'<span>Rechercher</span>');bFind.type='button';bFind.setAttribute('aria-expanded','false');bFind.setAttribute('aria-controls','n-find');
   const bMin=el('button','n-btn n-min',ICO.up);bMin.type='button';bMin.title='Réduire le bandeau';bMin.setAttribute('aria-label','Réduire le bandeau');
-  wrap.append(bMenu,menus,bFind,bMin);
+  /* thème : automatique (réglage de l'appareil) → clair → sombre ; le choix forcé est gardé dans localStorage ludo-theme */
+  const bTheme=el('button','n-btn n-theme','');bTheme.type='button';
+  const THEMES={auto:'automatique (comme l’appareil)',light:'clair',dark:'sombre'};
+  const theme=t=>{
+    if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else{t='auto';delete document.documentElement.dataset.theme;}
+    bTheme.innerHTML=ICO[t];bTheme.dataset.t=t;
+    bTheme.title='Thème '+THEMES[t]+' : toucher pour changer';bTheme.setAttribute('aria-label',bTheme.title);
+    return t;
+  };
+  let tSaved=null;try{tSaved=localStorage.getItem('ludo-theme');}catch(e){}
+  theme(tSaved);
+  bTheme.addEventListener('click',()=>{
+    const t=theme({auto:'light',light:'dark',dark:'auto'}[bTheme.dataset.t]);
+    try{if(t==='auto')localStorage.removeItem('ludo-theme');else localStorage.setItem('ludo-theme',t);}catch(e){}
+  });
+  window.addEventListener('storage',e=>{if(e.key==='ludo-theme')theme(e.newValue);});
+  wrap.append(bMenu,menus,bFind,bTheme,bMin);
 
   /* recherche */
   const find=el('div','n-find');find.id='n-find';find.hidden=true;find.setAttribute('role','search');
