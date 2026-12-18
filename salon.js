@@ -145,6 +145,15 @@ class Lien{
     if(this.relie)try{this.dc.send(json({t:'coup',d}));return;}catch(x){}
     this.poster(d);
   }
+  /* message éphémère (ex. position d'une pièce qui tombe) : seulement sur les liaisons directes,
+     jamais écrit sur le relais ni rejoué ; perdu sans liaison directe. h.eclair(data,place) le reçoit. */
+  eclair(data){
+    if(this.place<0)return false;
+    if(this.tele){this.diffuser({t:'v',p:0,d:data});return true;}
+    if(!this.relie)return false;
+    try{this.dc.send(json({t:'v',d:data}));return true;}catch(e){return false;}
+  }
+  eclairRecu(d,p){if(this.h.eclair)try{this.h.eclair(d,p);}catch(x){console.error(x);}}
   /* téléphone sans liaison directe : par le relais, dans l'ordre, avec nouveaux essais */
   poster(d){
     this.file=this.file.then(async()=>{
@@ -210,7 +219,7 @@ class Lien{
     this.gen=r.gen;this.diffuser({t:'g',gen:r.gen});
     this.etat(true,'');
   }
-  diffuser(o){const s=json(o);for(const x of this.pairs.values())if(x.pret)try{x.dc.send(s);}catch(e){}}
+  diffuser(o,sauf){const s=json(o);for(const [k,x] of this.pairs)if(x.pret&&k!==sauf)try{x.dc.send(s);}catch(e){}}
   async accueillir(p,m){ // offre d'un téléphone : on répond, il ouvre le canal
     const ancien=this.pairs.get(p);if(ancien)this.lacher(p,ancien);
     const x={pc:new RTCPeerConnection({iceServers:ICE}),dc:null,pret:false,t:Date.now()};
@@ -237,6 +246,7 @@ class Lien{
       const ls=this.log.slice(o.vu);
       for(let i=0;i<ls.length;i+=40)x.dc.send(json({t:'cs',cs:ls.slice(i,i+40)}));
     }else if(o.t==='coup'&&x.pret&&o.d)this.entree(p,o.d);
+    else if(o.t==='v'&&x.pret){this.eclairRecu(o.d,p);this.diffuser({t:'v',p,d:o.d},p);}
   }
   lacher(p,x){
     if(this.pairs.get(p)===x)this.pairs.delete(p);
@@ -272,6 +282,7 @@ class Lien{
       let neuf=false;for(const c of o.cs||[o.c])if(this.ajouter(c))neuf=true;
       if(neuf||!this.ok)this.etat(true,'');
     }else if(o.t==='g')this.gen=o.gen;
+    else if(o.t==='v')this.eclairRecu(o.d,o.p);
     else if(o.t==='j')this.joueurs=o.joueurs;
   }
   signal(de,m){
