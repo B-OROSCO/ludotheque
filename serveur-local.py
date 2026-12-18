@@ -16,7 +16,7 @@ from urllib.parse import urlparse, parse_qs
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 RACINE = os.path.dirname(os.path.abspath(__file__))
 LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-MAX_COUPS, MAX_DONNEE, DUREE = 3000, 16384, 86400
+MAX_COUPS, MAX_DONNEE, DUREE, DUREE_SIGNAL = 3000, 16384, 86400, 60
 
 salles = {}
 verrou = threading.Lock()
@@ -31,6 +31,14 @@ class Erreur(Exception):
 def nom_propre(n):
     n = ''.join(c for c in str(n or '') if c >= ' ' and c not in '<>').strip()
     return n[:20]
+
+
+def arrivee(place, nom):
+    return {'sys': 'arrivee', 'place': place, 'nom': nom, '_id': 'a' + secrets.token_hex(5)}
+
+
+def id_coup(c):
+    return c['data'].get('_id') if isinstance(c.get('data'), dict) else None
 
 
 def salle(code):
@@ -67,7 +75,7 @@ def api(action, q, corps):
             nom = nom_propre(corps.get('nom')) or 'Joueur 1'
             salles[code] = {'jeu': jeu, 'places': places, 'opts': opts, 'maj': maintenant,
                             'joueurs': [{'nom': nom, 'cle': cle}],
-                            'coups': [{'n': 1, 'place': -1, 'data': {'sys': 'arrivee', 'place': 0, 'nom': nom}}]}
+                            'coups': [{'n': 1, 'place': -1, 'data': arrivee(0, nom)}]}
             return {'code': code, 'place': 0, 'cle': cle, 'jeu': jeu, 'places': places, 'opts': opts}
         if action == 'rejoindre':
             code = str(corps.get('code', '')).upper()
@@ -82,7 +90,7 @@ def api(action, q, corps):
             nom = nom_propre(corps.get('nom')) or 'Joueur %d' % (p + 1)
             cle = secrets.token_hex(12)
             s['joueurs'].append({'nom': nom, 'cle': cle})
-            s['coups'].append({'n': len(s['coups']) + 1, 'place': -1, 'data': {'sys': 'arrivee', 'place': p, 'nom': nom}})
+            s['coups'].append({'n': len(s['coups']) + 1, 'place': -1, 'data': arrivee(p, nom)})
             s['maj'] = maintenant
             return {'place': p, 'cle': cle, **info}
         if action == 'jouer':
@@ -93,6 +101,10 @@ def api(action, q, corps):
             p = place_de(s, corps.get('cle'))
             if p < 0:
                 raise Erreur('Vous ne faites pas partie de cette partie.', 403)
+            if p == 0 and corps.get('place') is not None:  # la télé relaie le coup d'un téléphone
+                q = int(corps['place'])
+                if 0 <= q < len(s['joueurs']):
+                    p = q
             _id = data.get('_id') if isinstance(data, dict) else None
             for c in s['coups'][-30:]:
                 if _id and isinstance(c['data'], dict) and c['data'].get('_id') == _id:
@@ -106,8 +118,56 @@ def api(action, q, corps):
         if action == 'suivre':
             s = salle(q.get('code', [''])[0])
             depuis = max(0, int(q.get('depuis', ['0'])[0] or 0))
-            return {'coups': s['coups'][depuis:], 'joueurs': [{'nom': j['nom']} for j in s['joueurs']],
-                    'places': s['places'], 'jeu': s['jeu']}
+            r = {'coups': s['coups'][depuis:], 'joueurs': [{'nom': j['nom']} for j in s['joueurs']],
+                 'places': s['places'], 'jeu': s['jeu'], 'total': len(s['coups']), 'gen': s.get('gen', 0)}
+            cle = q.get('cle', [''])[0]
+            p = place_de(s, cle) if cle else -1
+            if p >= 0:
+                sig = int(q.get('sig', ['0'])[0] or 0)
+                r['sig'] = [{'k': x['k'], 'de': x['de'], 'data': x['data']} for x in s.get('sigs', [])
+                            if x['pour'] == p and x['k'] > sig and x['t'] > maintenant - DUREE_SIGNAL]
+            return r
+        if action == 'signal':  # mise en relation WebRTC télé <-> téléphone
+            s = salle(corps.get('code'))
+            data = corps.get('data')
+            if data is None or len(json.dumps(data)) > MAX_DONNEE:
+                raise Erreur('Message invalide.')
+            p = place_de(s, corps.get('cle'))
+            if p < 0:
+                raise Erreur('Vous ne faites pas partie de cette partie.', 403)
+            pour = int(corps.get('pour', -1))
+            if not 0 <= pour < len(s['joueurs']) or pour == p:
+                raise Erreur('Destinataire inconnu.')
+            sigs = [x for x in s.get('sigs', []) if x['t'] > maintenant - DUREE_SIGNAL][-99:]
+            k = s.get('nsig', 0) + 1
+            sigs.append({'k': k, 'de': p, 'pour': pour, 't': maintenant, 'data': data})
+            s['sigs'], s['nsig'], s['maj'] = sigs, k, maintenant
+            return {'k': k}
+        if action == 'rattacher':  # la télé recopie les coups joués sans internet
+            s = salle(corps.get('code'))
+            if place_de(s, corps.get('cle')) != 0:
+                raise Erreur('Seule la télé peut rattacher la partie.', 403)
+            coups = corps.get('coups')
+            if not isinstance(coups, list) or len(coups) > 1000:
+                raise Erreur('Coups invalides.')
+            for c in coups:
+                if not isinstance(c, dict) or 'data' not in c or len(json.dumps(c['data'])) > MAX_DONNEE:
+                    raise Erreur('Coup invalide.')
+            base = int(corps.get('base', -1))
+            if not 0 <= base <= len(s['coups']):
+                raise Erreur('Point de reprise inconnu.', 409)
+            ids = {c['data'].get('_id') for c in coups if isinstance(c['data'], dict)} - {None}
+            apres = s['coups'][base:]
+            nj = len(s['joueurs'])
+            nouveaux = [{'place': c['place'] if isinstance(c.get('place'), int) and 0 <= c['place'] < nj else 0,
+                         'data': c['data']} for c in coups]
+            nouveaux += [{'place': c['place'], 'data': c['data']} for c in apres if id_coup(c) is None or id_coup(c) not in ids]
+            change = any(c['place'] != nouveaux[i]['place'] or c['data'] != nouveaux[i]['data'] for i, c in enumerate(apres))
+            s['coups'] = s['coups'][:base] + [{'n': base + i + 1, **c} for i, c in enumerate(nouveaux)]
+            if change:
+                s['gen'] = s.get('gen', 0) + 1
+            s['maj'] = maintenant
+            return {'total': len(s['coups']), 'gen': s.get('gen', 0)}
         raise Erreur('Action inconnue.')
 
 
