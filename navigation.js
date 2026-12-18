@@ -90,7 +90,8 @@
     find:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
     up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
     down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
-    x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    back:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
   };
   const oldLinks=wrap.querySelector('.links');if(oldLinks)oldLinks.remove();
   const bMenu=el('button','n-btn n-menu',ICO.menu+'<span>Jeux</span>');bMenu.type='button';bMenu.setAttribute('aria-expanded','false');bMenu.setAttribute('aria-controls','n-menus');
@@ -208,13 +209,78 @@
   }
   document.addEventListener('DOMContentLoaded',addBarButtons);
 
+  /* ---------- bouton retour, en haut à gauche ----------
+     En partie (vue agrandie ou plein écran) : retour à la fiche du jeu.
+     Sur une fiche : retour à la page « menu » d'où l'on vient (Mes parties ou l'accueil), par l'historique du navigateur
+     quand elle y est (history.go), sinon directement à l'accueil. Sur une page menu : retour à l'accueil. Absent sur l'accueil.
+     Chaque entrée d'historique du site porte son numéro (history.state.ludo) ; PILE garde la page de chaque numéro. */
+  const vueDe=h=>{const v=String(h||'').replace(/^#/,'').split('/')[0];return v&&document.getElementById('v-'+v)?v:'accueil';};
+  const rang=v=>v==='accueil'?0:document.querySelector('#v-'+v+' .band.play')?2:1;
+  const nomDe=v=>v==='accueil'?'l’accueil':((document.querySelector('#v-'+v+' h1')||{}).textContent||'la page précédente').trim();
+  const PILE='ludo-pile';
+  let pile=[],pos=0;
+  try{pile=JSON.parse(sessionStorage.getItem(PILE))||[];}catch(e){}
+  const numero=()=>history.state&&typeof history.state.ludo==='number'?history.state.ludo:null;
+  const garder=()=>{try{sessionStorage.setItem(PILE,JSON.stringify(pile.slice(-200)));}catch(e){}};
+  const rs=history.replaceState.bind(history);
+  /* les jeux réécrivent leur lien (#quarto/d…) avec replaceState(null…) : on garde le numéro de l'entrée */
+  history.replaceState=function(st,t,u){
+    const i=numero();
+    if(i!=null&&(st==null||(typeof st==='object'&&!('ludo' in st))))st=Object.assign({},st,{ludo:i});
+    const r=rs(st,t,u);
+    if(i!=null&&u!=null){try{pile[i]=vueDe(new URL(u,location.href).hash);garder();}catch(e){}}
+    return r;
+  };
+  function noter(neuf){
+    let i=numero();
+    if(i==null){i=neuf?pos+1:0;pile.length=i;rs(Object.assign({},history.state,{ludo:i}),'');}
+    pos=i;pile[i]=vueDe(location.hash);garder();
+  }
+  noter(false);
+  function cible(){
+    const v=vueDe(location.hash),r=rang(v);
+    for(let k=pos-1;k>=0;k--){const p=pile[k];if(!p)break;if(p!==v&&rang(p)<r&&rang(p)<2)return {vue:p,pas:k-pos};}
+    return {vue:'accueil',pas:0};
+  }
+  function retour(){
+    const v=vueDe(location.hash);if(v==='accueil')return;
+    const c=cible();
+    if(c.pas)history.go(c.pas);else location.hash='#accueil';
+  }
+  const bBack=el('button','n-btn n-back',ICO.back);bBack.type='button';
+  wrap.prepend(bBack);
+  const fBack=el('button','n-back-f',ICO.back);fBack.type='button';
+  pill.before(fBack);
+  for(const b of [bBack,fBack])b.addEventListener('click',e=>{e.stopPropagation();setForce(false);retour();});
+  function majRetour(){
+    const v=vueDe(location.hash),t=v==='accueil'?'':'Revenir à '+nomDe(cible().vue);
+    for(const b of [bBack,fBack]){b.hidden=v==='accueil';b.title=t;b.setAttribute('aria-label',t||'Retour');}
+  }
+  /* dans la barre de partie : quitter la partie agrandie, revenir à la fiche du jeu */
+  function addBackButtons(){
+    for(const bar of document.querySelectorAll('.x-bar')){
+      if(bar.querySelector('.x-back'))continue;
+      const b=el('button','x-back',ICO.back+'<span class="x-lb">Retour</span>');b.type='button';
+      b.title='Revenir à la fiche du jeu';b.setAttribute('aria-label','Revenir à la fiche du jeu');
+      b.addEventListener('click',e=>{e.stopPropagation();
+        const v=bar.closest('.view');if(!v)return;
+        setForce(false);
+        if(window.__xmode){window.__xmode.setFs(v,false);window.__xmode.setBig(v,false);}else v.classList.remove('jeu','pl');
+        window.scrollTo({top:0,behavior:'instant'});
+        bBack.focus({preventScroll:true});
+      });
+      bar.prepend(b);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',addBackButtons);
+
   /* page courante */
   function onView(){
     const h=location.hash.slice(1).split('/')[0];
     for(const dd of menus.querySelectorAll('.dd'))dd.classList.toggle('on',!!dd.querySelector('a[href="#'+h+'"]'));
     closeAll();setMenus(false);setFind(false);setForce(false);
   }
-  window.addEventListener('hashchange',onView);onView();
+  window.addEventListener('hashchange',()=>{noter(true);onView();majRetour();});onView();majRetour();
   nav.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))setTimeout(onView,0);});
   mq.addEventListener('change',()=>{closeAll();setMenus(false);});
 })();

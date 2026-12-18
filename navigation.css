@@ -1,9 +1,23 @@
 /* bandeau : menus par catégorie, recherche, bandeau réductible (voir navigation.js) */
 nav.top .wrap{flex-wrap:nowrap;gap:6px;padding:8px max(5vw,16px)}
 .logo{margin-right:auto;white-space:nowrap}
+/* bouton retour, en haut à gauche (absent sur l'accueil) */
+.n-back{padding:8px;width:42px;justify-content:center;margin-left:-6px;background:var(--panel)}
+.n-back:hover{background:var(--line)}
+.n-back[hidden],.n-back-f[hidden]{display:none!important}
+.n-back svg,.n-back-f svg{transition:transform .15s}
+.n-back:hover svg,.n-back-f:hover svg{transform:translateX(-2px)}
+.n-back-f{display:none;position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);box-shadow:0 6px 16px -6px #0004;cursor:pointer}
+.n-back-f svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.n-mini .n-back-f{display:flex}
+body:has(.view.jeu:not([hidden])) .n-back-f{display:none}
+/* bandeau réduit : le titre de la page descend sous les boutons flottants */
+body.n-mini:has(.n-back-f:not([hidden])) .view:not([hidden]):not(.jeu)>.band:first-child{padding-top:max(60px,clamp(24px,4vw,56px))}
+.x-bar .x-back{display:none}
+.view.jeu .x-bar .x-back{display:inline-flex}
 .n-btn,.dd-b{border:0;background:transparent;color:inherit;font-weight:800;padding:8px 12px;min-height:42px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .n-btn:hover,.dd-b:hover{background:var(--panel)}
-.n-btn svg,.dd-b svg,.n-pill svg:last-child,.x-menu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.n-btn svg,.dd-b svg,.n-pill svg:last-child,.x-menu svg,.x-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dd-b svg{width:14px;height:14px;transition:transform .2s}
 .dd.open .dd-b svg{transform:rotate(180deg)}
 .n-btn[aria-expanded=true],.dd.open .dd-b{background:var(--panel)}

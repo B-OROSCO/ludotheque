@@ -5,6 +5,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `index.html` : accueil et fiches (navigation par `#quarto`, `#belote`, `#blocs`, `#pente`, `#crapette`, `#filon`, `#huit`, `#scopa`, `#pong`, `#trigon`, `#dixit`, `#pigeon`, `#treize`, `#sheep`, `#sudoku`, `#yams`, `#backgammon`)
 - `games.css` : styles des versions jouables
 - `accueil.js` : mise en page de l'accueil (jeu à la une, « Reprendre » = derniers jeux ouverts sur l'appareil, nouveautés, tous les jeux en vignettes triables, sans défilement horizontal). Les boîtes restent écrites dans `index.html` par catégorie, car `navigation.js` y lit le catalogue. Pour un nouveau jeu, ajouter son id en tête de `NOUVEAUTES`.
+- `navigation.js` / `navigation.css` : bandeau (menus par catégorie, recherche, bandeau réductible) et bouton retour ← en haut à gauche : en partie agrandie, retour à la fiche du jeu ; sur une fiche, retour à la page d'où l'on vient (Mes parties ou l'accueil, par l'historique du navigateur) ; absent sur l'accueil.
 - `quarto.js` : « Les Seize », version originale inspirée de la mécanique de Quarto
 - `belote.js` : belote à 4 contre 3 joueurs virtuels
 - `tarot.js` : tarot à 3, 4 ou 5 (enchères, chien et écart, appel au roi à 5, poignées, petit au bout), places tenues par des humains sur le même écran ou par l’ordinateur
