@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
 <script src="app.js" defer></script>
+<script>try{var t=localStorage.getItem('ludo-theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="claude:search" content="Ludothèque en ligne en français : quarante jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, le Mastermind, l’Abalone, le Risk, le démineur, le mahjong solitaire, le Bubble Shooter, un duel d’escrime original (Estoc), Qui est-ce ?, la bataille navale, le poker, le tarot, 6 qui prend !, le backgammon, le yams, le 421, le Cul de Chouette, le sudoku, la belote, la scopa, le 8 américain, Dixit, 13 mots, Codenames, le Scrabble et un jeu d’anagrammes (Lettres en vrac). L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
@@ -27,6 +28,14 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#1a1a22,#f1efe9);--mut:light-dark(#5c5d68,#a9aab5);--line:light-dark(#e6e4df,#2b2d36);--panel:light-dark(#f6f4ef,#1b1d24);
 --q:#2c3f93;--q2:#f2c98a;--b:#c8102e;--felt:#11694c;--t:#10183a;--t2:#ffb400}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* thème : automatique (prefers-color-scheme) via light-dark(), ou forcé par le bouton du bandeau (html[data-theme], localStorage ludo-theme).
+   Navigateurs sans light-dark() (iOS < 17.5…) : mêmes couleurs posées à la main. */
+@supports not (color:light-dark(#fff,#000)){
+:root{--bg:#ffffff;--ink:#1a1a22;--mut:#5c5d68;--line:#e6e4df;--panel:#f6f4ef}
+.band.play[style*=light-dark]{background:var(--panel)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121318;--ink:#f1efe9;--mut:#a9aab5;--line:#2b2d36;--panel:#1b1d24}}
+:root[data-theme=dark]{--bg:#121318;--ink:#f1efe9;--mut:#a9aab5;--line:#2b2d36;--panel:#1b1d24}
+}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -1428,7 +1437,7 @@ body.x-lock{overflow:hidden}
     <div><h1>Lettres en vrac</h1><p>Un jeu d’anagrammes : quelques lettres mélangées, et tous les mots qu’elles cachent à retrouver, du plus court au plus long.</p></div>
     <ul class="tags"><li>1 joueur</li><li>dès 8 ans</li><li>3 à 15 min</li><li>Jeu de lettres</li><li>Anagrammes</li></ul>
   </div></header>
-  <div class="band play" style="background:#f3effa"><div class="wrap">
+  <div class="band play" style="background:light-dark(#f3effa,#1c1926)"><div class="wrap">
     <div id="lt-app"></div>
     <p class="note" style="margin-top:14px">Un jeu original dans l’esprit des applications de mots en cercle (comme Text Express) et du « mot le plus long » de la télévision. Le dictionnaire compte plus de 300 000 mots, conjugaisons et pluriels compris.</p>
   </div></div>
@@ -1480,7 +1489,7 @@ body.x-lock{overflow:hidden}
     <div><h1>Scrabble</h1><p>Le grand classique des jeux de lettres : chacun pioche sept jetons et les pose en mots croisés sur un plateau semé de cases qui doublent ou triplent les points.</p></div>
     <ul class="tags"><li>2 à 4 joueurs</li><li>dès 8 ans</li><li>30 à 60 min</li><li>Jeu de lettres</li><li>Plateau</li></ul>
   </div></header>
-  <div class="band play" style="background:#e8f1ee"><div class="wrap">
+  <div class="band play" style="background:light-dark(#e8f1ee,#16211e)"><div class="wrap">
     <div id="cr-app"></div>
     <div class="tp-tele"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 34h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       <p><b>À la télé, avec les téléphones.</b> La télé (Android TV, Google TV ou un ordinateur branché dessus) affiche le plateau et les scores pour tout le salon ; chaque joueur rejoint en scannant le QR code et garde ses sept lettres secrètes sur son téléphone, où il écrit ses mots au clavier. L’ordinateur peut compléter la table.</p>
@@ -1549,7 +1558,7 @@ body.x-lock{overflow:hidden}
     <div><h1>Codenames</h1><p>Deux équipes d’espions, vingt-cinq mots sur la table : chaque chef doit faire deviner les siens avec un seul mot et un nombre, sans jamais conduire son équipe vers l’assassin.</p></div>
     <ul class="tags"><li>4 à 8 joueurs (et plus)</li><li>dès 10 ans</li><li>15 min</li><li>Ambiance</li><li>Équipes</li><li>Mots</li></ul>
   </div></header>
-  <div class="band play" style="background:#efeaf4"><div class="wrap">
+  <div class="band play" style="background:light-dark(#efeaf4,#1d1a24)"><div class="wrap">
     <div id="tp-app"></div>
     <div class="tp-tele"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 34h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       <p><b>À la télé, avec les téléphones.</b> La télé (Android TV, Google TV ou un ordinateur branché dessus) affiche le plateau ; seuls les deux chefs rejoignent avec leur téléphone en scannant le QR code et y voient la carte secrète ; les autres joueurs choisissent les mots sur la télé, à la télécommande.</p>

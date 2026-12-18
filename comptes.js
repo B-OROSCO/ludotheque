@@ -44,7 +44,7 @@ lienNav.className='n-btn cp-nav';lienNav.href='#parties';
 lienNav.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-7 8-7s7 2.5 8 7"/></svg><span class="cp-nav-t">Mes parties</span><b class="cp-badge" hidden></b>';
 {
   const w=document.querySelector('nav.top .wrap');
-  if(w){const m=w.querySelector('.n-min');m?w.insertBefore(lienNav,m):w.append(lienNav);}
+  if(w){const m=w.querySelector('.n-theme')||w.querySelector('.n-min');m?w.insertBefore(lienNav,m):w.append(lienNav);}
 }
 const titre0=document.title;
 function badge(){
