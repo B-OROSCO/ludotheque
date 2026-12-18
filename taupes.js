@@ -124,6 +124,7 @@ function carte(i,cle){
   return `<button type="button" class="tp-c${v?' '+c:''}${G.vise===i?' vise':''}" data-i="${i}"${v||G.fin?' disabled':''} aria-label="${w}${v?' : '+(c==='n'?'neutre':c==='x'?'piège':'équipe '+EQ[c]):''}"><span>${w}</span>${v&&(c==='r'||c==='b')?TAUPE(c==='r'?'#7d2219':'#173f6b'):v&&c==='x'?'<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M22 12l16 22M38 12L22 34" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round"/></svg>':''}</button>`;
 }
 function dessiner(){
+  if(G&&G.fin&&!G.compte&&window.Profil){G.compte=true;Profil.fin('codenames',null);}
   if(!G)return;
   $('tp-eq').innerHTML=['r','b'].map(e=>`<div class="${e}${!G.fin&&G.tour===e?' on':''}">Équipe ${EQ[e]}<b>${restants(e)}</b></div>`).join('');
   $('tp-grid').innerHTML=G.mots.map((_,i)=>carte(i,false)).join('')+'';

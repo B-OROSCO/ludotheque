@@ -180,6 +180,7 @@ function finish(){
   const L=S.L,ok=S.saved>=L.need,lost=S.chicks.filter(c=>c.st==='block').length;
   if(ok){try{const b=+(localStorage.getItem('pioupious-niveau')||0);if(S.lv+1>b)localStorage.setItem('pioupious-niveau',S.lv+1);}catch(e){}}
   const msg=`${S.saved} poussin${S.saved>1?'s':''} sauvé${S.saved>1?'s':''} sur ${L.n} (il en fallait ${L.need}).`+(S.time<=0?' Le temps est écoulé.':'')+(lost?` ${lost} bloqueur${lost>1?'s':''} reste${lost>1?'nt':''} dehors.`:'');
+  if(window.Profil)Profil.fin('lemmings',ok?'g':'p',ok?{score:S.lv+1,u:'niveaux réussis'}:{});
   if(ok&&S.lv+1>=LEVELS.length)overlay('Tous les poulaillers sont pleins !',msg+' Bravo, vous avez fini tous les niveaux.','Rejouer depuis le début',0);
   else if(ok)overlay(`Niveau ${S.lv+1} réussi`,msg+` Prochain niveau : ${LEVELS[S.lv+1].name}.`,'Niveau suivant',S.lv+1);
   else overlay('Pas assez de poussins…',msg+' Astuce : '+L.tip,'Réessayer',S.lv);

@@ -77,7 +77,7 @@ function endHand(){
   $('s-last').innerHTML='<tr><td></td><td class="n">Vous</td><td class="n">Ordi</td><td></td></tr>'+rows.join('');
   M.sc[0]+=pts[0];M.sc[1]+=pts[1];G.over=true;
   G.msg=`Fin de la donne : vous marquez ${pts[0]}, l’ordinateur ${pts[1]}.`;
-  if((M.sc[0]>=M.goal||M.sc[1]>=M.goal)&&M.sc[0]!==M.sc[1]){M.done=true;G.msg+=M.sc[0]>M.sc[1]?' Vous gagnez la partie !':' L’ordinateur gagne la partie.';}
+  if((M.sc[0]>=M.goal||M.sc[1]>=M.goal)&&M.sc[0]!==M.sc[1]){M.done=true;G.msg+=M.sc[0]>M.sc[1]?' Vous gagnez la partie !':' L’ordinateur gagne la partie.';if(window.Profil)Profil.fin('scopa',M.sc[0]>M.sc[1]?'g':'p',{score:M.sc[0]});}
   render();
 }
 function next(){if(G.over)return;if(G.turn===1)T=setTimeout(bot,900);else render();}

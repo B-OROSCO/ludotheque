@@ -156,6 +156,7 @@ function play(c){
     else if(hist.length===W*H){over=true;score.n++;}
     else turn=3-turn;
     draw();status();next();
+    if(over&&window.Profil)Profil.fin('puissance4',isAI()?(win?(win.p===human()?'g':'p'):'n'):null);
   },200+70*(H-r));
 }
 function next(){

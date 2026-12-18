@@ -313,6 +313,10 @@ function doMove(m,recu){
   state=make(state,m);sel=-1;finish();
   if(!recu&&partie())envoyerDiff(m);
   draw();status();next();
+  if(over&&window.Profil){
+    const mat=!legal(state).length&&inCheck(state,state.t),gc=state.t==='w'?'b':'w',moi=partie()||isAI()?humanCol():null;
+    Profil.fin('echecs',!moi?null:!mat?'n':gc===moi?'g':'p',{cle:partie()?'d'+partie().id:null});
+  }
 }
 /* en différé : le coup part au serveur avec le tour suivant et, s'il y a lieu, le résultat */
 function envoyerDiff(m){

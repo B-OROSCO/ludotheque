@@ -257,7 +257,7 @@ function appliquer(m){
   for(const c of deplaces){const to=NB[c*6+m.d];if(to>=0)anim.set(to,px(c));}
   hist.push({B,turn,last});
   B=jouer(B,m);last=deplaces.map(c=>NB[c*6+m.d]).filter(c=>c>=0);sel=[];
-  if(pris(3-turn)>=6){over=turn;score[turn]++;}
+  if(pris(3-turn)>=6){over=turn;score[turn]++;if(window.Profil){const n=nomDe(turn),o=nomDe(3-turn);Profil.fin('abalone',n==='Vous'?'g':o==='Vous'?'p':null,{cle:partie()?'d'+partie().id:null});}}
   else turn=3-turn;
   draw(anim);status();
 }

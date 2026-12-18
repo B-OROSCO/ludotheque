@@ -174,7 +174,7 @@ function play(i){
     state=res.st;busy=false;
     const key=keyOf(state);seen[key]=(seen[key]||0)+1;
     over=ending(state,seen[key]>=3);
-    if(over){const[a,b]=over.g;score[a>b?0:b>a?1:2]++;}
+    if(over){const[a,b]=over.g;score[a>b?0:b>a?1:2]++;if(window.Profil)Profil.duel('awale',[who(0),who(1)],a>b?0:b>a?1:-1,{score:isAI()?a:undefined,u:'graines'});}
     show({last:res.path[res.path.length-1],taken:res.taken});next();
   };
   step();

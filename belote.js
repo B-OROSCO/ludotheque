@@ -353,6 +353,7 @@ function endHand(){
     M.over=true;
     const lead=M.score.filter(x=>x===top).length>1?-1:M.score.indexOf(top);
     msg+=lead===0?' Partie gagnée, bravo !':lead<0?' Égalité parfaite !':R.n===4?' Partie perdue.':` ${S[lead]} gagne la partie.`;
+    if(window.Profil)Profil.fin('belote',lead===0?'g':lead<0?'n':'p',{score:M.score[0],niv:M.goal+' points'});
   }
   render();
 }

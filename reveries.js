@@ -109,7 +109,7 @@ function reveal(){
     <p>${G.names.map((n,i)=>gain[i]?`${esc(n)} +${gain[i]}`:'').filter(Boolean).join(' · ')||'Aucun point cette fois.'}</p>`;
   const win=G.score.findIndex(s=>s>=G.goal);
   const b=document.createElement('div');b.className='ctl';
-  if(win>=0||!G.deck.length&&G.hands.some(h=>!h.length)){const best=Math.max(...G.score);b.innerHTML=`<p class="d-big">${G.names.filter((_,i)=>G.score[i]===best).map(esc).join(' et ')} ${G.score.filter(s=>s===best).length>1?'gagnent':'gagne'} la partie !</p><button class="btn" id="d-again">Nouvelle partie</button>`;$('d-main').append(b);$('d-again').onclick=setup;}
+  if(win>=0||!G.deck.length&&G.hands.some(h=>!h.length)){const best=Math.max(...G.score);if(!G.compte&&window.Profil){G.compte=true;Profil.fin('dixit',null);}b.innerHTML=`<p class="d-big">${G.names.filter((_,i)=>G.score[i]===best).map(esc).join(' et ')} ${G.score.filter(s=>s===best).length>1?'gagnent':'gagne'} la partie !</p><button class="btn" id="d-again">Nouvelle partie</button>`;$('d-main').append(b);$('d-again').onclick=setup;}
   else{b.innerHTML='<button class="btn" id="d-next">Manche suivante</button>';$('d-main').append(b);$('d-next').onclick=()=>{
     G.discard.push(...G.table.map(x=>x.c));
     G.hands.forEach(h=>{if(!G.deck.length){G.deck=shuffle(G.discard);G.discard=[];}if(G.deck.length)h.push(G.deck.pop());});

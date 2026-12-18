@@ -228,13 +228,13 @@ function levelDone(){
   running=false;S.score+=1000;SND.porte();
   const p=S.actors[0];S0.score=S.score;S0.lives=S.lives;S0.keep={max:p.max,range:p.range,step:p.step};
   try{const b=+(localStorage.getItem('petarade-niveau')||0);if(S.lv+1>b)localStorage.setItem('petarade-niveau',S.lv+1);}catch(e){}
-  if(S.lv+1>=LEVELS.length){overlay('Tout le jardin est nettoyé !',`Bravo : ${S.score.toLocaleString('fr-FR')} points.`,'Rejouer depuis le début');S0.lv=0;S0.score=0;S0.lives=3;S0.keep=null;}
+  if(S.lv+1>=LEVELS.length){if(window.Profil)Profil.fin('bomberman','g',{score:S.score});overlay('Tout le jardin est nettoyé !',`Bravo : ${S.score.toLocaleString('fr-FR')} points.`,'Rejouer depuis le début');S0.lv=0;S0.score=0;S0.lives=3;S0.keep=null;}
   else{S0.lv=S.lv+1;overlay(`Niveau ${S.lv+1} réussi`,`+1 000 points. Prochain niveau : ${LEVELS[S0.lv].name}.`,'Niveau suivant');}
   hud();
 }
 function lose(){
   running=false;S.lives--;S0.lives=S.lives;S0.score=S.score;S0.keep=null;
-  if(S.lives<=0){overlay('Partie terminée',`Score : ${S.score.toLocaleString('fr-FR')} points.`,'Recommencer au niveau 1');S0.lv=0;S0.score=0;S0.lives=3;}
+  if(S.lives<=0){if(window.Profil)Profil.fin('bomberman','p',{score:S.score});overlay('Partie terminée',`Score : ${S.score.toLocaleString('fr-FR')} points.`,'Recommencer au niveau 1');S0.lv=0;S0.score=0;S0.lives=3;}
   else overlay('Boum… raté !',`Il vous reste ${S.lives} vie${S.lives>1?'s':''}. Le niveau recommence (avec un jardin neuf).`,'Continuer');
   hud();
 }
@@ -244,6 +244,7 @@ function roundEnd(w){
   const champ=S.actors.find(a=>a.wins>=3);
   const nom=a=>a.human?(S.mode==='duo'?`Joueur ${a.human} (${a.col.n.toLowerCase()})`:'Vous'):`L'ordinateur ${a.col.n.toLowerCase()}`;
   const tab=S.actors.map(a=>`${a.col.n} ${a.wins}`).join(' · ');
+  if(champ&&window.Profil)Profil.fin('bomberman',S.mode==='duo'?null:champ.human?'g':'p');
   if(champ){overlay(champ.human?(S.mode==='duo'?`${nom(champ)} gagne le duel !`:'Vous gagnez le duel !'):`${nom(champ)} gagne le duel`,`Manches : ${tab}.`,'Nouveau duel');S0.wins={};}
   else overlay(w?(w.human?(S.mode==='duo'?`Manche pour ${nom(w)}`:'Manche gagnée !'):`Manche pour ${nom(w).charAt(0).toLowerCase()+nom(w).slice(1)}`):'Manche nulle',`Manches : ${tab}. Trois manches pour gagner.`,'Manche suivante');
   hud();

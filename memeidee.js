@@ -51,7 +51,7 @@ function reveal(){
   G.log.unshift(`${G.center} → ${word}`);
   G.center=word;G.outer[c]=null;G.cap=(G.cap+1)%G.names.length;G.picks={};G.who=0;
   const b=document.createElement('div');b.className='ctl';
-  if(left()<2){const pct=Math.round(G.stars/G.maxStars*100);
+  if(left()<2){const pct=Math.round(G.stars/G.maxStars*100);if(window.Profil)Profil.fin('treize',null,{score:pct,u:'% d’étoiles'});
     const verdict=pct>=80?'Des esprits jumeaux !':pct>=60?'Une très belle équipe.':pct>=40?'Pas mal du tout.':'Vous avez chacun votre logique… et c’est très bien aussi.';
     b.innerHTML=`<p class="d-big">Partie terminée : ${G.stars} étoiles sur ${G.maxStars} possibles (${pct} %). ${verdict}</p><button class="btn" id="mi-again">Rejouer</button>`;$('mi-main').append(b);$('mi-again').onclick=setup;}
   else{b.innerHTML=`<button class="btn" id="mi-next">Tour suivant (${left()} mots restants)</button>`;$('mi-main').append(b);$('mi-next').onclick=turn;}

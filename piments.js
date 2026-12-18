@@ -225,6 +225,10 @@ function endRound(){
   for(let p=0;p<G.n;p++)G.scores[p]+=G.taken[p];
   const hi=Math.max(...G.scores);
   G.over=G.one||hi>=66;G.phase=G.over?'over':'end';render();
+  if(G.over&&window.Profil){
+    const moi=G.names.indexOf('Vous'),lo=Math.min(...G.scores),w=G.scores.filter(x=>x===lo).length;
+    Profil.fin('sixquiprend',moi<0?null:G.scores[moi]>lo?'p':w>1?'n':'g',moi<0?{}:{score:G.scores[moi],mieux:'bas',u:'piments'});
+  }
 }
 
 /* ---------- qui joue ici ---------- */

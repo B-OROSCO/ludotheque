@@ -368,6 +368,7 @@ function render(){
   // message
   let msg;
   const w=st.score[0]>=st.but?0:st.score[1]>=st.but?1:-1;
+  if(w>=0&&!anim&&!st.compte&&window.Profil){st.compte=true;Profil.duel('escrime',nm,w,{score:st.score[nm.indexOf('Vous')]-st.score[1-nm.indexOf('Vous')],u:'touches d’écart'});}
   if(w>=0&&!anim)msg=nm[w]==='Vous'?`Vous gagnez le duel ${st.score[w]} à ${st.score[1-w]} !`:`${nm[w]} gagne le duel ${st.score[w]} à ${st.score[1-w]}.`;
   else if(anim)msg=recitTemps(r,anim.f,nm,st.arme);
   else if(netm&&!s)msg='La partie à distance est fermée : changez d’adversaire ou recréez une partie.';
