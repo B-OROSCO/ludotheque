@@ -2,6 +2,10 @@
 /* La Ludothèque : relais de parties en ligne (sans base de données).
    Chaque salle est un fichier JSON dans api/salles/ ; les joueurs y déposent leurs coups
    et interrogent la salle environ une fois par seconde.
+   Mode télé (salon.js) : le relais sert aussi de boîte aux lettres pour ouvrir une liaison
+   directe WebRTC entre la télé (place 0) et chaque téléphone (actions signal / suivre&cle=).
+   La télé relaie ensuite les coups des téléphones (jouer avec « place »), et si internet
+   tombe, elle numérote elle-même les coups puis les recopie ici au retour (rattacher).
    Le même protocole est servi par serveur-local.py pour le mode réseau local. */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -13,6 +17,7 @@ const DUREE = 86400;          // une salle vit 24 h après sa dernière activit�
 const MAX_COUPS = 3000;
 const MAX_DONNEE = 16384;  // une description WebRTC tient en quelques Ko
 const LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const DUREE_SIGNAL = 60;   // un message de mise en relation sert moins d'une minute
 
 $DIR = __DIR__ . '/salles';
 if (!is_dir($DIR)) {
@@ -48,6 +53,8 @@ function avec_salle($code, $f, $ecrire = true) {
 }
 function joueurs_publics($s) { return array_map(function ($j) { return ['nom' => $j['nom']]; }, $s['joueurs']); }
 function place_de($s, $cle) { foreach ($s['joueurs'] as $i => $j) if (hash_equals($j['cle'], (string)$cle)) return $i; return -1; }
+function id_coup($c) { return is_array($c['data'] ?? null) ? ($c['data']['_id'] ?? null) : null; }
+function arrivee($place, $nom) { return ['sys' => 'arrivee', 'place' => $place, 'nom' => $nom, '_id' => 'a' . bin2hex(random_bytes(5))]; }
 function nettoyer() {
   global $DIR;
   foreach (glob($DIR . '/*.json') ?: [] as $f) if (filemtime($f) < time() - DUREE) @unlink($f);
@@ -81,7 +88,7 @@ switch ($action) {
     $nom = nom_propre($corps['nom'] ?? '') ?: 'Joueur 1';
     $salle = ['jeu' => $jeu, 'places' => $places, 'opts' => $opts, 'maj' => time(),
       'joueurs' => [['nom' => $nom, 'cle' => $cle]],
-      'coups' => [['n' => 1, 'place' => -1, 'data' => ['sys' => 'arrivee', 'place' => 0, 'nom' => $nom]]]];
+      'coups' => [['n' => 1, 'place' => -1, 'data' => arrivee(0, $nom)]]];
     fwrite($h, json_encode($salle, JSON_UNESCAPED_UNICODE)); fclose($h);
     fin(200, ['code' => $code, 'place' => 0, 'cle' => $cle, 'jeu' => $jeu, 'places' => $places, 'opts' => $opts]);
 
@@ -97,7 +104,7 @@ switch ($action) {
       $nom = nom_propre($corps['nom'] ?? '') ?: 'Joueur ' . ($p + 1);
       $cle = bin2hex(random_bytes(12));
       $s['joueurs'][] = ['nom' => $nom, 'cle' => $cle];
-      $s['coups'][] = ['n' => count($s['coups']) + 1, 'place' => -1, 'data' => ['sys' => 'arrivee', 'place' => $p, 'nom' => $nom]];
+      $s['coups'][] = ['n' => count($s['coups']) + 1, 'place' => -1, 'data' => arrivee($p, $nom)];
       return ['place' => $p, 'cle' => $cle];
     });
     if (!empty($r['plein'])) erreur('Cette partie est déjà complète.', 409);
@@ -112,6 +119,8 @@ switch ($action) {
     $n = avec_salle($code, function (&$s) use ($corps, $data) {
       $p = place_de($s, $corps['cle'] ?? '');
       if ($p < 0) return -1;
+      // la télé (place 0) relaie le coup d'un téléphone relié en direct
+      if ($p === 0 && isset($corps['place'])) { $q = (int)$corps['place']; if ($q >= 0 && $q < count($s['joueurs'])) $p = $q; }
       $id = is_array($data) ? ($data['_id'] ?? null) : null;
       if ($id !== null) foreach (array_slice($s['coups'], -30) as $c)  // envoi répété après une coupure
         if (is_array($c['data']) && ($c['data']['_id'] ?? null) === $id) return $c['n'];
@@ -128,10 +137,74 @@ switch ($action) {
     $code = strtoupper((string)($_GET['code'] ?? ''));
     if (!code_ok($code)) erreur('Code invalide.');
     $depuis = max(0, (int)($_GET['depuis'] ?? 0));
-    $r = avec_salle($code, function (&$s) use ($depuis) {
-      return ['coups' => array_values(array_slice($s['coups'], $depuis)), 'joueurs' => joueurs_publics($s),
-        'places' => $s['places'], 'jeu' => $s['jeu']];
+    $cle = (string)($_GET['cle'] ?? '');
+    $sig = max(0, (int)($_GET['sig'] ?? 0));
+    $r = avec_salle($code, function (&$s) use ($depuis, $cle, $sig) {
+      $r = ['coups' => array_values(array_slice($s['coups'], $depuis)), 'joueurs' => joueurs_publics($s),
+        'places' => $s['places'], 'jeu' => $s['jeu'], 'total' => count($s['coups']), 'gen' => $s['gen'] ?? 0];
+      if ($cle !== '' && ($p = place_de($s, $cle)) >= 0) {
+        $r['sig'] = [];
+        foreach ($s['sigs'] ?? [] as $x)
+          if ($x['pour'] === $p && $x['k'] > $sig && $x['t'] > time() - DUREE_SIGNAL) $r['sig'][] = ['k' => $x['k'], 'de' => $x['de'], 'data' => $x['data']];
+      }
+      return $r;
     }, false);
+    fin(200, $r);
+
+  /* mise en relation WebRTC : un message (offre ou réponse) déposé pour une place */
+  case 'signal':
+    $code = strtoupper((string)($corps['code'] ?? ''));
+    if (!code_ok($code)) erreur('Code invalide.');
+    $data = $corps['data'] ?? null;
+    if ($data === null || strlen(json_encode($data)) > MAX_DONNEE) erreur('Message invalide.');
+    $k = avec_salle($code, function (&$s) use ($corps, $data) {
+      $p = place_de($s, $corps['cle'] ?? '');
+      if ($p < 0) return -1;
+      $pour = (int)($corps['pour'] ?? -1);
+      if ($pour < 0 || $pour >= count($s['joueurs']) || $pour === $p) return -2;
+      $sigs = array_values(array_filter($s['sigs'] ?? [], function ($x) { return $x['t'] > time() - DUREE_SIGNAL; }));
+      if (count($sigs) >= 100) $sigs = array_slice($sigs, -99);
+      $k = ($s['nsig'] ?? 0) + 1;
+      $sigs[] = ['k' => $k, 'de' => $p, 'pour' => $pour, 't' => time(), 'data' => $data];
+      $s['sigs'] = $sigs; $s['nsig'] = $k;
+      return $k;
+    });
+    if ($k === -1) erreur('Vous ne faites pas partie de cette partie.', 403);
+    if ($k === -2) erreur('Destinataire inconnu.');
+    fin(200, ['k' => $k]);
+
+  /* la télé a continué la partie sans internet (coups numérotés par elle, à partir de « base ») :
+     ses coups prennent leur place, ceux arrivés ici entre-temps passent après (gen change alors,
+     et les appareils qui les avaient déjà vus rechargent la partie) */
+  case 'rattacher':
+    $code = strtoupper((string)($corps['code'] ?? ''));
+    if (!code_ok($code)) erreur('Code invalide.');
+    $coups = $corps['coups'] ?? null;
+    if (!is_array($coups) || count($coups) > 1000) erreur('Coups invalides.');
+    foreach ($coups as $c)
+      if (!is_array($c) || !isset($c['data']) || strlen(json_encode($c['data'])) > MAX_DONNEE) erreur('Coup invalide.');
+    $r = avec_salle($code, function (&$s) use ($corps, $coups) {
+      if (place_de($s, $corps['cle'] ?? '') !== 0) return -1;
+      $base = (int)($corps['base'] ?? -1);
+      if ($base < 0 || $base > count($s['coups'])) return -2;
+      if ($base + count($coups) + count($s['coups']) > MAX_COUPS + 1000) return -3;
+      $ids = [];
+      foreach ($coups as $c) { $id = is_array($c['data']) ? ($c['data']['_id'] ?? null) : null; if ($id !== null) $ids[$id] = true; }
+      $apres = array_slice($s['coups'], $base);
+      $nouveaux = [];
+      foreach ($coups as $c) { $q = (int)($c['place'] ?? -1); $nouveaux[] = ['place' => ($q >= 0 && $q < count($s['joueurs'])) ? $q : 0, 'data' => $c['data']]; }
+      foreach ($apres as $c) { $id = id_coup($c); if ($id === null || !isset($ids[$id])) $nouveaux[] = ['place' => $c['place'], 'data' => $c['data']]; }
+      $change = false;
+      foreach ($apres as $i => $c)
+        if ($c['place'] !== $nouveaux[$i]['place'] || json_encode($c['data']) !== json_encode($nouveaux[$i]['data'])) { $change = true; break; }
+      $s['coups'] = array_slice($s['coups'], 0, $base);
+      foreach ($nouveaux as $c) $s['coups'][] = ['n' => count($s['coups']) + 1, 'place' => $c['place'], 'data' => $c['data']];
+      if ($change) $s['gen'] = ($s['gen'] ?? 0) + 1;
+      return ['total' => count($s['coups']), 'gen' => $s['gen'] ?? 0];
+    });
+    if ($r === -1) erreur('Seule la télé peut rattacher la partie.', 403);
+    if ($r === -2) erreur('Point de reprise inconnu.', 409);
+    if ($r === -3) erreur('Partie trop longue : créez-en une nouvelle.', 409);
     fin(200, $r);
 
   default:
