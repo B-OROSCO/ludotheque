@@ -245,7 +245,7 @@ async function ouvrir(code,err){
     entrer(await Salon.rejoindre(code,'Télé',JEU));$(err).textContent='';
   }catch(e){$(err).textContent=e.message;}
 }
-const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html',cliches:'cliches-tv.html'};
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html',cliches:'cliches-tv.html',bouchetrou:'bouchetrou-tv.html'};
 const peutJouer=()=>lien&&lien.place>=0;
 
 /* animations (décompte, annonces de lignes envoyées) : on redessine tant qu'il y en a */

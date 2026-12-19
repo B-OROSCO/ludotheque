@@ -342,6 +342,9 @@
 .n-tete .n-err{margin:0}
 .n-lien{display:flex;gap:6px;margin-bottom:10px}
 .n-lien input{flex:1;font-size:13px;font-weight:600}
+.n-qr{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.n-qr .qr{width:150px;height:150px;flex:none;border-radius:8px}
+.n-qr span{font-size:13px;color:var(--mut)}
 .n-joueurs{margin:0 0 10px;padding-left:1.4em;font-weight:700}
 .n-joueurs li.vide{color:var(--mut);font-weight:600;font-style:italic}
 .n-joueurs li.moi{color:var(--ink)}

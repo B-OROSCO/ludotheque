@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1426">
+<title>Bouche-Trou · téléphone</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone de Bouche-Trou : sa main de cartes Réponse, et le choix de la phrase gagnante quand on est juge.
+   La télé (bouchetrou-tv.html) montre la question et les phrases à tout le salon. */
+:root{--fond:#1d1426;--fond2:#2b1d3a;--ink:#f6f1ff;--mut:#c9bcd9;--or:#ffd23f;--vert:#2a9d4b;--rouge:#d64545;--carte:#fffaf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.1}
+h3{font-size:20px;margin:10px 0 6px}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:#3d2a52;color:var(--ink);font-weight:800;cursor:pointer}
+button.pri{background:var(--or);color:#2b1d3a}
+button:disabled{opacity:.4}
+input,textarea{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#1a1622;font-weight:800;width:100%}
+textarea{min-height:70px;resize:vertical;font-size:16px}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ffb3a7;min-height:1.3em;margin:8px 0}
+.boite{max-width:640px;margin:0 auto}
+#entree h1{font-size:40px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.ligne>*{flex:1}
+.ou{text-align:center;color:var(--mut);margin:18px 0 6px}
+.astuce{font-size:13px;color:var(--mut);margin:8px 0 0}
+.tete{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px;color:var(--mut)}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:#3d2a52;color:#fff;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tete .etat{color:#ffb3a7}
+.statut{background:var(--fond2);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.statut .gros{font:800 22px/1.15 "Baloo 2",sans-serif}
+.liste{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.liste li{background:#ffffff14;border-radius:99px;padding:4px 12px}
+.liste li.ok{background:#2a9d4b88}.liste li.ok::after{content:" ✓"}
+.liste li.regarde{opacity:.55}
+.fixe{position:sticky;top:0;z-index:5;background:var(--fond);margin:0 -12px 8px;padding:8px 12px 10px;box-shadow:0 10px 12px -12px #000}
+.fixe .lab{font-size:13px;color:var(--mut)}
+.qc{background:var(--fond2);border-radius:14px;padding:12px 14px 22px;font:800 21px/1.25 "Baloo 2",sans-serif;position:relative;box-shadow:0 0 0 2px #ffffff1a;margin-top:4px}
+.qc::after{content:"Bouche-Trou";position:absolute;right:12px;bottom:5px;font:700 11px Nunito,sans-serif;color:var(--or)}
+.bo-trou,.bo-mot{color:var(--or)}
+.main{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.c{position:relative;min-height:92px;text-align:left;border:3px solid #e6dcc8;border-radius:12px;background:var(--carte);color:#1f1a24;font:800 16px/1.22 Nunito,sans-serif;padding:10px 10px 20px}
+.c.on{border-color:#e9a400;background:#fff3c4}
+.c .n{position:absolute;top:-9px;right:-6px;width:26px;height:26px;border-radius:50%;background:#e9a400;color:#1f1a24;font:800 15px/26px "Baloo 2",sans-serif;text-align:center}
+.props{display:grid;gap:8px;margin:10px 0}
+.p{display:block;width:100%;text-align:left;border:3px solid transparent;border-radius:12px;background:var(--carte);color:#1f1a24;font:800 17px/1.3 Nunito,sans-serif;padding:10px 12px}
+.p .bo-mot{color:#9a5b00}
+.p.on{border-color:#e9a400;background:#fff3c4}
+.p.gagne{border-color:var(--vert)}
+.p small{display:block;color:#7a6a58;font-size:13px;margin-top:3px}
+.bas{position:sticky;bottom:0;background:var(--fond);padding:8px 0 4px}
+.score{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.score li{background:#ffffff14;border-radius:99px;padding:3px 10px}
+.score li.juge{box-shadow:inset 0 0 0 2px var(--or)}
+.pied{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="boite">
+
+<section id="entree">
+  <h1>Bouche-Trou</h1>
+  <p class="mut">Vos 7 cartes Réponse s’affichent sur ce téléphone : à chaque manche, bouchez le trou de la question avec la plus drôle. Quand vous êtes juge, c’est ici que vous choisissez la phrase gagnante. La télé montre tout au salon.</p>
+  <label for="e-code">Code de la partie (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="ou">Pas encore de partie ?</p>
+  <div class="ligne"><button id="e-creer">Créer une partie depuis ce téléphone</button></div>
+  <p class="astuce">La télé pourra ensuite l’afficher : « à la télé », Bouche-Trou, puis « Afficher une partie en cours » avec son code. Sans télé, les phrases s’affichent aussi sur chaque téléphone.</p>
+</section>
+
+<section id="salle" hidden>
+  <div class="tete"><span>Partie</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-vue"></div>
+  <div class="pied"><button id="s-quitter">Quitter</button></div>
+</section>
+
+</div>
+<script src="bouchetrou-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const B=window.BoucheTrouRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='bouchetrou',ICI='bouchetrou-manette.html';
+let lien=null,S=null,place=-1,prevu=false,cle='',sel=[],choix=null;
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+const PG={codenames:'manette.html',pimentstv:'manette-piments.html',scrabble:'manette-croisemots.html',escrime:'estoc-manette.html',empilo:'empilo-manette.html',petarade:'petarade-manette.html',cliches:'cliches-manette.html',bouchetrou:'bouchetrou-manette.html'};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  const code=$('e-code').value.toUpperCase();
+  try{const r=await Salon.req('suivre',null,'&code='+code+'&depuis=999999'),pg=PG[r.jeu];
+    if(pg&&pg!==ICI){sessionStorage.setItem('ludo-rejoindre',code);location.href=pg+'#'+code;return;}}catch(e){}
+  try{entrer(await Salon.rejoindre(code,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+};
+$('e-creer').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
+  $('e-err').textContent='Création…';
+  try{entrer(await Salon.creer(JEU,nom()));}catch(e){$('e-err').textContent=e.reseau?'Pas de serveur de parties joignable : ouvrez le site publié, ou celui de serveur-local.py.':e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+let auto=null;try{auto=sessionStorage.getItem('ludo-rejoindre');sessionStorage.removeItem('ludo-rejoindre');}catch(e){}
+if(codeLien&&(Salon.store.get('salle-'+codeLien)||auto===codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=B.salonVide();place=info.place;cle='';sel=[];choix=null;
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){B.appliquer(S,d,p);if(p===place&&d.t==='entrer')annonce=true;plus();},
+    etat(ok,msg){$('s-etat').textContent=msg;if(ok&&!annonce&&place>=0){annonce=true;if(!(S.joueurs[place]||{}).nom)setTimeout(()=>envoyer({t:'entrer',nom:Salon.store.get('nom')||''}),0);}plus();}
+  });
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const ici=()=>S&&S.G?B.indice(S,place):-1;
+/* l'écran à montrer ; la page n'est reconstruite que s'il change (sinon : mise à jour des textes d'attente) */
+function cleEcran(){
+  if(place<0)return 'spect';
+  if(S.phase!=='jeu'||!S.G)return 'salon';
+  const G=S.G,i=ici();
+  if(i<0)return 'spect';
+  if(G.phase==='jouer')return i===G.juge?'juge'+G.r:G.jeu[i]?'att'+G.r:'main'+G.r;
+  if(G.phase==='juger')return (i===G.juge?'choix':'lire')+G.r;
+  return G.phase+G.r;
+}
+function dessiner(){
+  if(!S||!lien)return;
+  const j=S.joueurs[place]||{},i=ici();
+  $('s-moi').textContent=place<0?'spectateur':S.G?(i>=0?S.G.names[i]:'spectateur'):(j.nom||'');
+  const k=cleEcran();
+  if(k!==cle){cle=k;sel=[];choix=null;ecran(k);}
+  majAttente();
+}
+function tete(){const G=S.G;return `<div class="fixe"><div class="lab">Manche ${G.r} · juge : ${esc(G.names[G.juge])}${G.juge===ici()?' (vous)':''} · premier à ${G.cible} points</div><div class="qc" id="qc">${B.phrase(G.q,sel)}</div></div>`;}
+function scores(){const G=S.G;return `<ul class="score" id="sc">${G.names.map((n,p)=>`<li class="${p===G.juge?'juge':''}">${esc(n)} : <b>${G.score[p]}</b></li>`).join('')}</ul>`;}
+function props(res,choisir){
+  const G=S.G,T=choisir?'button':'div';
+  return `<div class="props">${G.ordre.map(p=>`<${T} class="p${res&&p===G.gagnant?' gagne':''}${choisir&&choix===p?' on':''}" data-p="${p}">${B.phrase(G.q,B.rep(G,p))}${res?`<small>${p===G.gagnant?'★ ':''}${p<0?'La pioche':esc(G.names[p])}</small>`:''}</${T}>`).join('')}</div>`;
+}
+function ecran(k){
+  const v=$('s-vue'),G=S.G;
+  if(k==='salon'){v.innerHTML=salon();return;}
+  if(k==='spect'){v.innerHTML=`<div class="statut">${place<0?'La partie est complète : ce téléphone la suit sans jouer.':'Une partie est en cours sans vous : vous la suivez sur la télé.'}</div><div id="att"></div>`;return;}
+  const i=ici();
+  if(k.startsWith('juge'))v.innerHTML=`${tete()}<div class="statut"><div class="gros">Vous êtes le juge</div>Lisez la question à voix haute. Quand tout le monde aura joué, vous choisirez la meilleure phrase ici.<div class="mut" id="att"></div></div>${scores()}`;
+  else if(k.startsWith('att'))v.innerHTML=`${tete().replace(B.phrase(G.q,[]),B.phrase(G.q,G.jeu[i]))}<div class="statut">Réponse envoyée.<div class="mut" id="att"></div></div>${scores()}`;
+  else if(k.startsWith('main'))main();
+  else if(k.startsWith('choix')){v.innerHTML=`${tete()}<h3>Lisez les phrases à voix haute, puis touchez la meilleure</h3>${props(false,true)}<div class="bas"><button class="pri" data-a="vote" style="width:100%" disabled>Cette phrase gagne</button></div>`;}
+  else if(k.startsWith('lire'))v.innerHTML=`${tete()}<div class="statut">${esc(G.names[G.juge])} choisit sa phrase préférée…</div>${props(false,false)}`;
+  else{
+    const g=G.gagnant,fin=G.phase==='fin';
+    v.innerHTML=`${tete()}<div class="statut"><div class="gros">${fin?`${esc(G.names[g])} gagne la partie !`:g<0?'La pioche gagne la manche !':g===i?'Vous marquez un point !':`${esc(G.names[g])} marque un point`}</div>${g<0&&!fin?'Personne ne marque.':''}</div>
+      ${props(true,false)}${scores()}
+      <div class="ligne">${fin?'<button class="pri" data-a="rejouer">Rejouer</button><button data-a="salon">Changer les joueurs</button>':'<button class="pri" data-a="suite">Manche suivante</button>'}</div>`;
+  }
+}
+function main(){
+  const G=S.G,i=ici();
+  $('s-vue').innerHTML=`${tete()}<p class="mut" style="margin:4px 0">${G.k>1?`Choisissez ${G.k} cartes, dans l’ordre des trous.`:'Touchez la carte qui bouche le trou.'}</p>
+    <div class="main">${G.hands[i].map(c=>{const x=sel.indexOf(c);return `<button class="c${x>=0?' on':''}" data-c="${c}">${esc(B.maj(B.REPONSES[c]))}${x>=0&&G.k>1?`<span class="n">${x+1}</span>`:''}</button>`;}).join('')}</div>
+    <div class="bas ligne"><button class="pri" data-a="jouer"${sel.length===G.k?'':' disabled'}>Valider ma réponse</button>${sel.length?'<button data-a="effacer">Effacer</button>':''}</div>${scores()}`;
+}
+function majAttente(){
+  const a=$('att');
+  if(cle==='salon'){const box=$('s-liste');if(box)box.innerHTML=listeSalon();const m=$('s-manque');if(m)m.textContent=B.manque(S)||'Tout le monde est là ? Lancez la partie.';const b=document.querySelector('[data-a=lancer]');if(b)b.disabled=!!B.manque(S)||!!(S.joueurs[place]||{}).regarde;return;}
+  const G=S&&S.G;if(!a||!G)return;
+  let t='';
+  if(G.phase==='jouer'){const r=B.reste(G);t=r.length?'En attente de : '+r.map(p=>esc(G.names[p])).join(', ')+'.':'';}
+  if(a.innerHTML!==t)a.innerHTML=t;
+}
+function listeSalon(){return S.joueurs.map((x,p)=>({x,p})).filter(o=>o.x&&o.x.nom&&!o.x.ecran).map(o=>`<li class="${o.x.regarde?'regarde':''}">${esc(o.x.nom)}${o.p===place?' (vous)':''}${o.x.regarde?' (regarde)':''}</li>`).join('');}
+function salon(){
+  const j=S.joueurs[place]||{},m=B.manque(S);
+  return `<div class="statut">${j.regarde?'<b>Vous regardez la partie</b> sans jouer.':'<b>Vous êtes inscrit.</b> Au lancement, vos 7 cartes Réponse s’afficheront ici.'}</div>
+    <ul class="liste" id="s-liste">${listeSalon()}</ul>
+    <p class="mut" id="s-manque">${m||'Tout le monde est là ? Lancez la partie.'}</p>
+    <div class="ligne"><button class="pri" data-a="lancer"${m||j.regarde?' disabled':''}>Lancer la partie</button><button data-a="regarder">${j.regarde?'Je joue finalement':'Je regarde seulement'}</button></div>
+    <div id="att" hidden></div>`;
+}
+const lancer=()=>{const R=Object.assign({cible:7,sur:true},Salon.store.get('bouchetrou-reglages')||{});envoyer({t:'lancer',g:Math.random().toString(36).slice(2,10),cible:R.cible,sur:R.sur});};
+$('s-vue').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!S)return;
+  const G=S.G;
+  if(b.dataset.c!=null&&G){
+    const c=+b.dataset.c,x=sel.indexOf(c);
+    if(x>=0)sel.splice(x,1);else if(G.k===1)sel=[c];else if(sel.length<G.k)sel.push(c);
+    const y=window.scrollY;main();window.scrollTo(0,y);return;
+  }
+  if(b.dataset.p!=null&&G){
+    choix=+b.dataset.p;
+    for(const x of document.querySelectorAll('.p'))x.classList.toggle('on',+x.dataset.p===choix);
+    const v=document.querySelector('[data-a=vote]');if(v)v.disabled=false;return;
+  }
+  switch(b.dataset.a){
+    case 'effacer':sel=[];main();break;
+    case 'jouer':if(G&&sel.length===G.k){envoyer({t:'jo',r:G.r,c:sel.slice()});}break;
+    case 'vote':if(G&&choix!=null)envoyer({t:'ch',r:G.r,p:choix});break;
+    case 'suite':if(G)envoyer({t:'suite',r:G.r});break;
+    case 'rejouer':lancer();break;
+    case 'salon':envoyer({t:'salon'});break;
+    case 'lancer':lancer();break;
+    case 'regarder':envoyer({t:'regarder',v:!(S.joueurs[place]||{}).regarde});cle='';break;
+  }
+});
+$('s-quitter').onclick=()=>{
+  if(lien)lien.fermer();lien=null;S=null;Salon.eveil(false);
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  $('salle').hidden=true;$('entree').hidden=false;
+};
+}
+</script>
+</body>
+</html>

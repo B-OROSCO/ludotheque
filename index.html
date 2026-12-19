@@ -632,7 +632,7 @@ body.x-lock{overflow:hidden}
           <tr><td><a href="#chouette">Le Cul de Chouette</a></td><td>Dés, combinaisons, cris</td><td class="n">2 à 10</td><td class="n">30 à 60 min</td></tr>
           <tr><td><a href="#sudoku">Sudoku</a></td><td>Casse-tête, logique</td><td class="n">1</td><td class="n">5 à 45 min</td></tr>
           <tr><td><a href="#sixquiprend">6 qui prend !</a></td><td>Ambiance, cartes numérotées</td><td class="n">2 à 10</td><td class="n">45 min</td></tr>
-          <tr><td><a href="#blancmanger">Blanc-Manger Coco</a></td><td>Ambiance, phrases à trous, humour</td><td class="n">3 à 10</td><td class="n">30 min</td></tr>
+          <tr><td><a href="#blancmanger">Blanc-Manger Coco</a></td><td>Ambiance, phrases à trous, humour, à la télé</td><td class="n">3 à 10</td><td class="n">30 min</td></tr>
           <tr><td><a href="#cliches">Clichés</a></td><td>Ambiance, photos, votes, à la télé</td><td class="n">2 à 10</td><td class="n">20 à 40 min</td></tr>
           <tr><td><a href="#dixit">Dixit</a></td><td>Ambiance, imagination</td><td class="n">3 à 6</td><td class="n">30 min</td></tr>
           <tr><td><a href="#pigeon">Pigeon Pigeon</a></td><td>Ambiance, bluff</td><td class="n">4 à 10</td><td class="n">30 min</td></tr>
@@ -2068,6 +2068,9 @@ body.x-lock{overflow:hidden}
   </div></header>
   <div class="band play"><div class="wrap">
     <div id="bo-app"></div>
+    <div class="tp-tele"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 34h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <p><b>À la télé, avec les téléphones.</b> La télé (Android TV, Google TV ou un ordinateur branché dessus) affiche la question et les phrases en grand pour tout le salon ; chacun a sa main de cartes sur son téléphone, et le juge y choisit la gagnante.</p>
+      <a class="btn" href="bouchetrou-tv.html">Ouvrir l’écran télé</a><a class="btn alt" href="bouchetrou-manette.html">Rejoindre avec mon téléphone</a></div>
     <p class="note" style="margin-top:14px">Version jouable « Bouche-Trou » : un jeu original de phrases à trous, avec ses propres cartes (108 questions et 354 réponses) écrites pour les ados : collège, cantine, parents, téléphones et situations gênantes, sans grossièretés. Blanc-Manger Coco est un jeu publié par Hiboutatillus ; ses cartes ne sont pas reprises ici. On joue sur un seul appareil qu’on se passe, ou à distance avec chacun son téléphone.</p>
   </div></div>
   <div class="band"><div class="wrap cols">
@@ -2106,7 +2109,8 @@ body.x-lock{overflow:hidden}
         <h3>Sur la Ludothèque</h3>
         <ul>
           <li><b>Sur un écran</b> : l’appareil passe de main en main ; chacun ne voit ses cartes qu’au moment de jouer, puis on le tend au juge.</li>
-          <li><b>À distance</b> : chacun voit sa main sur son téléphone, le juge choisit sur le sien, et tout le monde voit les phrases et les scores.</li>
+          <li><b>À distance</b> : chacun voit sa main sur son téléphone, le juge choisit sur le sien, et tout le monde voit les phrases et les scores. Le panneau de la partie affiche un QR code à scanner.</li>
+          <li><b>À la télé</b> : la télé montre la question, les phrases et les scores ; on rejoint en scannant le QR code de la télé.</li>
         </ul></section>
     </div>
   </div></div>
@@ -3166,6 +3170,7 @@ body.x-lock{overflow:hidden}
 
 <script src="navigation.js"></script>
 <script src="accueil.js"></script>
+<script src="salon.js"></script>
 <script src="reseau.js"></script>
 <script src="comptes.js"></script>
 <script src="profil.js"></script>
@@ -3197,6 +3202,7 @@ body.x-lock{overflow:hidden}
 <script src="chouette.js"></script>
 <script src="cliches-regles.js"></script>
 <script src="cliches.js"></script>
+<script src="bouchetrou-regles.js"></script>
 <script src="bouchetrou.js"></script>
 <script src="backgammon.js"></script>
 <script src="awale.js"></script>
