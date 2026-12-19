@@ -218,7 +218,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace'){saisie=saisie.slice(0,-1);majSaisie();e.preventDefault();}
 });
 majSaisie();
-const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html'};
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html',cliches:'cliches-tv.html'};
 async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
 async function ouvrir(code,err){
   $(err).textContent='Recherche de la partie…';

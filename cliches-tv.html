@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1830">
+<title>Clichés · à la télé</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Clichés sur la télé : la question et les photos en grand pour tout le salon.
+   Chaque joueur choisit ses photos, répond et vote sur son téléphone (cliches-manette.html).
+   Tailles en vh, marge de 4 % pour les bords rognés des télés. */
+:root{--fond:#1f1830;--fond2:#2b2242;--ink:#f6f1ff;--mut:#c4b9dc;--or:#ffc94a;--vert:#2a9d4b;--rouge:#d64545}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--ink);font:700 2.4vh/1.3 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+.ecran{position:fixed;inset:0;padding:4vh 4vw;display:flex;flex-direction:column;gap:2vh}
+button{font:800 2.6vh/1.1 Nunito,sans-serif;border:0;border-radius:1.4vh;padding:1.6vh 2.6vh;background:#3d3260;color:var(--ink);cursor:pointer;outline:none;transition:transform .12s,box-shadow .12s}
+button.pri{background:var(--or);color:#3a2400}
+button:focus,button:focus-visible{box-shadow:0 0 0 .6vh var(--fond),0 0 0 1.2vh #fff;transform:scale(1.05)}
+button:disabled{opacity:.4;cursor:default}
+.mut{color:var(--mut)}
+.err{color:#ffb3a7;min-height:3vh}
+.actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
+/* accueil */
+#accueil,#saisie{align-items:center;justify-content:center;text-align:center}
+#accueil h1{font-size:10vh}
+#accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;margin-top:1vh}
+.vitrine{display:flex;gap:2vh;margin:3vh 0}
+.vitrine i{width:20vh;height:15vh;border-radius:1vh;background:#fff;padding:1vh 1vh 3vh;box-shadow:0 1vh 2vh #0007;display:block}
+.vitrine i::before{content:"";display:block;height:100%;border-radius:.4vh;background:linear-gradient(160deg,#7cc6e8,#3c8d5a)}
+.vitrine i:nth-child(1){transform:rotate(-8deg)}.vitrine i:nth-child(2){transform:rotate(3deg) translateY(-1vh)}.vitrine i:nth-child(3){transform:rotate(9deg)}
+.vitrine i:nth-child(2)::before{background:linear-gradient(160deg,#f4a261,#c8553d)}.vitrine i:nth-child(3)::before{background:linear-gradient(160deg,#c77dff,#5a189a)}
+.aide{max-width:120vh;color:var(--mut);font-size:2.2vh;margin:1vh auto 0}
+.cases{display:flex;gap:1.6vh;justify-content:center;margin:2vh 0}
+.cases span{width:9vh;height:11vh;border-radius:1.4vh;background:#2f2650;display:grid;place-items:center;font:800 7vh/1 "Baloo 2",sans-serif;box-shadow:inset 0 0 0 .4vh #ffffff22}
+.cases span.ici{box-shadow:inset 0 0 0 .5vh var(--or)}
+.clavier{display:grid;grid-template-columns:repeat(8,8.4vh);gap:1.2vh;justify-content:center}
+.clavier button{padding:0;height:7.4vh;font-size:3.6vh}
+/* en-tête */
+.haut{display:flex;align-items:center;gap:2vh}
+.haut h1{font-size:4.4vh}
+.haut .code{margin-left:auto;font-size:2.2vh;color:var(--mut)}
+.haut .code b{font:800 4.2vh/1 "Baloo 2",sans-serif;letter-spacing:.4vh;color:var(--ink);margin-left:1vh}
+.etat{font-size:2vh;color:#ffb3a7}
+/* salon */
+.salon{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5vh;min-height:0}
+.rejoindre{display:flex;flex-direction:column;align-items:center;gap:1.6vh;text-align:center;width:50vh}
+.rejoindre .qr{width:42vh;height:42vh;border-radius:1.6vh}
+.rejoindre .url{font-size:2vh;color:var(--mut);word-break:break-all}
+.rejoindre .gros{font:800 10vh/1 "Baloo 2",sans-serif;letter-spacing:1.4vh}
+.droite{display:flex;flex-direction:column;gap:2.6vh;min-height:0}
+.joueurs{border-radius:2vh;padding:2.4vh;background:#ffffff0d}
+.joueurs h2{font-size:4vh;margin-bottom:1.4vh}
+.joueurs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.2vh}
+.joueurs li{font-size:2.8vh;padding:.8vh 2vh;border-radius:99px;background:#ffffff1a}
+.joueurs li.ok{background:#2a9d4b55}.joueurs li.ok::after{content:" ✓"}
+.joueurs li.regarde{opacity:.5}
+.joueurs li small{color:var(--mut);font-size:2vh}
+.bas{display:flex;gap:2vh;align-items:center;flex-wrap:wrap;margin-top:auto}
+.bas .msg{font-size:2.6vh;margin-right:auto}
+/* partie */
+.partie{flex:1;display:grid;grid-template-columns:1fr 34vh;gap:3vh;min-height:0}
+.centre{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.quest .lab{font-size:2.2vh;color:var(--mut)}
+.quest .q{font:800 5.4vh/1.1 "Baloo 2",sans-serif;padding:1.4vh 2.4vh;border-radius:2vh;background:#3a2f12;border-left:1vh solid var(--or);margin-top:.6vh}
+.sous{font-size:2.6vh}
+.grille{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-auto-rows:1fr;gap:1.6vh}
+.ph{position:relative;border-radius:1.4vh;overflow:hidden;background:#000;display:flex;flex-direction:column;min-height:0;box-shadow:0 0 0 .4vh #ffffff1a}
+.ph img{flex:1;min-height:0;width:100%;object-fit:contain;display:block}
+.ph .no{position:absolute;top:1vh;left:1vh;min-width:5vh;height:5vh;padding:0 1vh;border-radius:2.5vh;background:#000c;font:800 3.2vh/5vh "Baloo 2",sans-serif;text-align:center}
+.ph .cap{background:var(--fond2);padding:.8vh 1.2vh;display:flex;flex-wrap:wrap;gap:.6vh 1vh;align-items:center;font-size:2.1vh}
+.ph .cap b{font-size:2.4vh;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.ph.best{box-shadow:0 0 0 .7vh var(--vert)}.ph.worst{box-shadow:0 0 0 .7vh var(--rouge)}
+.tag{padding:.2vh 1vh;border-radius:.8vh;font-weight:800}
+.tag.b{background:var(--vert)}.tag.w{background:var(--rouge)}
+.attente{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3vh;text-align:center}
+.attente .gros{font:800 6vh/1.1 "Baloo 2",sans-serif}
+.attente ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.4vh;justify-content:center;max-width:120vh}
+.attente li{font-size:3vh;padding:1vh 2.4vh;border-radius:99px;background:#ffffff14}
+.attente li.ok{background:#2a9d4b88}.attente li.ok::after{content:" ✓"}
+.attente li small{color:var(--or);font-size:2.2vh}
+.cote{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.cote h3{font-size:2.6vh}
+.scores{list-style:none;margin:0;padding:0;display:grid;gap:.6vh}
+.scores li{display:flex;align-items:center;gap:1vh;padding:.7vh 1.4vh;border-radius:1.2vh;background:#ffffff0d;font-size:2.2vh}
+.scores li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scores li b{font:800 2.8vh/1 "Baloo 2",sans-serif}
+.scores li.ok{box-shadow:inset .5vh 0 0 #9be29f}
+.mini{display:flex;gap:1.4vh;align-items:center;font-size:1.8vh;color:var(--mut);margin-top:auto}
+.mini .qr{width:13vh;height:13vh;border-radius:.8vh;flex:none}
+.mini b{display:block;font:800 3.6vh/1 "Baloo 2",sans-serif;color:var(--ink);letter-spacing:.3vh}
+.outils{display:flex;gap:1.2vh;flex-wrap:wrap}
+.outils button{font-size:2vh;padding:1.1vh 1.6vh}
+/* classement */
+.fin{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4vh;min-height:0}
+.fin h2{font-size:7vh;color:var(--or)}
+.fin table{border-collapse:collapse;font-size:3vh;margin:2vh 0}
+.fin td{padding:.6vh 2vh}.fin td.n{text-align:right;font:800 3.4vh/1 "Baloo 2",sans-serif}
+.fin tr.gagne td{color:var(--or)}
+.fin .prix{font-size:2.4vh;color:var(--mut)}
+.fin .prix b{color:var(--ink)}
+.manches{display:grid;grid-template-columns:repeat(auto-fill,minmax(26vh,1fr));gap:1.4vh;align-content:start;overflow:hidden}
+.manches figure{margin:0;background:var(--fond2);border-radius:1.2vh;overflow:hidden}
+.manches img{width:100%;height:15vh;object-fit:cover;display:block}
+.manches figcaption{padding:.6vh 1vh;font-size:1.8vh}
+.manches figcaption b{display:block;font-size:2vh}
+</style>
+</head>
+<body>
+<section class="ecran" id="accueil">
+  <h1>Clichés<small>vos photos, une question par joueur, et deux votes : la meilleure et la pire</small></h1>
+  <div class="vitrine"><i></i><i></i><i></i></div>
+  <div class="actions">
+    <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie</button>
+    <button id="b-reprendre" hidden></button>
+    <button id="b-afficher">Afficher une partie en cours</button>
+    <button id="b-autres">Les autres jeux à la télé</button>
+  </div>
+  <p class="err" id="err-accueil" role="alert"></p>
+  <p class="aide">Chaque joueur choisit sur son téléphone autant de photos qu’il y a de joueurs, et écrit une question. À chaque manche, la télé affiche une question : chacun y répond avec une de ses photos, puis vote en secret pour la meilleure et la pire. De 3 à 10 joueurs.</p>
+</section>
+<section class="ecran" id="saisie" hidden>
+  <h1 style="font-size:6vh">Code de la partie</h1>
+  <p class="mut">Le code de 4 lettres est affiché en haut de l’écran des téléphones.</p>
+  <div class="cases" id="cases"></div>
+  <div class="clavier" id="clavier"></div>
+  <div class="actions" style="margin-top:2vh"><button id="b-efface">Effacer</button><button class="pri" id="b-valide">Afficher la partie</button><button id="b-retour">Retour</button></div>
+  <p class="err" id="err-saisie" role="alert"></p>
+</section>
+<section class="ecran" id="salle" hidden>
+  <div class="haut"><h1>Clichés</h1><span class="etat" id="etat"></span><div class="code" id="code-haut"></div></div>
+  <div class="salon" id="vue-salon"></div>
+  <div class="partie" id="vue-partie" hidden></div>
+</section>
+<script src="cliches-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const C=window.ClichesRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='cliches',PAGE_MANETTE='cliches-manette.html';
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ';
+let lien=null,S=null,prevu=false,qrSalon='',urlSalon='';
+Salon.telecommande();
+function montrer(id){for(const s of ['accueil','saisie','salle'])$(s).hidden=s!==id;const f=$(id).querySelector('[autofocus],button.pri,button');if(f&&id!=='salle')f.focus();}
+/* ---------- accueil ---------- */
+const derniere=Salon.store.get('tv-cliches-salle');
+if(derniere&&derniere.code){$('b-reprendre').hidden=false;$('b-reprendre').textContent='Reprendre la partie '+derniere.code;}
+$('b-nouvelle').onclick=async()=>{
+  $('err-accueil').textContent='Création de la partie…';
+  try{entrer(await Salon.creer(JEU,'Télé'));}
+  catch(e){$('err-accueil').textContent=e.reseau?'Pas de serveur de parties : ouvrez le site publié, ou lancez serveur-local.py sur un ordinateur du réseau.':e.message;}
+};
+$('b-reprendre').onclick=()=>ouvrir(derniere.code,'err-accueil');
+$('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
+$('b-autres').onclick=()=>{location.href='tv.html';};
+/* ---------- saisie du code ---------- */
+let saisie='';
+$('clavier').innerHTML=[...LETTRES].map(l=>`<button data-l="${l}">${l}</button>`).join('');
+function majSaisie(){$('cases').innerHTML=[0,1,2,3].map(i=>`<span class="${i===saisie.length?'ici':''}">${saisie[i]||''}</span>`).join('');$('err-saisie').textContent='';}
+$('clavier').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||saisie.length>=4)return;saisie+=b.dataset.l;majSaisie();if(saisie.length===4)$('b-valide').focus();};
+$('b-efface').onclick=()=>{saisie=saisie.slice(0,-1);majSaisie();};
+$('b-retour').onclick=()=>montrer('accueil');
+$('b-valide').onclick=()=>ouvrir(saisie,'err-saisie');
+document.addEventListener('keydown',e=>{
+  if($('saisie').hidden)return;
+  const l=e.key.toUpperCase();
+  if(/^[A-Z]$/.test(l)&&LETTRES.includes(l)&&saisie.length<4){saisie+=l;majSaisie();e.preventDefault();if(saisie.length===4)$('b-valide').focus();}
+  else if(e.key==='Backspace'){saisie=saisie.slice(0,-1);majSaisie();e.preventDefault();}
+});
+majSaisie();
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html',cliches:'cliches-tv.html'};
+async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
+async function ouvrir(code,err){
+  $(err).textContent='Recherche de la partie…';
+  const pg=await pageTele(code);
+  if(pg&&pg!=='cliches-tv.html'){location.href=pg+'#'+String(code).toUpperCase();return;}
+  try{entrer(await Salon.rejoindre(code,'Télé',JEU));}catch(e){$(err).textContent=e.message;}
+}
+/* ---------- la salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=C.salonVide();
+  Salon.store.set('tv-cliches-salle',{code:info.code});
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){C.appliquer(S,d,p);if(p===info.place&&d.t==='ecran')annonce=true;plus();},
+    etat(ok,msg){
+      $('etat').textContent=msg;
+      if(ok&&!annonce&&info.place>=0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)lien.envoyer({t:'ecran'});}
+      plus();
+    }
+  });
+  montrer('salle');Salon.eveil(true);
+  urlSalon=Salon.adresse(PAGE_MANETTE,info.code);qrSalon=Salon.qr(urlSalon);
+  $('code-haut').innerHTML=`Partie<b>${info.code}</b>`;
+  plus();
+  setTimeout(()=>{const b=document.querySelector('#salle button.pri,#salle button');if(b)b.focus();},300);
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const peutJouer=()=>lien&&lien.place>=0;
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+function garderFocus(f){
+  const a=document.activeElement,id=a&&a.id;f();
+  if(id&&$(id)&&!$(id).disabled&&!$(id).closest('[hidden]'))return $(id).focus();
+  const ici=document.activeElement;
+  if(!ici||ici===document.body||ici.closest('[hidden]')){const b=document.querySelector('#salle button.pri:not([disabled]),#salle button:not([disabled])');if(b)b.focus();}
+}
+function dessiner(){
+  if(!S||!lien)return;
+  garderFocus(()=>{
+    const jeu=S.phase==='jeu'&&S.G;
+    $('vue-salon').hidden=!!jeu;$('vue-partie').hidden=!jeu;
+    const autre=$(jeu?'vue-salon':'vue-partie');if(autre.innerHTML){autre.innerHTML='';autre.dataset.h='';}
+    const v=$(jeu?'vue-partie':'vue-salon'),html=jeu?partie(S.G):salon();
+    if(v.dataset.h!==html){v.innerHTML=html;v.dataset.h=html;}
+  });
+}
+function salon(){
+  const ins=C.inscrits(S),m=C.manque(S);
+  const noms=S.joueurs.map((j,p)=>({j,p})).filter(x=>x.j&&x.j.nom&&!x.j.ecran).map(x=>`<li class="${x.j.regarde?'regarde':''}">${esc(x.j.nom)}${x.j.regarde?' <small>(regarde)</small>':''}</li>`).join('');
+  return `<div class="rejoindre">
+      <h2 style="font-size:3.6vh">Rejoignez avec votre téléphone</h2>
+      ${qrSalon}
+      <div class="url">Chaque joueur scanne le code (ou ouvre l’adresse), puis choisit ses photos sur son téléphone.<br>${esc(urlSalon)}</div>
+      <div class="gros">${lien.code}</div>
+    </div>
+    <div class="droite">
+      <div class="joueurs"><h2>${ins.length?ins.length+' joueur'+(ins.length>1?'s':''):'Les joueurs'}</h2><ul>${noms||'<li class="regarde">personne pour l’instant</li>'}</ul></div>
+      <p class="mut">Chaque joueur choisira ${ins.length>=C.MIN?ins.length:'autant de'} photos (une par joueur) et écrira une question. Les photos restent sur son téléphone jusqu’au moment où il les joue. De ${C.MIN} à ${C.MAX} joueurs.</p>
+      <div class="bas">
+        <span class="msg">${m||'Tout le monde est là ? Lancez la partie !'}</span>
+        ${peutJouer()?`<button class="pri" id="b-lancer"${m?' disabled':''}>Lancer la partie</button>`:''}
+        <button id="b-quitter">Quitter</button>
+      </div>
+    </div>`;
+}
+function liste(G,fait,detail){return `<ul>${G.noms.map((n,i)=>`<li class="${fait(i)?'ok':''}">${esc(n)}${detail?detail(i):''}</li>`).join('')}</ul>`;}
+function grille(G,r,res){
+  const R=G.R[r],o=C.ordre(G,r),c=res?C.compte(G,r):null;
+  let l=o.map((p,i)=>({p,i}));
+  if(c)l.sort((a,z)=>(c.b[z.p]-c.w[z.p])-(c.b[a.p]-c.w[a.p])||c.b[z.p]-c.b[a.p]||a.i-z.i);
+  const mb=c?Math.max(...c.b):0,mw=c?Math.max(...c.w):0,n=G.n;
+  const cols=n<=3?n:n<=4?2:n<=6?3:n<=8?4:5;
+  return `<div class="grille" style="--c:${cols}">${l.map(({p,i})=>{
+    const cls=c?(c.b[p]===mb&&mb>0?' best':c.w[p]===mw&&mw>0?' worst':''):'';
+    return `<div class="ph${cls}"><img src="${R.prop[p]}" alt=""><span class="no">${i+1}</span>${c?`<div class="cap"><b>${esc(G.noms[p])}</b><span class="tag b">★ ${c.b[p]}</span><span class="tag w">✗ ${c.w[p]}</span></div>`:''}</div>`;
+  }).join('')}</div>`;
+}
+function partie(G){
+  const e=C.etape(G),r=Math.min(G.r,G.n-1);
+  const quest=`<div class="quest"><div class="lab">Manche ${r+1} sur ${G.n} · question de ${esc(G.noms[r])}</div><div class="q">${esc(G.q[r])}</div></div>`;
+  let centre='',outils='';
+  if(e==='prep'){
+    centre=`<div class="attente"><div class="gros">Chacun prépare sa manche sur son téléphone</div><p class="sous mut">${G.n} photos et une question par joueur. Elles restent secrètes jusqu’au moment de les jouer.</p>${liste(G,i=>G.q[i]!=null)}</div>`;
+  }else if(e==='prop'){
+    const R=G.R[r];
+    centre=`${quest}<div class="attente"><div class="gros">Choisissez une photo sur votre téléphone</div><p class="sous mut">Tout le monde répond, y compris ${esc(G.noms[r])}.</p>${liste(G,i=>R.prop[i]!=null,i=>{const m=R.parts[i];return m?` <small>${Math.round(m.a.filter(x=>x!=null).length/m.nk*100)} %</small>`:'';})}</div>`;
+  }else if(e==='vote'){
+    const R=G.R[r];
+    centre=`${quest}<div class="sous">Votez sur votre téléphone pour la meilleure et la pire photo · ${C.nbVotes(G,r)} vote${C.nbVotes(G,r)>1?'s':''} sur ${G.n}</div>${grille(G,r,false)}`;
+  }else if(e==='res'){
+    const c=C.compte(G,r),mb=Math.max(...c.b),w=G.noms.filter((n,p)=>c.b[p]===mb);
+    centre=`${quest}<div class="sous">${mb>0?`<b>${w.map(esc).join(' et ')}</b> ${w.length>1?'remportent':'remporte'} la manche avec ${mb} vote${mb>1?'s':''} « meilleure ».`:'Aucune photo n’a reçu de vote « meilleure ».'}</div>${grille(G,r,true)}`;
+    if(peutJouer())outils=`<button class="pri" id="b-suite">${G.r+1<G.n?'Question suivante':'Voir le classement'}</button>`;
+  }else return fin(G);
+  const t=C.totaux(G),o=[...Array(G.n).keys()].sort((a,z)=>t.t[z]-t.t[a]);
+  const fait=i=>e==='prep'?G.q[i]!=null:e==='prop'?G.R[r].prop[i]!=null:e==='vote'?G.R[r].votes[i]!=null:false;
+  return `<div class="centre">${centre}</div>
+    <div class="cote">
+      <h3>Points</h3>
+      <ul class="scores">${o.map(p=>`<li class="${fait(p)?'ok':''}"><span>${esc(G.noms[p])}</span><b>${t.t[p]}</b></li>`).join('')}</ul>
+      <div class="mut" style="font-size:1.8vh">Meilleure : +1 point. Pire : −1 point. On ne vote jamais pour sa photo.</div>
+      <div class="outils">${outils}${peutJouer()?'<button id="b-salon">Changer les joueurs</button>':''}</div>
+      <div class="mini">${qrSalon}<div>Rejoindre :<b>${lien.code}</b></div></div>
+    </div>`;
+}
+function fin(G){
+  const {t,o,premiers}=C.classement(G),mb=Math.max(...t.b),mw=Math.max(...t.w);
+  const top=t.t[o[0]];
+  return `<div class="fin" style="grid-column:1/-1">
+    <div>
+      <h2>${premiers.length>1?'Égalité !':esc(G.noms[premiers[0]])+' gagne !'}</h2>
+      <p class="sous">${premiers.length>1?premiers.map(p=>esc(G.noms[p])).join(' et ')+', avec '+top+' point'+(Math.abs(top)>1?'s':'')+'.':'Avec '+top+' point'+(Math.abs(top)>1?'s':'')+'.'}</p>
+      <table>${o.map((p,i)=>`<tr class="${premiers.includes(p)?'gagne':''}"><td>${i+1}.</td><td>${esc(G.noms[p])}</td><td class="n">${t.t[p]}</td><td>★ ${t.b[p]}</td><td>✗ ${t.w[p]}</td></tr>`).join('')}</table>
+      <p class="prix"><b>Œil d’or</b> (le plus de « meilleure ») : ${o.filter(p=>t.b[p]===mb).map(p=>esc(G.noms[p])).join(', ')}<br><b>Prix citron</b> (le plus de « pire ») : ${mw?o.filter(p=>t.w[p]===mw).map(p=>esc(G.noms[p])).join(', '):'personne'}</p>
+      ${peutJouer()?'<div class="actions" style="justify-content:flex-start"><button class="pri" id="b-rejouer">Rejouer</button><button id="b-salon2">Changer les joueurs</button></div>':''}
+    </div>
+    <div class="manches">${G.R.map((R,r)=>{const c=C.compte(G,r),m=Math.max(...c.b),w=[...Array(G.n).keys()].find(p=>c.b[p]===m);return `<figure><img src="${R.prop[w]}" alt=""><figcaption><b>${esc(G.q[r])}</b>${esc(G.noms[w])}</figcaption></figure>`;}).join('')}</div>
+  </div>`;
+}
+const g=()=>1000+Math.floor(Math.random()*99000);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!lien||!S)return;
+  switch(b.id){
+    case 'b-lancer':case 'b-rejouer':envoyer({t:'lancer',g:g()});break;
+    case 'b-suite':if(S.G)envoyer({t:'suite',r:S.G.r});break;
+    case 'b-salon':if(!S.G||S.G.fini||confirm('Arrêter la partie et revenir au choix des joueurs ?'))envoyer({t:'salon'});break;
+    case 'b-salon2':envoyer({t:'salon'});break;
+    case 'b-quitter':
+      lien.fermer();lien=null;S=null;Salon.eveil(false);
+      try{history.replaceState(null,'',location.pathname);}catch(x){}
+      {const d=Salon.store.get('tv-cliches-salle');if(d){$('b-reprendre').hidden=false;$('b-reprendre').textContent='Reprendre la partie '+d.code;}}
+      $('err-accueil').textContent='';montrer('accueil');break;
+  }
+});
+/* lien direct cliches-tv.html#ABCD : afficher cette partie */
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(h))ouvrir(h,'err-accueil');
+else if(h==='NOUVELLE'){try{history.replaceState(null,'',location.pathname);}catch(e){}$('b-nouvelle').click();}
+}
+</script>
+</body>
+</html>

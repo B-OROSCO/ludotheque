@@ -484,7 +484,7 @@ body.x-lock{overflow:hidden}
         <circle cx="58" cy="150" r="17" fill="#2a9d4b"/><path d="M58 139l3.4 7 7.6 1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1z" fill="#fff"/>
         <circle cx="246" cy="150" r="17" fill="#d64545"/><path d="M239 143l14 14M253 143l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Clichés</text></svg>
-      <div class="cap"><b>Clichés</b><span>3 à 8 joueurs · 20 à 40 min · dès 8 ans</span></div>
+      <div class="cap"><b>Clichés</b><span>3 à 10 joueurs · 20 à 40 min · dès 8 ans</span></div>
     </a>
     <a class="box bd" href="#dixit">
       <svg viewBox="0 0 300 190" role="img" aria-label="Carte illustrée rêveuse"><rect width="300" height="190" fill="#f4a261"/><g transform="translate(100 56) rotate(-6)"><rect width="74" height="110" rx="8" fill="#fff"/><rect x="5" y="5" width="64" height="100" rx="5" fill="#1b2a6b"/><circle cx="46" cy="30" r="12" fill="#f8f3d6"/><circle cx="51" cy="27" r="12" fill="#1b2a6b"/><path d="M14 98l10 -40h10l10 40z" fill="#f4f1ea"/></g><g transform="translate(160 60) rotate(8)"><rect width="74" height="110" rx="8" fill="#fff"/><rect x="5" y="5" width="64" height="100" rx="5" fill="#ffb88c"/><circle cx="37" cy="40" r="18" fill="#e76f51"/><rect x="31" y="62" width="12" height="9" fill="#8d5524"/><path d="M5 90q32 -14 64 0v15h-64z" fill="#588157"/></g><text x="20" y="42" fill="#1a1a22" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Rêveries</text></svg>
@@ -624,7 +624,7 @@ body.x-lock{overflow:hidden}
           <tr><td><a href="#chouette">Le Cul de Chouette</a></td><td>Dés, combinaisons, cris</td><td class="n">2 à 10</td><td class="n">30 à 60 min</td></tr>
           <tr><td><a href="#sudoku">Sudoku</a></td><td>Casse-tête, logique</td><td class="n">1</td><td class="n">5 à 45 min</td></tr>
           <tr><td><a href="#sixquiprend">6 qui prend !</a></td><td>Ambiance, cartes numérotées</td><td class="n">2 à 10</td><td class="n">45 min</td></tr>
-          <tr><td><a href="#cliches">Clichés</a></td><td>Ambiance, photos, votes</td><td class="n">3 à 8</td><td class="n">20 à 40 min</td></tr>
+          <tr><td><a href="#cliches">Clichés</a></td><td>Ambiance, photos, votes, à la télé</td><td class="n">3 à 10</td><td class="n">20 à 40 min</td></tr>
           <tr><td><a href="#dixit">Dixit</a></td><td>Ambiance, imagination</td><td class="n">3 à 6</td><td class="n">30 min</td></tr>
           <tr><td><a href="#pigeon">Pigeon Pigeon</a></td><td>Ambiance, bluff</td><td class="n">4 à 10</td><td class="n">30 min</td></tr>
           <tr><td><a href="#codenames">Codenames</a></td><td>Ambiance, équipes, mots</td><td class="n">4 à 8</td><td class="n">15 min</td></tr>
@@ -2055,10 +2055,13 @@ body.x-lock{overflow:hidden}
 <div class="view" id="v-cliches" hidden>
   <header class="band lid lcl"><div class="wrap">
     <div><h1>Clichés</h1><p>Vos propres photos, une question par joueur et deux votes secrets à chaque manche : la meilleure photo… et la pire. Un jeu d’ambiance original de la Ludothèque.</p></div>
-    <ul class="tags"><li>3 à 8 joueurs</li><li>dès 8 ans</li><li>20 à 40 min</li><li>Ambiance, photos, votes</li></ul>
+    <ul class="tags"><li>3 à 10 joueurs</li><li>dès 8 ans</li><li>20 à 40 min</li><li>Ambiance, photos, votes</li></ul>
   </div></header>
   <div class="band play"><div class="wrap">
     <div id="cl-app"></div>
+    <div class="tp-tele"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 34h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <p><b>À la télé, avec les téléphones.</b> La télé (Android TV, Google TV ou un ordinateur branché dessus) affiche la question et les photos en grand pour tout le salon ; chacun choisit ses photos, répond et vote sur son téléphone.</p>
+      <a class="btn" href="cliches-tv.html">Ouvrir l’écran télé</a><a class="btn alt" href="cliches-manette.html">Rejoindre avec mon téléphone</a></div>
     <p class="note" style="margin-top:14px">Sur un seul appareil qu’on se passe, ou à distance avec chacun son téléphone et ses propres photos. Les photos ne quittent pas l’appareil avant d’être jouées ; à distance, elles sont réduites puis envoyées par le serveur de parties du site, et effacées avec la partie. Pas de photos sous la main ? Le bouton « Images surprises » en dessine.</p>
   </div></div>
   <div class="band"><div class="wrap cols">
@@ -3132,6 +3135,7 @@ body.x-lock{overflow:hidden}
 <script src="yams.js"></script>
 <script src="quatrevingtun.js"></script>
 <script src="chouette.js"></script>
+<script src="cliches-regles.js"></script>
 <script src="cliches.js"></script>
 <script src="backgammon.js"></script>
 <script src="awale.js"></script>

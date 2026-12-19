@@ -29,8 +29,9 @@ button:disabled{opacity:.4;cursor:default}
 #accueil h1{font-size:7vh;letter-spacing:-.02em}
 #accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;letter-spacing:0;margin-top:1vh}
 .jeux{display:flex;gap:3vh;margin:3vh 0}
-.jeu{width:min(42vh,calc((92vw - 15vh)/6));border-radius:2.4vh;padding:2.6vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#2d2540,#1d1829);text-align:left;box-shadow:0 0 0 .4vh #ffffff14}
+.jeu{width:min(42vh,calc((92vw - 18vh)/7));border-radius:2.4vh;padding:2.6vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#2d2540,#1d1829);text-align:left;box-shadow:0 0 0 .4vh #ffffff14}
 .jeu h2{font-size:4.4vh}
+.jeu .photos{display:flex;gap:.6vh;margin-bottom:1.6vh}.jeu .photos i{width:5vh;height:4vh;border-radius:.4vh;background:linear-gradient(160deg,#7cc6e8,#3c8d5a);box-shadow:0 0 0 .4vh #fff}.jeu .photos i:nth-child(2){background:linear-gradient(160deg,#f4a261,#c8553d);transform:rotate(6deg)}.jeu .photos i:nth-child(3){background:linear-gradient(160deg,#c77dff,#5a189a);transform:rotate(-5deg)}
 .jeux>.jeu:nth-last-child(n+6),.jeux>.jeu:nth-last-child(n+6)~.jeu{padding:2.2vh}.jeux>.jeu:nth-last-child(n+6) h2,.jeux>.jeu:nth-last-child(n+6)~.jeu h2{font-size:3.6vh}.jeux>.jeu:nth-last-child(n+6) p,.jeux>.jeu:nth-last-child(n+6)~.jeu p{font-size:1.8vh}
 .jeu p{margin:1vh 0 0;color:var(--mut);font-size:2vh}
 .jeu .taupes{display:flex;gap:1vh;margin-bottom:1.6vh}
@@ -179,6 +180,13 @@ button.c:disabled{opacity:1;cursor:default}
       <p>1 à 4 joueurs · 3 min la manche</p>
       <button id="b-petarade">Nouvelle partie</button>
     </div>
+    <div class="jeu">
+      <div class="photos"><i></i><i></i><i></i></div>
+      <h2>Clichés</h2>
+      <p>Vos propres photos : chacun répond à la question d’un joueur avec une de ses photos, puis vote sur son téléphone pour la meilleure et la pire. La télé montre tout en grand.</p>
+      <p>3 à 10 joueurs · 20 à 40 min</p>
+      <button id="b-cliches">Nouvelle partie</button>
+    </div>
   </div>
   <div class="actions">
     <button id="b-reprendre" hidden></button>
@@ -230,6 +238,7 @@ $('b-piments').onclick=()=>{location.href='tv-piments.html#nouvelle';};
 $('b-estoc').onclick=()=>{location.href='estoc-tv.html';};
 $('b-empilo').onclick=()=>{location.href='empilo-tv.html';};
 $('b-petarade').onclick=()=>{location.href='petarade-tv.html';};
+$('b-cliches').onclick=()=>{location.href='cliches-tv.html';};
 $('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
 
 /* ---------- saisie du code ---------- */
@@ -248,7 +257,7 @@ document.addEventListener('keydown',e=>{
 });
 majSaisie();
 
-const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html'};
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html',cliches:'cliches-tv.html'};
 async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
 async function ouvrir(code,err){
   $(err).textContent='Recherche de la partie…';

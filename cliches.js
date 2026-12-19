@@ -7,12 +7,8 @@
    Deux façons de jouer : un seul appareil qu'on se passe, ou chacun son téléphone (reseau.js).
    À distance, une photo ne quitte le téléphone que lorsqu'elle est proposée, découpée en morceaux
    pour passer par le relais ; les photos pas encore jouées sont gardées dans IndexedDB. */
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const shuffle=(a,rnd=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
-const graine=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};};
-const IDEES=['Ma tête le lundi matin','La pochette du prochain album de mon groupe','Ce que je ressens quand il reste une seule part de gâteau','Le résumé de mes dernières vacances','Mon plan pour devenir riche','Ce qu’il y a vraiment au fond de mon sac','La couverture de mon autobiographie','Le pire cadeau d’anniversaire','Quand le Wi-Fi coupe en pleine soirée','Ma tenue pour un premier rendez-vous','La photo qui ferait un bon timbre-poste','Mon humeur quand on me réveille trop tôt','Le nouveau monument de la ville','La preuve que les extraterrestres existent','Ce que je fais pendant les réunions','La carte postale idéale pour ma belle-famille','Le prochain sport olympique','L’affiche d’un film d’horreur','Ma réaction quand on me demande de ranger','Le logo de ma future entreprise','Le petit-déjeuner d’un dragon','Moi dans vingt ans','La raison de mon retard','L’animal de compagnie de mes rêves','Le dernier selfie avant la catastrophe','Ce que voit le chat quand on part travailler','Le cadeau parfait pour la fête des pères','Une œuvre d’art qui vaut des millions','Le décor de mon prochain clip','La photo à ne surtout pas montrer à ma grand-mère'];
-const EMO='🐱🐶🦄🍕🌮🚀🏖️🎸🦖🐙🧀🥐🐸🦆🍩🎃👻🤖🧙🐌🦒🌋🛁🚲🧦🥦🐧🦔🍉👑🦩🐝🍔🎈🏰🧸🌵🦀🛸🐢'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
-const NOMS=['Alice','Bruno','Chloé','David','Emma','Farid','Gaëlle','Hugo'];
+const C=window.ClichesRegles,{esc,shuffle,graine,IDEES,charger,reduire,surprise,IDB}=C;
+const NOMS=['Alice','Bruno','Chloé','David','Emma','Farid','Gaëlle','Hugo','Inès','Jules'];
 const root=document.getElementById('cl-app');
 root.setAttribute('data-defile','');
 root.innerHTML=`<style>
@@ -35,7 +31,14 @@ root.innerHTML=`<style>
 .cl-vb{flex:1;min-height:40px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .cl-vb.b[aria-pressed=true]{background:#2a9d4b;border-color:#2a9d4b;color:#fff}
 .cl-vb.w[aria-pressed=true]{background:#d64545;border-color:#d64545;color:#fff}
-.cl-q{font:800 clamp(20px,3vw,28px)/1.25 "Baloo 2",sans-serif;margin:6px 0 4px;padding:12px 16px;border-radius:14px;background:light-dark(#fff4d6,#3a3222);border-left:6px solid #e9a400}
+.cl-tete{position:sticky;top:0;z-index:3;background:var(--bg);margin:calc(-1*clamp(14px,2.5vw,24px)) calc(-1*clamp(14px,2.5vw,24px)) 10px;padding:clamp(10px,2vw,18px) clamp(14px,2.5vw,24px) 10px;border-radius:20px 20px 0 0;box-shadow:0 8px 12px -10px #0005}
+.cl-tete .d-lab{margin:0 0 4px}
+.cl-bilan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.cl-bilan span{padding:6px 10px;border-radius:9px;border:2px dashed var(--line);font-weight:800;font-size:14px}
+.cl-bilan span.on{border-style:solid}
+.cl-bilan #cl-bb.on{border-color:#2a9d4b;color:#2a9d4b}.cl-bilan #cl-bw.on{border-color:#d64545;color:#d64545}
+.cl-bilan .btn{margin-left:auto}
+.cl-q{font:800 clamp(18px,3vw,26px)/1.2 "Baloo 2",sans-serif;margin:0;padding:8px 14px;border-radius:14px;background:light-dark(#fff4d6,#3a3222);border-left:6px solid #e9a400}
 .cl-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:800;font-size:13px}
 .cl-tag.b{background:#2a9d4b;color:#fff}.cl-tag.w{background:#d64545;color:#fff}
 .cl-who{color:var(--mut);font-size:13px;width:100%}
@@ -46,7 +49,7 @@ root.innerHTML=`<style>
 </style>
 <div class="ctl">
   <select id="cl-mode" aria-label="Façon de jouer"><option value="duo">À plusieurs sur cet appareil</option><option value="net">À distance, chacun son téléphone</option></select>
-  <select id="cl-n" aria-label="Nombre de joueurs">${[3,4,5,6,7,8].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} joueurs</option>`).join('')}</select>
+  <select id="cl-n" aria-label="Nombre de joueurs">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} joueurs</option>`).join('')}</select>
 </div>
 <div id="cl-net" hidden></div>
 <div class="d-wrap" style="margin-top:12px"><div class="d-main" id="cl-main"></div><div class="d-side" id="cl-side"></div></div>`;
@@ -54,42 +57,6 @@ const $=id=>document.getElementById(id);
 const main=()=>$('cl-main');
 let G=null,net=null,gen=0,cle='';
 const salle=()=>$('cl-mode').value==='net'&&net&&net.salle;
-
-/* ---------- photos ---------- */
-function charger(file){
-  return new Promise(ok=>{
-    const u=URL.createObjectURL(file),im=new Image();
-    im.onload=()=>{URL.revokeObjectURL(u);ok(im);};
-    im.onerror=()=>{URL.revokeObjectURL(u);ok(null);};
-    im.src=u;
-  });
-}
-function reduire(im,max,q){
-  const k=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));
-  const c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.naturalWidth||im.width)*k));c.height=Math.max(1,Math.round((im.naturalHeight||im.height)*k));
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  return c.toDataURL('image/jpeg',q);
-}
-/* image surprise : un dessin d'emojis sur un fond coloré, pour jouer sans photos */
-function surprise(){
-  const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');
-  const h=Math.random()*360|0,g=x.createLinearGradient(0,0,640,480);
-  g.addColorStop(0,`hsl(${h} 70% 62%)`);g.addColorStop(1,`hsl(${(h+70)%360} 65% 38%)`);
-  x.fillStyle=g;x.fillRect(0,0,640,480);
-  x.fillStyle='#ffffff18';for(let i=0;i<6;i++){x.beginPath();x.arc(Math.random()*640,Math.random()*480,30+Math.random()*90,0,7);x.fill();}
-  x.textAlign='center';x.textBaseline='middle';
-  const e=shuffle(EMO.slice());
-  x.font='230px serif';x.fillText(e[0],320,250);
-  x.font='90px serif';x.fillText(e[1],110,110);x.fillText(e[2],540,380);
-  return c.toDataURL('image/jpeg',.8);
-}
-/* À distance : photos pas encore jouées gardées sur l'appareil (rechargement de la page) */
-const IDB={
-  db:null,
-  ouvrir(){if(!this.db)this.db=new Promise((ok,ko)=>{try{const r=indexedDB.open('ludo-cliches',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);}catch(e){ko(e);}});return this.db;},
-  async lire(k){try{const db=await this.ouvrir();return await new Promise(ok=>{const r=db.transaction('p').objectStore('p').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null);});}catch(e){return null;}},
-  async ecrire(k,v){try{const db=await this.ouvrir();db.transaction('p','readwrite').objectStore('p').put(v,k);}catch(e){}}
-};
 
 /* ---------- état commun aux deux façons de jouer ---------- */
 function nouvelEtat(n,names,netInfo){
@@ -139,7 +106,7 @@ function galerie(r,mode){
     return `<figure class="${cls}">${vignette(R.prop[p])}<span class="cl-num">${i+1}</span>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
   }).join('')}</div>`;
 }
-function question(r){return `<p class="d-lab">Manche ${r+1} sur ${G.n} · question de ${esc(nom(auteur(r)))}</p><div class="cl-q">${esc(G.q[auteur(r)])}</div>`;}
+function question(r,extra){return `<div class="cl-tete"><p class="d-lab">Manche ${r+1} sur ${G.n} · question de ${esc(nom(auteur(r)))}</p><div class="cl-q">${esc(G.q[auteur(r)])}</div>${extra||''}</div>`;}
 function cacher(p,txt,then){
   main().innerHTML=`<div class="d-hide"><h3>Passez l’appareil à ${esc(G.names[p])}</h3><p>${txt} Les autres ne regardent pas l’écran.</p><button class="btn" id="cl-moi">C’est moi, ${esc(G.names[p])}</button></div>`;
   $('cl-moi').onclick=then;cote();
@@ -203,14 +170,17 @@ function choisir(p,r,fini){
 /* vote secret */
 function voter(p,r,fini){
   let b=-1,w=-1;
-  main().innerHTML=`${question(r)}<h3>${esc(G.names[p])}, votez pour la meilleure et la pire photo</h3>${galerie(r,'vote')}
-    <div class="ctl"><button class="btn" id="cl-vote" disabled>Valider mon vote</button></div>`;
+  const no=x=>ordre(r).indexOf(x)+1;
+  main().innerHTML=`${question(r,`<div class="cl-bilan"><span id="cl-bb">★ Meilleure : à choisir</span><span id="cl-bw">✗ Pire : à choisir</span><button class="btn" id="cl-vote" disabled>Valider mon vote</button></div>`)}
+    <h3>${esc(G.names[p])}, votez pour la meilleure et la pire photo</h3>${galerie(r,'vote')}`;
   main().querySelector('.cl-grid').onclick=e=>{
     const x=e.target.closest('[data-b],[data-w]');if(!x)return;
     if(x.dataset.b!=null){b=+x.dataset.b;if(w===b)w=-1;}else{w=+x.dataset.w;if(w===b)b=-1;}
     for(const y of main().querySelectorAll('[data-b]'))y.setAttribute('aria-pressed',+y.dataset.b===b);
     for(const y of main().querySelectorAll('[data-w]'))y.setAttribute('aria-pressed',+y.dataset.w===w);
     for(const f of main().querySelectorAll('.cl-grid .cl-ph')){const q=f.querySelector('[data-b]');const v=q?+q.dataset.b:-2;f.classList.toggle('best',v===b);f.classList.toggle('worst',v===w);}
+    $('cl-bb').textContent='★ Meilleure : '+(b<0?'à choisir':'photo '+no(b));$('cl-bb').classList.toggle('on',b>=0);
+    $('cl-bw').textContent='✗ Pire : '+(w<0?'à choisir':'photo '+no(w));$('cl-bw').classList.toggle('on',w>=0);
     $('cl-vote').disabled=b<0||w<0;
   };
   $('cl-vote').onclick=()=>{if(b>=0&&w>=0)fini(b,w);};
@@ -219,8 +189,7 @@ function voter(p,r,fini){
 function resultats(r,suite){
   const c=compte(r),best=Math.max(...c.b);
   const gagnants=[...Array(G.n).keys()].filter(p=>c.b[p]===best);
-  main().innerHTML=`${question(r)}<p class="d-big">${best>0?`${gagnants.map(p=>esc(nom(p))).join(' et ')} ${gagnants.length>1?'remportent':'remporte'} la manche avec ${best} vote${best>1?'s':''} « meilleure ».`:'Aucune photo n’a reçu de vote « meilleure ».'}</p>${galerie(r,'res')}
-    <div class="ctl"><button class="btn" id="cl-suite">${r+1<G.n?'Question suivante':'Voir le classement'}</button></div>`;
+  main().innerHTML=`${question(r,`<div class="cl-bilan"><button class="btn" id="cl-suite">${r+1<G.n?'Question suivante':'Voir le classement'}</button></div>`)}<p class="d-big">${best>0?`${gagnants.map(p=>esc(nom(p))).join(' et ')} ${gagnants.length>1?'remportent':'remporte'} la manche avec ${best} vote${best>1?'s':''} « meilleure ».`:'Aucune photo n’a reçu de vote « meilleure ».'}</p>${galerie(r,'res')}`;
   $('cl-suite').onclick=suite;cote();
 }
 function classement(){
@@ -289,8 +258,7 @@ function propLocal(k){
 }
 function devoiler(){
   const r=G.r;
-  main().innerHTML=`${question(r)}<p>Voici les ${G.n} photos, dans le désordre. Regardez-les ensemble (touchez une photo pour l’agrandir), puis chacun votera en secret.</p>${galerie(r,'voir')}
-    <div class="ctl"><button class="btn" id="cl-vt">Passer au vote</button></div>`;
+  main().innerHTML=`${question(r,`<div class="cl-bilan"><button class="btn" id="cl-vt">Passer au vote</button></div>`)}<p>Voici les ${G.n} photos, dans le désordre. Regardez-les ensemble (touchez une photo pour l’agrandir), puis chacun votera en secret.</p>${galerie(r,'voir')}`;
   $('cl-vt').onclick=()=>voteLocal(0);cote();
 }
 function voteLocal(k){
@@ -300,7 +268,6 @@ function voteLocal(k){
 }
 
 /* ---------- à distance : chacun son téléphone ---------- */
-const MORCEAU=15000;
 function appliquer(d,place){
   if(!G||!G.net)return;
   if(d.t==='q'){if(typeof d.q==='string'&&place<G.n)G.q[place]=d.q.slice(0,140);}
@@ -353,8 +320,7 @@ function rendreNet(){
   else if(k==='charge')main().innerHTML='<p class="cl-wait">Chargement de vos photos…</p>';
   else if(k==='attq')main().innerHTML=`<h3>Votre question est envoyée</h3><div class="cl-q">${esc(G.q[G.me])}</div><p class="cl-wait" id="cl-att">${attente()}</p>`;
   else if(k.startsWith('pick'))choisir(G.me,r,i=>{
-    const src=G.photos[G.me][i],nk=Math.ceil(src.length/MORCEAU);
-    for(let j=0;j<nk;j++)envoyer({t:'ph',r,i,k:j,nk,d:src.slice(j*MORCEAU,(j+1)*MORCEAU)});
+    for(const d of C.morceaux(G.photos[G.me][i],r,i))envoyer(d);
     rendreNet();
   });
   else if(k.startsWith('attph'))main().innerHTML=`${question(r)}<p>Votre photo est envoyée.</p><p class="cl-wait" id="cl-att">${attente()}</p>`;
