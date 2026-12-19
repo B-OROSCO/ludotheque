@@ -5,7 +5,7 @@
      Coups : ecran (la télé), entrer {nom}, regarder {v}, lancer {g}, q {q}, ph {r,k,nk,d,i}, v {r,b,w}, suite {r}, salon.
      Une photo n'est envoyée qu'au moment où elle est jouée, découpée en morceaux (ph) pour tenir dans le relais. */
 window.ClichesRegles=(()=>{
-const MIN=3,MAX=10,MORCEAU=15000;
+const MIN=2,MAX=10,MORCEAU=15000;
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=(a,rnd=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 const graine=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};};
@@ -60,7 +60,7 @@ const nbVotes=(G,r)=>Object.keys(G.R[r].votes).length;
 const nbQ=G=>G.q.filter(x=>x!=null).length;
 function compte(G,r){
   const R=G.R[r],n=G.n,b=Array(n).fill(0),w=Array(n).fill(0),pb=Array.from({length:n},()=>[]),pw=Array.from({length:n},()=>[]);
-  for(const [v,x] of Object.entries(R.votes)){b[x.b]++;w[x.w]++;pb[x.b].push(+v);pw[x.w].push(+v);}
+  for(const [v,x] of Object.entries(R.votes)){if(x.b>=0){b[x.b]++;pb[x.b].push(+v);}if(x.w>=0){w[x.w]++;pw[x.w].push(+v);}}
   return {b,w,pb,pw};
 }
 function totaux(G){
@@ -92,9 +92,13 @@ function ajouterMorceau(G,i,d){
   if(m.a.filter(x=>x!=null).length===nk){R.prop[i]=m.a.join('');delete R.parts[i];}
   return true;
 }
+/* à 3 et plus : une meilleure et une pire, différentes, jamais la sienne.
+   À 2 : un seul avis sur la photo de l'autre, réussie (b) ou ratée (w) ; l'autre champ vaut -1. */
 function voteValide(G,i,d){
-  const R=G.R[d.r],ok=x=>Number.isInteger(x)&&x>=0&&x<G.n;
-  return R&&complet(G,d.r)&&R.votes[i]==null&&ok(d.b)&&ok(d.w)&&d.b!==d.w&&d.b!==i&&d.w!==i;
+  const R=G.R[d.r],ok=x=>Number.isInteger(x)&&x>=0&&x<G.n&&x!==i;
+  if(!R||!complet(G,d.r)||R.votes[i]!=null)return false;
+  if(G.n===2)return (ok(d.b)&&d.w===-1)||(ok(d.w)&&d.b===-1);
+  return ok(d.b)&&ok(d.w)&&d.b!==d.w;
 }
 
 /* ---------- au salon ---------- */

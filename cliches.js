@@ -49,7 +49,7 @@ root.innerHTML=`<style>
 </style>
 <div class="ctl">
   <select id="cl-mode" aria-label="Façon de jouer"><option value="duo">À plusieurs sur cet appareil</option><option value="net">À distance, chacun son téléphone</option></select>
-  <select id="cl-n" aria-label="Nombre de joueurs">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} joueurs</option>`).join('')}</select>
+  <select id="cl-n" aria-label="Nombre de joueurs">${[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} joueurs</option>`).join('')}</select>
 </div>
 <div id="cl-net" hidden></div>
 <div class="d-wrap" style="margin-top:12px"><div class="d-main" id="cl-main"></div><div class="d-side" id="cl-side"></div></div>`;
@@ -74,7 +74,7 @@ const complet=r=>Object.keys(G.R[r].prop).length===G.n;
 const nbVotes=r=>Object.keys(G.R[r].votes).length;
 function compte(r){
   const R=G.R[r],b=Array(G.n).fill(0),w=Array(G.n).fill(0),pb=Array.from({length:G.n},()=>[]),pw=Array.from({length:G.n},()=>[]);
-  for(const [v,x] of Object.entries(R.votes)){b[x.b]++;w[x.w]++;pb[x.b].push(+v);pw[x.w].push(+v);}
+  for(const [v,x] of Object.entries(R.votes)){if(x.b>=0){b[x.b]++;pb[x.b].push(+v);}if(x.w>=0){w[x.w]++;pw[x.w].push(+v);}}
   return {b,w,pb,pw};
 }
 function totaux(){
@@ -96,7 +96,7 @@ function galerie(r,mode){
     let cap='',cls='cl-ph';
     if(mode==='vote'){
       if(p===G.me)cls+=' mine',cap=`<span class="cl-who">Votre photo</span>`;
-      else cap=`<button class="cl-vb b" data-b="${p}" aria-pressed="false">★ Meilleure</button><button class="cl-vb w" data-w="${p}" aria-pressed="false">✗ Pire</button>`;
+      else cap=`<button class="cl-vb b" data-b="${p}" aria-pressed="false">${G.n===2?'★ Réussie':'★ Meilleure'}</button><button class="cl-vb w" data-w="${p}" aria-pressed="false">${G.n===2?'✗ Ratée':'✗ Pire'}</button>`;
     }else if(c){
       if(c.b[p]===maxB&&maxB>0)cls+=' best';else if(c.w[p]===maxW&&maxW>0)cls+=' worst';
       cap=`<b>${esc(nom(p))}</b><span class="cl-tag b">★ ${c.b[p]}</span><span class="cl-tag w">✗ ${c.w[p]}</span>
@@ -171,19 +171,20 @@ function choisir(p,r,fini){
 function voter(p,r,fini){
   let b=-1,w=-1;
   const no=x=>ordre(r).indexOf(x)+1;
-  main().innerHTML=`${question(r,`<div class="cl-bilan"><span id="cl-bb">★ Meilleure : à choisir</span><span id="cl-bw">✗ Pire : à choisir</span><button class="btn" id="cl-vote" disabled>Valider mon vote</button></div>`)}
-    <h3>${esc(G.names[p])}, votez pour la meilleure et la pire photo</h3>${galerie(r,'vote')}`;
+  const deux=G.n===2,LB=deux?'★ Réussie':'★ Meilleure',LW=deux?'✗ Ratée':'✗ Pire';
+  main().innerHTML=`${question(r,`<div class="cl-bilan"><span id="cl-bb">${LB} : ${deux?'?':'à choisir'}</span><span id="cl-bw">${LW} : ${deux?'?':'à choisir'}</span><button class="btn" id="cl-vote" disabled>Valider mon vote</button></div>`)}
+    <h3>${esc(G.names[p])}, ${deux?'la photo de l’autre joueur est-elle réussie ou ratée ?':'votez pour la meilleure et la pire photo'}</h3>${galerie(r,'vote')}`;
   main().querySelector('.cl-grid').onclick=e=>{
     const x=e.target.closest('[data-b],[data-w]');if(!x)return;
     if(x.dataset.b!=null){b=+x.dataset.b;if(w===b)w=-1;}else{w=+x.dataset.w;if(w===b)b=-1;}
     for(const y of main().querySelectorAll('[data-b]'))y.setAttribute('aria-pressed',+y.dataset.b===b);
     for(const y of main().querySelectorAll('[data-w]'))y.setAttribute('aria-pressed',+y.dataset.w===w);
     for(const f of main().querySelectorAll('.cl-grid .cl-ph')){const q=f.querySelector('[data-b]');const v=q?+q.dataset.b:-2;f.classList.toggle('best',v===b);f.classList.toggle('worst',v===w);}
-    $('cl-bb').textContent='★ Meilleure : '+(b<0?'à choisir':'photo '+no(b));$('cl-bb').classList.toggle('on',b>=0);
-    $('cl-bw').textContent='✗ Pire : '+(w<0?'à choisir':'photo '+no(w));$('cl-bw').classList.toggle('on',w>=0);
-    $('cl-vote').disabled=b<0||w<0;
+    $('cl-bb').textContent=LB+' : '+(b<0?(deux?'?':'à choisir'):deux?'oui':'photo '+no(b));$('cl-bb').classList.toggle('on',b>=0);
+    $('cl-bw').textContent=LW+' : '+(w<0?(deux?'?':'à choisir'):deux?'oui':'photo '+no(w));$('cl-bw').classList.toggle('on',w>=0);
+    $('cl-vote').disabled=G.n===2?b<0&&w<0:b<0||w<0;
   };
-  $('cl-vote').onclick=()=>{if(b>=0&&w>=0)fini(b,w);};
+  $('cl-vote').onclick=()=>{if(!$('cl-vote').disabled)fini(b,w);};
   cote();
 }
 function resultats(r,suite){
@@ -278,7 +279,7 @@ function appliquer(d,place){
     if(place===G.me&&d.i!=null)G.used[place].add(d.i);
     if(m.a.filter(x=>x!=null).length===m.nk){R.prop[place]=m.a.join('');delete R.parts[place];}
   }
-  else if(d.t==='v'){const R=G.R[d.r];if(R&&!R.votes[place]&&d.b!==place&&d.w!==place&&d.b!==d.w)R.votes[place]={b:d.b,w:d.w};}
+  else if(d.t==='v'){if(C.voteValide(G,place,d))G.R[d.r].votes[place]={b:d.b,w:d.w};}
 }
 function envoyer(d){const s=salle();if(!s||!G)return;appliquer(d,G.me);s.envoyer(d);}
 const pretsQ=()=>G.q.filter(x=>x!=null).length;
