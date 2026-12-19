@@ -27,6 +27,38 @@ st.textContent=`
 #ar-app .ar-act .ar-nb{font-size:13px;color:var(--mut)}
 #ar-app [data-t]{cursor:pointer}
 #ar-app .ar-dice{min-height:34px}
+/* dés : faces à points, grand panneau sur la carte près du combat */
+#ar-app .ar-f{position:relative;display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:var(--d,30px);height:var(--d,30px);padding:calc(var(--d,30px)*.13);box-sizing:border-box;border-radius:calc(var(--d,30px)*.22);box-shadow:inset 0 -3px 0 #0003,0 2px 4px #0004;flex:none}
+#ar-app .ar-f.a{background:#e63946}#ar-app .ar-f.d{background:#fffdf7;border:1px solid #0002}
+#ar-app .ar-f i{border-radius:50%;margin:12%;visibility:hidden;background:#fff}#ar-app .ar-f.d i{background:#1a1a22}
+#ar-app .ar-f i.o{visibility:visible}
+#ar-app .ar-f.x{opacity:.25;transform:scale(.8)}
+#ar-app .ar-f.perd{opacity:.55}
+#ar-app .ar-f.perd::after{content:'✕';position:absolute;right:-7px;top:-7px;width:18px;height:18px;border-radius:50%;background:#ffd23f;color:#1a1a22;font:900 12px/18px sans-serif;text-align:center;box-shadow:0 1px 3px #0006}
+#ar-app .ar-conf[hidden]{display:none}
+#ar-app .ar-f.roule{animation:ar-roule .09s linear infinite}
+#ar-app .ar-f.pose{animation:ar-pose .28s ease-out}
+@keyframes ar-roule{0%{transform:rotate(-14deg) translateY(-2px)}50%{transform:rotate(12deg) translateY(2px)}100%{transform:rotate(-14deg) translateY(-2px)}}
+@keyframes ar-pose{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+#ar-des{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,0);background:#141826e6;color:#fff;border-radius:14px;padding:8px 12px 7px;box-shadow:0 6px 22px #0007;
+ display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;font:700 14px/1.2 "Baloo 2",sans-serif;--d:clamp(30px,4.2vw,46px);transition:opacity .4s}
+#ar-des[hidden]{display:none!important}
+@media (max-width:600px){#ar-des{--d:24px;padding:5px 8px;gap:4px 7px;font-size:12px;border-radius:10px}#ar-des .ar-qui{max-width:7em}#ar-des .ar-bil{font-size:13px}}
+#ar-des.vieux{opacity:.6}
+#ar-des .ar-qui{display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+#ar-des .ar-qui span{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #fff}
+#ar-des .ar-ln{display:flex;gap:6px}
+#ar-des .ar-bil{grid-column:1/3;text-align:center;font-size:15px;color:#ffd23f}
+#ar-app .btn.ar-roll{font-size:19px;padding:10px 20px;background:#e63946;color:#fff;box-shadow:0 4px 0 #a3222d;border:0}
+#ar-app .btn.ar-roll:active{transform:translateY(3px);box-shadow:0 1px 0 #a3222d}
+#ar-app .ar-mvn{display:inline-flex;align-items:center;gap:6px}
+#ar-app .ar-nd{font-weight:700;font-size:14px}
+#ar-app .ar-mvn .btn{min-width:44px;padding:6px 10px;font-size:20px;line-height:1}
+#ar-app .ar-cible{animation:ar-cli 1s ease-in-out infinite}
+@keyframes ar-cli{50%{stroke-opacity:.35}}
+#ar-app .ar-fin{margin:0;padding-left:1.4em;font-size:14px;line-height:1.5}
+#ar-app .ar-conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#e639461a;border:1px solid #e6394666;border-radius:10px;padding:8px 10px;margin:0 0 8px}
+#ar-app .ar-conf p{margin:0;flex:1 1 220px;font-size:14px}
 /* écran large en partie : panneau à droite de la carte, à la hauteur de la carte (il défile au besoin),
    pour que la carte garde sa place quoi qu'affiche le panneau */
 @media (min-aspect-ratio:5/4) and (min-width:700px){
@@ -190,14 +222,14 @@ const carteDe=id=>MONDES.find(m=>m.id===id)||MONDES[0];
 
 /* ---------- interface ---------- */
 root.innerHTML=`<div class="pz-wrap pz-col" id="ar-wrap">
-  <div class="pz-board"><svg id="ar-svg" role="img" aria-label="Carte"></svg></div>
+  <div class="pz-board"><svg id="ar-svg" role="img" aria-label="Carte"></svg><div id="ar-des" hidden aria-hidden="true"></div></div>
   <div class="pz-side">
     <div class="ar-main"><div class="q-status" id="ar-status" aria-live="polite"></div>
-      <div class="ar-dice" id="ar-dice"></div>
+      <div class="ar-conf" id="ar-conf" hidden></div><div class="ar-dice" id="ar-dice"></div>
       <div class="ar-act" id="ar-act"></div></div>
     <div class="pz-score" id="ar-score"></div>
     <div class="ar-more">
-      <div class="ctl"><button class="btn" id="ar-new">Nouvelle<span class="pz-l"> partie</span></button></div>
+      <div class="ctl"><button class="btn" id="ar-new">Nouvelle<span class="pz-l"> partie</span></button><button class="btn alt" id="ar-stop">Finir la partie</button></div>
       <div class="ctl pz-opts">
         <select id="ar-carte" aria-label="Carte">${MONDES.map(m=>`<option value="${m.id}">${m.nom} (${geo(m).NT} territoires)</option>`).join('')}</select>
         <select id="ar-mode" aria-label="Adversaires"><option value="ia">Contre l'ordinateur</option><option value="duo">À plusieurs sur cet écran</option><option value="net">À distance, chacun son appareil</option></select>
@@ -207,7 +239,7 @@ root.innerHTML=`<div class="pz-wrap pz-col" id="ar-wrap">
       <div id="ar-net" hidden></div>
       <p class="ar-reg" id="ar-univ"></p>
       <p class="ar-reg" id="ar-reg"></p>
-      <p class="q-legend">À votre tour : placez vos renforts en touchant vos territoires, puis touchez un de vos territoires (au moins deux armées) et un voisin à attaquer. Après les attaques, regroupez vos armées autant de fois que vous voulez, puis finissez le tour. Les pointillés relient des territoires séparés par la mer.</p>
+      <p class="q-legend">À votre tour : placez vos renforts en touchant vos territoires, puis touchez un de vos territoires (au moins deux armées) et un voisin à attaquer. Les territoires attaquables s’allument en rouge. Après une conquête ou pendant un regroupement, chaque toucher sur le territoire d’arrivée y fait passer une armée (toucher le départ en reprend une). Regroupez autant de fois que vous voulez, puis finissez le tour. « Finir la partie » arrête tout : le plus grand nombre de territoires gagne. Les pointillés relient des territoires séparés par la mer.</p>
     </div>
   </div>
 </div>`;
@@ -326,7 +358,7 @@ function brelan(c){
 }
 function debutTour(){
   const p=G.cur;
-  G.phase='renfort';G.pool=renforts(p);G.conquis=false;G.sel=-1;G.cible=-1;G.dep=null;G.nmv=0;
+  ndA=3;G.phase='renfort';G.pool=renforts(p);G.conquis=false;G.sel=-1;G.cible=-1;G.dep=null;G.nmv=0;
 }
 /* connectés par des territoires du même joueur (pour la manœuvre) */
 function relies(a,b){
@@ -339,6 +371,7 @@ function suivant(){
   do p=(p+1)%G.n;while(G.joueurs[p].out);
   G.cur=p;debutTour();
 }
+const classement=()=>[...Array(G.n).keys()].filter(p=>!G.joueurs[p].out).sort((x,y)=>terr(y)-terr(x)||armees(y)-armees(x));
 function verifierFin(p){if(terr(p)>=G.but){const deja=G.over>=0;G.over=p;G.phase='fin';if(!deja&&window.Profil)Profil.duel('risk',G.joueurs.map(j=>j.nom),p);return true;}return false;}
 
 /* ---------- coups (identiques en local et à distance) ---------- */
@@ -362,15 +395,15 @@ function appliquer(d){
     case 'at':{ // une attaque : dés tirés par l'attaquant
       const{a,b}=d;
       if(G.phase!=='attaque'||G.own[a]!==p||G.own[b]===p||!ADJ[a].has(b)||G.arm[a]<2)return false;
-      const na=Math.min(3,G.arm[a]-1),nd=Math.min(2,G.arm[b]);
+      const na=Math.max(1,Math.min(3,G.arm[a]-1,d.n||3)),nd=Math.min(2,G.arm[b]); // d.n : dés choisis par l'attaquant
       const ra=d.ra.slice(0,na).sort((x,y)=>y-x),rd=d.rd.slice(0,nd).sort((x,y)=>y-x);
       let pa=0,pd=0;
       for(let k=0;k<Math.min(na,nd);k++){if(ra[k]>rd[k])pd++;else pa++;}
       G.arm[a]-=pa;G.arm[b]-=pd;
-      G.des={a,b,ra,rd,pa,pd};G.sel=a;G.cible=b;
+      G.des={a,b,ra,rd,pa,pd,na,nd,k:(G.des?G.des.k:0)+1,pa0:p,pd0:G.own[b]};G.sel=a;G.cible=b;
       if(G.arm[b]===0){
         const v=G.own[b];G.own[b]=p;G.conquis=true;
-        G.dep={a,b,min:na,max:G.arm[a]-1};G.phase='deplacer';
+        G.dep={a,b,min:na,max:G.arm[a]-1};G.phase='deplacer';G.nb=na;
         if(terr(v)===0){
           G.joueurs[v].out=true;J.cartes.push(...G.joueurs[v].cartes);G.joueurs[v].cartes=[];
           G.journal.push(J.nom+' élimine '+G.joueurs[v].nom+'.');
@@ -388,6 +421,13 @@ function appliquer(d){
       /* trop de cartes après une élimination : on échange tout de suite */
       G.phase=J.cartes.length>=6&&brelan(J.cartes)?'renfort':'attaque';
       if(G.phase==='renfort')G.pool=0;
+      return true;
+    }
+    case 'stop':{ // partie arrêtée : le classement du moment (territoires, puis armées) décide
+      const cl=classement(),[x,y]=cl;
+      const egal=y!=null&&terr(x)===terr(y)&&armees(x)===armees(y);
+      G.over=x;G.egal=!!egal;G.phase='fin';G.arret=cl;G.sel=-1;G.cible=-1;G.dep=null;
+      if(window.Profil)Profil.duel('risk',G.joueurs.map(j=>j.nom),egal?-1:x);
       return true;
     }
     case 'fa':if(G.phase!=='attaque')return false;G.phase='manoeuvre';G.sel=-1;G.cible=-1;G.des=null;return true;
@@ -514,74 +554,149 @@ function cibles(){
 }
 const routeEntre=(a,b)=>ROUTES.find(R=>R.a===a&&R.b===b||R.a===b&&R.b===a);
 /* flèche d'un compteur à l'autre (ou la route surlignée quand elle passe par le bord de la carte) */
-function fleche(a,b,col,dash){
+function fleche(a,b,col,dash,w=5){
   const R=routeEntre(a,b);
-  if(R&&R.w){for(const[x1,y1,x2,y2]of R.seg)haut.append(el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':5,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));return;}
+  if(R&&R.w){for(const[x1,y1,x2,y2]of R.seg)haut.append(el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));return;}
   const[x1,y1]=ANC[a],[x2,y2]=ANC[b],L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L;
-  const sx=x1+ux*20,sy=y1+uy*20,ex=x2-ux*24,ey=y2-uy*24;
+  const sx=x1+ux*20,sy=y1+uy*20,ex=x2-ux*24,ey=y2-uy*24,k=w/5;
   if(L<50)return;
-  haut.append(el('line',{x1:f1(sx),y1:f1(sy),x2:f1(ex-ux*8),y2:f1(ey-uy*8),stroke:'#0007','stroke-width':9,'stroke-linecap':'round'}));
-  haut.append(el('line',{x1:f1(sx),y1:f1(sy),x2:f1(ex-ux*8),y2:f1(ey-uy*8),stroke:col,'stroke-width':5,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));
-  const px=-uy,py=ux;
-  haut.append(el('path',{d:`M${f1(ex+ux*4)} ${f1(ey+uy*4)}L${f1(ex-ux*12+px*10)} ${f1(ey-uy*12+py*10)}L${f1(ex-ux*12-px*10)} ${f1(ey-uy*12-py*10)}Z`,fill:col,stroke:'#0007','stroke-width':1.5}));
+  haut.append(el('line',{x1:f1(sx),y1:f1(sy),x2:f1(ex-ux*8*k),y2:f1(ey-uy*8*k),stroke:'#0007','stroke-width':w+4,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));
+  haut.append(el('line',{x1:f1(sx),y1:f1(sy),x2:f1(ex-ux*8*k),y2:f1(ey-uy*8*k),stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':dash||'none'}));
+  const px=-uy,py=ux,h=12*Math.max(k,.8),l=10*Math.max(k,.8);
+  haut.append(el('path',{d:`M${f1(ex+ux*4)} ${f1(ey+uy*4)}L${f1(ex-ux*h+px*l)} ${f1(ey-uy*h+py*l)}L${f1(ex-ux*h-px*l)} ${f1(ey-uy*h-py*l)}Z`,fill:col,stroke:'#0007','stroke-width':1.5}));
 }
+/* armées affichées : celles de la partie, avec le déplacement en cours de réglage (G.nb) */
+function armeesVues(){
+  const A=G.arm.slice();
+  if(G.phase==='deplacer'&&G.dep){A[G.dep.a]-=G.nb;A[G.dep.b]=G.nb;}
+  else if(G.phase==='manoeuvre'&&G.sel>=0&&G.cible>=0&&G.nb>0){A[G.sel]-=G.nb;A[G.cible]+=G.nb;}
+  return A;
+}
+/* voisins ennemis du territoire qui attaque (affichés en rouge) */
+const attaquables=()=>G&&aMoi()&&G.phase==='attaque'&&G.sel>=0&&G.arm[G.sel]>1?ADJA[G.sel].filter(b=>G.own[b]!==G.cur):[];
 function dessin(){
   haut.textContent='';badges.textContent='';
   if(!G){for(let t=0;t<NT;t++)TPATH[t].setAttribute('fill',teinte(REG[TER[t].reg].col,.35));return;}
-  const c=cibles();
+  const c=cibles(),cib=new Set(attaquables()),A=armeesVues();
   for(let t=0;t<NT;t++){
     const pale=c.size&&!c.has(t)&&t!==G.sel&&t!==G.cible;
     TPATH[t].setAttribute('fill',teinte(PCOL[G.own[t]],pale?.66:.3));
   }
-  const ligne=(t,col,w)=>haut.append(el('path',{d:contour[t],'stroke-linecap':'round',fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round'}));
-  for(const t of c)if(t!==G.sel&&t!==G.cible)ligne(t,'#ffffffa6',2.5);
+  const ligne=(t,col,w,cls)=>{const e=el('path',{d:contour[t],'stroke-linecap':'round',fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round'});if(cls)e.setAttribute('class',cls);haut.append(e);};
+  for(const t of c)if(t!==G.sel&&t!==G.cible&&!cib.has(t))ligne(t,'#ffffffa6',2.5);
+  /* attaquables : contour rouge qui clignote et flèche en pointillés depuis l'attaquant */
+  for(const t of cib)if(t!==G.cible){ligne(t,'#ff3b3b',6,'ar-cible');fleche(G.sel,t,'#ff8a8a','1 8',3);}
   if(G.sel>=0)ligne(G.sel,'#fff',6);
   if(G.cible>=0)ligne(G.cible,'#ffd23f',6);
   if(G.sel>=0&&G.cible>=0)fleche(G.sel,G.cible,G.phase==='attaque'?'#ffd23f':'#fff');
   else if(G.phase==='deplacer'&&G.dep)fleche(G.dep.a,G.dep.b,'#ffd23f');
   else if(G.dernier&&G.phase==='manoeuvre')fleche(G.dernier[0],G.dernier[1],'#ffffffb3','6 6');
   for(let t=0;t<NT;t++){
-    const[x,y]=ANC[t],o=G.own[t],on=c.has(t)||t===G.sel||t===G.cible;
+    const[x,y]=ANC[t],o=G.own[t],on=c.has(t)||t===G.sel||t===G.cible,rouge=cib.has(t)&&t!==G.cible;
     const g=el('g',{'data-t':t});
-    g.append(el('circle',{cx:x,cy:y,r:18,fill:PCOL[o],stroke:t===G.cible?'#ffd23f':on?'#fff':'#0006','stroke-width':on?4:2}));
-    const tx=el('text',{x,y:y+7,'text-anchor':'middle','font-family':'Baloo 2,sans-serif','font-weight':800,'font-size':G.arm[t]>99?15:20,fill:'#fff','pointer-events':'none'});tx.textContent=G.arm[t];
+    g.append(el('circle',{cx:x,cy:y,r:18,fill:PCOL[o],stroke:t===G.cible?'#ffd23f':rouge?'#ff3b3b':on?'#fff':'#0006','stroke-width':on?4:2}));
+    if(A[t]!==G.arm[t])g.append(el('circle',{cx:x,cy:y,r:23,fill:'none',stroke:'#ffd23f','stroke-width':2.5,'stroke-dasharray':'4 3'}));
+    const tx=el('text',{x,y:y+7,'text-anchor':'middle','font-family':'Baloo 2,sans-serif','font-weight':800,'font-size':A[t]>99?15:20,fill:'#fff','pointer-events':'none'});tx.textContent=A[t];
     g.append(tx);badges.append(g);
   }
 }
 const nomT=t=>TER[t].nom;
+/* faces de dés à points */
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const points=v=>[...Array(9).keys()].map(i=>`<i${PIPS[v].includes(i)?' class="o"':''}></i>`).join('');
+const face=(v,cls)=>`<span class="ar-f ${cls}" data-v="${v}">${points(v)}</span>`;
+/* dés perdants : chaque paire comparée, le plus fort gagne, la défense gagne les égalités */
+function facesDes(D){
+  const m=Math.min(D.ra.length,D.rd.length);
+  const fa=D.ra.map((v,k)=>face(v,'a'+(k>=m?' x':D.ra[k]>D.rd[k]?'':' perd'))).join('');
+  const fd=D.rd.map((v,k)=>face(v,'d'+(k<m&&D.ra[k]>D.rd[k]?' perd':''))).join('');
+  return[fa,fd];
+}
+function bilanDes(D){
+  if(G.own[D.b]===D.pa0&&G.over<0&&G.phase==='deplacer')return nomT(D.b)+' est conquis !';
+  const t=[];if(D.pa)t.push(nomT(D.a)+' −'+D.pa);if(D.pd)t.push(nomT(D.b)+' −'+D.pd);
+  return t.join(' · ');
+}
+let vuDes=null,tDes=0;
+/* grand panneau des dés, posé sur la carte à côté du combat ; un nouveau jet fait rouler les dés */
+function panneauDes(){
+  const ov=$('ar-des'),D=G&&G.des;
+  if(!D||G.arret||!(G.phase==='deplacer'||G.sel===D.a&&G.cible===D.b)){ov.hidden=true;return;}
+  const[fa,fd]=facesDes(D),ca=D.pa0!=null?PCOL[D.pa0]:'#e63946',cd=D.pd0!=null?PCOL[D.pd0]:'#fff';
+  ov.innerHTML=`<span class="ar-qui"><span style="background:${ca}"></span>${nomT(D.a)}</span><span class="ar-ln">${fa}</span>`+
+    `<span class="ar-qui"><span style="background:${cd}"></span>${nomT(D.b)}</span><span class="ar-ln">${fd}</span><span class="ar-bil">${bilanDes(D)}</span>`;
+  const[xa,ya]=ANC[D.a],[xb,yb]=ANC[D.b],mx=(xa+xb)/2,haut1=(ya+yb)/2>VH*.5;
+  ov.style.left=Math.max(16,Math.min(84,mx/VW*100))+'%';
+  ov.style.top=(haut1?Math.min(ya,yb):Math.max(ya,yb))/VH*100+'%';
+  ov.style.transform=haut1?'translate(-50%,calc(-100% - 30px))':'translate(-50%,30px)';
+  ov.hidden=false;
+  if(D===vuDes)return;
+  vuDes=D;ov.classList.remove('vieux');clearTimeout(tDes);
+  tDes=setTimeout(()=>ov.classList.add('vieux'),2600);
+  /* roulement : quelques faces au hasard, puis la vraie */
+  const fs=[...ov.querySelectorAll('.ar-f')];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!fs.length)return;
+  fs.forEach(f=>{f.classList.add('roule');f.innerHTML=points(1+rnd(6));});
+  let n=0;const tic=setInterval(()=>{
+    if(++n<4){fs.forEach(f=>{f.innerHTML=points(1+rnd(6));});return;}
+    clearInterval(tic);fs.forEach(f=>{f.classList.remove('roule');f.classList.add('pose');f.innerHTML=points(+f.dataset.v);});
+  },60);
+}
+let confStop=false; // « Finir la partie ? » affiché
 function rendu(){
   dessin();
-  const st=$('ar-status'),act=$('ar-act'),s=salle();
+  const st=$('ar-status'),act=$('ar-act'),s=salle(),cf=$('ar-conf');
   act.innerHTML='';
+  $('ar-stop').disabled=!G||G.over>=0||(mode()==='net'&&!(s&&s.pret));
+  if(!G||G.over>=0)confStop=false;
+  cf.hidden=!confStop;
+  if(confStop)cf.innerHTML=`<p>Finir la partie maintenant${mode()==='net'?' (pour tout le monde)':''} ? Le joueur qui tient le plus de territoires, puis d’armées, gagne.</p><button class="btn" data-s="oui">Oui, finir</button><button class="btn alt" data-s="non">Non, on garde la partie</button>`;
   if(!G){
     st.textContent=mode()==='net'?(s?'En attente des autres joueurs…':'Créez une partie ou rejoignez-en une avec son code.'):'Choisissez une carte et vos réglages, puis Nouvelle partie.';
-    $('ar-score').innerHTML='';$('ar-dice').innerHTML='';$('ar-reg').textContent='';return;
+    $('ar-score').innerHTML='';$('ar-dice').innerHTML='';$('ar-reg').textContent='';panneauDes();return;
   }
   const J=G.joueurs[G.cur],nom=J.nom,dir=aMoi(),qui=mode()==='duo'?nom+' : ':'';
-  const B=(id,t,alt,dis)=>`<button class="btn${alt?' alt':''}" data-a="${id}"${dis?' disabled':''}>${t}</button>`;
+  const B=(id,t,alt,dis,cls)=>`<button class="btn${alt?' alt':''}${cls?' '+cls:''}" data-a="${id}"${dis?' disabled':''}>${t}</button>`;
   const ech=()=>brelan(J.cartes)?B('tr','Échanger 3 cartes (+'+valeurEchange(G.echanges)+')',J.cartes.length<5):'';
-  if(G.over>=0){const n=G.joueurs[G.over].nom;st.textContent=n==='Vous'?'Vous gagnez la partie !':n+' gagne la partie !';}
+  const reglage=(min,max)=>`<span class="ar-mvn">${B('m-','−',1,G.nb<=min)}<b>${G.nb}</b>${B('m+','+',1,G.nb>=max)}</span>`+(G.nb<max?B('mtout','Tout ('+max+')',1):'');
+  if(G.over>=0){
+    const n=G.joueurs[G.over].nom;
+    if(G.arret){
+      st.textContent=G.egal?'Partie finie : égalité entre '+G.arret.slice(0,2).map(p=>G.joueurs[p].nom).join(' et ')+'.':
+        'Partie finie : '+(n==='Vous'?'vous gagnez la partie !':n+' gagne la partie !');
+      act.innerHTML='<ol class="ar-fin">'+G.arret.map(p=>`<li><b style="color:${PCOL[p]}">${G.joueurs[p].nom}</b> : ${terr(p)} territoires, ${armees(p)} armées</li>`).join('')+'</ol>';
+    }else st.textContent=n==='Vous'?'Vous gagnez la partie !':n+' gagne la partie !';
+  }
   else if(!dir)st.textContent=(estIA()?nom+' joue…':'Au tour de '+nom+'…');
   else if(G.phase==='renfort'){
     st.textContent=qui+(G.pool?`placez ${G.pool} renfort${G.pool>1?'s':''} sur vos territoires.`:'échangez vos cartes.');
     act.innerHTML=ech()+(G.pool?B('auto','Répartir le reste',1):'');
   }else if(G.phase==='attaque'){
     if(G.sel>=0&&G.cible>=0&&G.arm[G.sel]>1&&G.own[G.cible]!==G.cur){
-      st.textContent=`${nomT(G.sel)} (${G.arm[G.sel]}) attaque ${nomT(G.cible)} (${G.arm[G.cible]}). Touchez la cible ou Attaquer.`;
-      act.innerHTML=B('at1','Attaquer')+B('atx','Jusqu’au bout')+B('ann','Annuler',1)+B('fa','Fin des attaques',1);
-    }else if(G.sel>=0&&G.arm[G.sel]>1){st.textContent=`Depuis ${nomT(G.sel)} (${G.arm[G.sel]}) : touchez le voisin à attaquer.`;act.innerHTML=B('ann','Annuler',1)+B('fa','Fin des attaques',1);}
+      st.textContent=`${nomT(G.sel)} (${G.arm[G.sel]}) attaque ${nomT(G.cible)} (${G.arm[G.cible]}) : lancez les dés (ou touchez encore la cible).`;
+      const mx=Math.min(3,G.arm[G.sel]-1),nv=Math.min(ndA,mx);
+      if(mx>1)act.innerHTML=`<span class="ar-mvn ar-nd" title="Moins de dés : moins d’armées obligées d’entrer dans le territoire conquis">Dés :${[1,2,3].filter(k=>k<=mx).map(k=>`<button class="btn${k===nv?'':' alt'}" data-a="nd${k}" aria-pressed="${k===nv}">${k}</button>`).join('')}</span>`;
+      act.innerHTML+=B('at1','🎲 Lancer '+(nv>1?nv+' dés':'1 dé'),0,0,'ar-roll')+B('atx','Jusqu’au bout',1)+B('ann','Annuler',1)+B('fa','Fin des attaques',1);
+    }else if(G.sel>=0&&G.arm[G.sel]>1){
+      const k=attaquables().length;
+      st.textContent=`Depuis ${nomT(G.sel)} (${G.arm[G.sel]}) : ${k} territoire${k>1?'s':''} attaquable${k>1?'s':''}, en rouge. Touchez celui à attaquer.`;
+      act.innerHTML=B('ann','Annuler',1)+B('fa','Fin des attaques',1);
+    }
     else{st.textContent=qui+'touchez le territoire qui attaque (2 armées ou plus), ou directement un voisin ennemi.';act.innerHTML=B('fa','Fin des attaques',1);}
     if(J.cartes.length>=5&&brelan(J.cartes))act.innerHTML=B('tr','Échanger 3 cartes (+'+valeurEchange(G.echanges)+')')+act.innerHTML;
   }else if(G.phase==='deplacer'){
-    const{min,max,b}=G.dep;
-    st.textContent=`${nomT(b)} est conquis ! Combien d’armées y entrent ?`;
-    act.innerHTML=min===max?B('mv','Avancer '+min):`<input type="range" id="ar-n-mv" min="${min}" max="${max}" value="${max}" aria-label="Armées qui avancent"><b id="ar-n-v">${max}</b>`+B('mv','Avancer');
+    const{min,max,a,b}=G.dep;
+    if(min===max){st.textContent=`${nomT(b)} est conquis ! ${min} armée${min>1?'s y entrent':' y entre'} : touchez ${nomT(b)} ou Avancer.`;act.innerHTML=B('mv','Avancer '+min);}
+    else{
+      st.textContent=`${nomT(b)} est conquis ! Touchez ${nomT(b)} pour y faire entrer une armée de plus, ${nomT(a)} pour en reprendre une (${min} au moins).`;
+      act.innerHTML=reglage(min,max)+B('mv','Avancer '+G.nb);
+    }
   }else if(G.phase==='manoeuvre'){
     const fait=G.nmv?` <span class="ar-nb">${G.nmv} regroupement${G.nmv>1?'s':''} fait${G.nmv>1?'s':''}</span>`:'';
     if(G.sel>=0&&G.cible>=0){
       const max=G.arm[G.sel]-1;
-      st.textContent=`Regroupement de ${nomT(G.sel)} vers ${nomT(G.cible)} : combien d’armées ?`;
-      act.innerHTML=`<input type="range" id="ar-n-mv" min="1" max="${max}" value="${max}" aria-label="Armées déplacées"><b id="ar-n-v">${max}</b>`+B('fo','Déplacer')+B('ann','Annuler',1);
+      st.textContent=`De ${nomT(G.sel)} vers ${nomT(G.cible)} : touchez ${nomT(G.cible)} pour ajouter une armée, ${nomT(G.sel)} pour en retirer.`;
+      act.innerHTML=reglage(1,max)+B('fo','Déplacer '+G.nb)+B('ann','Annuler',1);
     }else{
       st.textContent=G.sel>=0?`Depuis ${nomT(G.sel)} (${G.arm[G.sel]}) : touchez un de vos territoires reliés.`:qui+'regroupez vos armées (autant de fois que vous voulez) : touchez un territoire de départ, ou finissez le tour.';
       act.innerHTML=(G.sel>=0?B('ann','Annuler',1):'')+B('ft','Fin du tour')+fait;
@@ -589,12 +704,13 @@ function rendu(){
   }
   if(aide&&dir&&G.over<0)st.textContent=aide;
   aide='';
-  /* dés */
+  /* dés : rappel dans le panneau, et grand panneau sur la carte */
   const D=G.des;
-  $('ar-dice').innerHTML=D?D.ra.map((v,k)=>`<i class="ar-die a${k>=D.rd.length?' x':''}">${v}</i>`).join('')+'<span>contre</span>'+D.rd.map(v=>`<i class="ar-die d">${v}</i>`).join('')+`<span>${D.pa?'−'+D.pa+' attaque':''}${D.pa&&D.pd?', ':''}${D.pd?'−'+D.pd+' défense':''}</span>`:'';
+  if(D&&!G.arret){const[fa,fd]=facesDes(D);$('ar-dice').innerHTML=fa+'<span>contre</span>'+fd+`<span>${D.pa?'−'+D.pa+' attaque':''}${D.pa&&D.pd?', ':''}${D.pd?'−'+D.pd+' défense':''}</span>`;}
+  else $('ar-dice').innerHTML='';
+  panneauDes();
   /* joueurs */
   $('ar-score').innerHTML=G.joueurs.map((j,p)=>`<div class="pz-pl ar-pl${p===G.cur&&G.over<0?' on':''}${j.out?' out':''}"><span class="pz-dot" style="background:${PCOL[p]}"></span><span>${j.nom}<br><small>${terr(p)} territoires · ${armees(p)} armées${!j.out&&p===G.cur&&G.phase==='renfort'?' · +'+renforts(p)+' par tour':''}</small></span><span class="ar-cards" title="Cartes">${(p===moi()||mode()!=='net')&&!j.ia?j.cartes.map(c=>`<i class="ar-card">${CARTES[c]}</i>`).join(''):j.cartes.map(()=>'<i class="ar-card">?</i>').join('')}</span><b>${j.out?'':terr(p)}</b></div>`).join('');
-  const r=$('ar-n-mv');if(r)r.oninput=()=>{$('ar-n-v').textContent=r.value;};
   $('ar-reg').innerHTML='Bonus par région tenue en entier : '+REG.map((r,ri)=>{
     const ts=TER.map((t,i)=>i).filter(i=>TER[i].reg===ri),o=G.own[ts[0]],tenu=ts.every(i=>G.own[i]===o);
     return`<span><i style="background:${r.col}"></i>${r.nom} +${r.bonus}${tenu?' ('+G.joueurs[o].nom+')':''}</span>`;}).join(' · ')+'. Échanges de cartes : 4, 6, 8, 10, 12, 15 puis +5.'+(G.but<NT?' Victoire à '+G.but+' territoires.':'');
@@ -636,17 +752,30 @@ function auTerritoire(t){
     }
     rendu();return;
   }
+  /* après une conquête : chaque toucher fait passer une armée d'un côté ou de l'autre */
+  if(G.phase==='deplacer'){
+    const{a,b,min,max}=G.dep;
+    if(t===b&&min===max){jouer({t:'mv',n:min});return;}
+    if(t===b){if(G.nb<max)G.nb++;else aide='Il doit rester au moins une armée dans '+nomT(a)+'.';}
+    else if(t===a){if(G.nb>min)G.nb--;else aide='Au moins '+min+' armée'+(min>1?'s doivent':' doit')+' entrer dans '+nomT(b)+'.';}
+    else aide='Touchez '+nomT(b)+' pour y faire entrer une armée, '+nomT(a)+' pour en reprendre une, puis Avancer.';
+    rendu();return;
+  }
+  /* regroupement : départ, puis arrivée ; toucher l'arrivée ajoute une armée, le départ en retire une */
   if(G.phase==='manoeuvre'){
     if(!mien){aide='Regroupement : touchez un de vos territoires.';rendu();return;}
     if(G.sel<0){if(G.arm[t]>1)G.sel=t;else aide=nomT(t)+' n’a qu’une armée : choisissez un territoire qui en a au moins 2.';}
-    else if(t===G.sel){G.sel=-1;G.cible=-1;}
-    else if(relies(G.sel,t))G.cible=t;
+    else if(t===G.sel){if(G.cible<0)G.sel=-1;else if(G.nb>1)G.nb--;else G.cible=-1;}
+    else if(t===G.cible){if(G.nb<G.arm[G.sel]-1)G.nb++;else aide='Il doit rester au moins une armée dans '+nomT(G.sel)+'.';}
+    else if(relies(G.sel,t)){G.cible=t;G.nb=1;}
     else if(G.arm[t]>1){G.sel=t;G.cible=-1;}
     else aide=nomT(t)+' n’est pas relié à '+nomT(G.sel)+' par vos territoires.';
     rendu();
   }
 }
-function attaque(){return{t:'at',a:G.sel,b:G.cible,ra:[de(),de(),de()],rd:[de(),de()]};}
+let ndA=3; // dés d'attaque choisis (moins de dés = moins d'armées obligées d'avancer)
+function attaque(){return{t:'at',a:G.sel,b:G.cible,n:ndA,ra:[de(),de(),de()],rd:[de(),de()]};}
+const maxNb=()=>G.phase==='deplacer'?G.dep.max:G.arm[G.sel]-1,minNb=()=>G.phase==='deplacer'?G.dep.min:1;
 $('ar-act').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!G||!aMoi())return;
   const a=b.dataset.a;
@@ -657,18 +786,34 @@ $('ar-act').addEventListener('click',e=>{
     const l=new Map();for(let k=0;k<G.pool;k++){const t=front[rnd(front.length)];l.set(t,(l.get(t)||0)+1);}
     jouer({t:'pl',l:[...l]});
   }
+  else if(/^nd[123]$/.test(a)){ndA=+a[2];rendu();}
   else if(a==='at1')jouer(attaque());
   else if(a==='atx'){
     /* on relance tant que l'attaquant a plus d'une armée et que le territoire résiste */
     const my=++gen,b0=G.cible;
-    const tour=()=>{if(my!==gen||!G||G.phase!=='attaque'||G.own[b0]===G.cur||G.arm[G.sel]<2||G.cible!==b0)return;jouer(attaque());setTimeout(tour,260);};
+    const tour=()=>{if(my!==gen||!G||G.phase!=='attaque'||G.own[b0]===G.cur||G.arm[G.sel]<2||G.cible!==b0)return;jouer(attaque());setTimeout(tour,320);};
     tour();
   }
   else if(a==='ann'){G.sel=-1;G.cible=-1;rendu();}
   else if(a==='fa')jouer({t:'fa'});
-  else if(a==='mv'){const r=$('ar-n-mv');jouer({t:'mv',n:r?+r.value:G.dep.min});}
-  else if(a==='fo'){const r=$('ar-n-mv');jouer({t:'fo',a:G.sel,b:G.cible,n:+r.value});}
+  else if(a==='m+'){G.nb=Math.min(maxNb(),G.nb+1);rendu();}
+  else if(a==='m-'){G.nb=Math.max(minNb(),G.nb-1);rendu();}
+  else if(a==='mtout'){G.nb=maxNb();rendu();}
+  else if(a==='mv')jouer({t:'mv',n:G.nb!=null?G.nb:G.dep.min});
+  else if(a==='fo')jouer({t:'fo',a:G.sel,b:G.cible,n:G.nb});
   else if(a==='ft')jouer({t:'ft',c:carteTiree()});
+});
+/* finir la partie : demandé à n'importe quel moment, par n'importe quel joueur, après confirmation */
+$('ar-stop').onclick=()=>{if(!G||G.over>=0)return;confStop=true;rendu();$('ar-conf').scrollIntoView({block:'nearest',behavior:'smooth'});};
+$('ar-conf').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  confStop=false;
+  if(b.dataset.s==='oui'&&G&&G.over<0){
+    gen++;
+    if(!appliquer({t:'stop'}))return rendu();
+    const s=salle();if(s)s.envoyer({t:'stop'});
+  }
+  rendu();
 });
 /* le toucher vise l'élément touché (territoire ou compteur) : pas de calcul de position, juste même zoomé */
 svg.addEventListener('click',e=>{
