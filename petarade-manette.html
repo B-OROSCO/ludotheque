@@ -116,7 +116,7 @@ if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
 $('e-nom').value=Salon.store.get('nom')||'';
 $('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
 const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
-const PAGES={codenames:'manette.html',pimentstv:'manette-piments.html',scrabble:'manette-croisemots.html',escrime:'estoc-manette.html',empilo:'empilo-manette.html',petarade:'petarade-manette.html',cliches:'cliches-manette.html'};
+const PAGES={codenames:'manette.html',pimentstv:'manette-piments.html',scrabble:'manette-croisemots.html',escrime:'estoc-manette.html',empilo:'empilo-manette.html',petarade:'petarade-manette.html',cliches:'cliches-manette.html',bouchetrou:'bouchetrou-manette.html'};
 $('e-ok').onclick=async()=>{
   if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
   $('e-err').textContent='Connexion…';

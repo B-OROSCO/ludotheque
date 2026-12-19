@@ -175,13 +175,16 @@ function panneau(el,o){
   let salle=null,erreur='',srv=null;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   el.classList.add('n-pan');
+  /* QR code du lien (salon.js), à scanner avec l'appareil photo des autres téléphones */
+  const codeQR=u=>{try{return window.Salon&&Salon.qr?`<div class="n-qr">${Salon.qr(u)}<span>Ou scannez ce code avec l’appareil photo d’un autre téléphone.</span></div>`:'';}catch(e){return '';}};
   async function dessiner(){
     if(salle){
       const s=salle,attente=!s.pret;
       const ls=Array.from({length:s.places},(_,i)=>`<li class="${s.joueurs[i]?'':'vide'}${i===s.place?' moi':''}">${s.joueurs[i]?esc(s.nom(i))+(i===s.place?' (vous)':''):'en attente…'}</li>`).join('');
       const html=`<div class="n-tete"><span>Partie</span><b class="n-code">${s.code}</b>${s.ok?'':`<em class="n-err">${esc(s.msg)}</em>`}${s.pret?`<em class="n-lia${s.direct?' on':''}">${s.direct?'Liaison directe':'Via le serveur'}</em>`:''}</div>
         ${attente?`<p class="n-txt">Donnez ce code, ou envoyez le lien, à ${s.places>2?'vos adversaires':'votre adversaire'} :</p>
-        <div class="n-lien"><input readonly value="${esc(lien(o.vue,s.code))}" aria-label="Lien de la partie"><button class="btn alt" data-a="copier">${navigator.share?'Partager':'Copier'}</button></div>`:''}
+        <div class="n-lien"><input readonly value="${esc(lien(o.vue,s.code))}" aria-label="Lien de la partie"><button class="btn alt" data-a="copier">${navigator.share?'Partager':'Copier'}</button></div>
+        ${codeQR(lien(o.vue,s.code))}`:''}
         <ol class="n-joueurs">${ls}</ol>
         <button class="btn alt" data-a="quitter">Quitter la partie</button>`;
       if(html!==el.dataset.h){el.innerHTML=html;el.dataset.h=html;}

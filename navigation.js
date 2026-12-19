@@ -31,7 +31,7 @@
     risk:{alias:'Archipels',kw:'risk conquête territoires armées dés stratégie carte îles continents monde europe médiéval galaxie espace fantasy légende contre l’ordinateur à plusieurs à distance'},
     sudoku:{kw:'logique chiffres grille casse-tête réflexion solo notes'},
     '421':{kw:'quatre cent vingt et un 421 dés bistrot café jetons charge décharge nénette zanzi contre l’ordinateur à plusieurs'},
-    blancmanger:{alias:'Bouche-Trou',kw:'phrases à trous cartes humour rire juge ados soirée ambiance blanc manger coco questions réponses téléphone à distance'},
+    blancmanger:{alias:'Bouche-Trou',kw:'phrases à trous cartes humour rire juge ados soirée ambiance blanc manger coco questions réponses téléphone à distance télé tv'},
     cliches:{kw:'photos images vote meilleure pire question ambiance à plusieurs soirée téléphone à distance'},
     chouette:{kw:'cul de chouette dés kaamelott velute sirop grelottine civet cris ambiance à plusieurs contre l’ordinateur'},
     yams:{kw:'dés hasard combinaisons feuille de score yahtzee contre l’ordinateur'},

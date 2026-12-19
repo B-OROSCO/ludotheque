@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d1426">
+<title>Bouche-Trou · à la télé</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Bouche-Trou sur la télé : la question et les phrases complétées en grand pour tout le salon.
+   Chaque joueur a sa main de cartes Réponse sur son téléphone (bouchetrou-manette.html) ; le juge y choisit la gagnante.
+   Tailles en vh, marge de 4 % pour les bords rognés des télés. */
+:root{--fond:#1d1426;--fond2:#2b1d3a;--ink:#f6f1ff;--mut:#c9bcd9;--or:#ffd23f;--vert:#2a9d4b;--rouge:#d64545;--carte:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--ink);font:700 2.4vh/1.3 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+.ecran{position:fixed;inset:0;padding:4vh 4vw;display:flex;flex-direction:column;gap:2vh}
+button{font:800 2.6vh/1.1 Nunito,sans-serif;border:0;border-radius:1.4vh;padding:1.6vh 2.6vh;background:#3d2a52;color:var(--ink);cursor:pointer;outline:none;transition:transform .12s,box-shadow .12s}
+button.pri{background:var(--or);color:#2b1d3a}
+button:focus,button:focus-visible{box-shadow:0 0 0 .6vh var(--fond),0 0 0 1.2vh #fff;transform:scale(1.05)}
+button:disabled{opacity:.4;cursor:default}
+.mut{color:var(--mut)}
+.err{color:#ffb3a7;min-height:3vh}
+.actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
+/* accueil */
+#accueil,#saisie{align-items:center;justify-content:center;text-align:center}
+#accueil h1{font-size:10vh}
+#accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;margin-top:1vh}
+.aide{max-width:120vh;color:var(--mut);font-size:2.2vh;margin:1vh auto 0}
+.cases{display:flex;gap:1.6vh;justify-content:center;margin:2vh 0}
+.cases span{width:9vh;height:11vh;border-radius:1.4vh;background:#3a2850;display:grid;place-items:center;font:800 7vh/1 "Baloo 2",sans-serif;box-shadow:inset 0 0 0 .4vh #ffffff22}
+.cases span.ici{box-shadow:inset 0 0 0 .5vh var(--or)}
+.clavier{display:grid;grid-template-columns:repeat(8,8.4vh);gap:1.2vh;justify-content:center}
+.clavier button{padding:0;height:7.4vh;font-size:3.6vh}
+/* en-tête */
+.haut{display:flex;align-items:center;gap:2vh}
+.haut h1{font-size:4.4vh}
+.haut .code{margin-left:auto;font-size:2.2vh;color:var(--mut)}
+.haut .code b{font:800 4.2vh/1 "Baloo 2",sans-serif;letter-spacing:.4vh;color:var(--ink);margin-left:1vh}
+.etat{font-size:2vh;color:#ffb3a7}
+/* salon */
+.salon{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5vh;min-height:0}
+.rejoindre{display:flex;flex-direction:column;align-items:center;gap:1.6vh;text-align:center;width:50vh}
+.rejoindre .qr{width:42vh;height:42vh;border-radius:1.6vh}
+.rejoindre .url{font-size:2vh;color:var(--mut);word-break:break-all}
+.rejoindre .gros{font:800 10vh/1 "Baloo 2",sans-serif;letter-spacing:1.4vh}
+.droite{display:flex;flex-direction:column;gap:2.6vh;min-height:0}
+.joueurs{border-radius:2vh;padding:2.4vh;background:#ffffff0d}
+.joueurs h2{font-size:4vh;margin-bottom:1.4vh}
+.joueurs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.2vh}
+.joueurs li{font-size:2.8vh;padding:.8vh 2vh;border-radius:99px;background:#ffffff1a}
+.joueurs li.ok{background:#2a9d4b55}.joueurs li.ok::after{content:" ✓"}
+.joueurs li.regarde{opacity:.5}
+.joueurs li small{color:var(--mut);font-size:2vh}
+.bas{display:flex;gap:2vh;align-items:center;flex-wrap:wrap;margin-top:auto}
+.bas .msg{font-size:2.6vh;margin-right:auto}
+.vitrine{display:flex;gap:2vh;margin:3vh 0;align-items:center}
+.vitrine .vq{width:34vh;min-height:20vh;border-radius:1.6vh;background:var(--fond2);box-shadow:0 0 0 .3vh #ffffff22,0 1vh 2vh #0007;padding:2vh;text-align:left;font:800 3vh/1.2 "Baloo 2",sans-serif;transform:rotate(-5deg)}
+.vitrine .vq i{color:var(--or);font-style:normal}
+.vitrine .vr{width:20vh;min-height:20vh;border-radius:1.6vh;background:var(--carte);color:#1f1a24;padding:2vh;text-align:left;font:800 2.6vh/1.2 Nunito,sans-serif;box-shadow:0 1vh 2vh #0007}
+.vitrine .vr:nth-child(2){transform:rotate(4deg)}.vitrine .vr:nth-child(3){transform:rotate(11deg) translateY(1vh)}
+/* partie */
+.partie{flex:1;display:grid;grid-template-columns:1fr 36vh;gap:3vh;min-height:0}
+.centre{display:flex;flex-direction:column;gap:2vh;min-height:0}
+.lab{font-size:2.4vh;color:var(--mut)}
+.lab b{color:var(--or)}
+.qc{background:var(--fond2);border-radius:2vh;padding:3vh 3.4vh 4.6vh;font:800 6vh/1.18 "Baloo 2",sans-serif;position:relative;box-shadow:0 0 0 .3vh #ffffff1a,0 1.4vh 3vh #0008}
+.qc::after{content:"Bouche-Trou";position:absolute;right:2.4vh;bottom:1.4vh;font:700 1.8vh Nunito,sans-serif;color:var(--or)}
+.bo-trou,.bo-mot{color:var(--or)}
+.attente{display:flex;flex-direction:column;align-items:center;gap:2.4vh;text-align:center;margin-top:1vh}
+.attente .gros{font:800 4.6vh/1.1 "Baloo 2",sans-serif}
+.attente ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.4vh;justify-content:center;max-width:120vh}
+.attente li{font-size:3vh;padding:1vh 2.4vh;border-radius:99px;background:#ffffff14}
+.attente li.ok{background:#2a9d4b88}.attente li.ok::after{content:" ✓"}
+.props{flex:1;min-height:0;display:grid;gap:1.4vh;align-content:start;grid-template-columns:repeat(var(--c,1),1fr)}
+.prop{background:var(--carte);color:#1f1a24;border-radius:1.6vh;padding:1.6vh 2.2vh;font:800 var(--t,3.4vh)/1.22 Nunito,sans-serif;position:relative;display:flex;gap:1.6vh;align-items:flex-start}
+.prop .no{flex:none;width:4.6vh;height:4.6vh;border-radius:50%;background:var(--fond2);color:var(--or);font:800 2.8vh/4.6vh "Baloo 2",sans-serif;text-align:center}
+.prop .bo-mot{color:#9a5b00}
+.prop small{display:block;font-size:2.2vh;color:#7a6a58;margin-top:.4vh}
+.prop.gagne{box-shadow:0 0 0 .8vh var(--vert)}
+.prop.gagne small{color:#1d6b35}
+.cote{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.cote h3{font-size:2.6vh}
+.scores{list-style:none;margin:0;padding:0;display:grid;gap:.6vh}
+.scores li{display:flex;align-items:center;gap:1vh;padding:.7vh 1.4vh;border-radius:1.2vh;background:#ffffff0d;font-size:2.3vh}
+.scores li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scores li b{font:800 2.8vh/1 "Baloo 2",sans-serif}
+.scores li.juge{box-shadow:inset 0 0 0 .3vh var(--or)}
+.scores li.juge span::after{content:" · juge";color:var(--or);font-size:1.8vh}
+.scores li.ok{box-shadow:inset .5vh 0 0 #9be29f}
+.mini{display:flex;gap:1.4vh;align-items:center;font-size:1.8vh;color:var(--mut);margin-top:auto}
+.mini .qr{width:13vh;height:13vh;border-radius:.8vh;flex:none}
+.mini b{display:block;font:800 3.6vh/1 "Baloo 2",sans-serif;color:var(--ink);letter-spacing:.3vh}
+.outils{display:flex;gap:1.2vh;flex-wrap:wrap}
+.outils button{font-size:2vh;padding:1.1vh 1.6vh}
+.titre{font:800 5vh/1.1 "Baloo 2",sans-serif;color:var(--or)}
+.reglages{display:flex;gap:1.6vh;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<section class="ecran" id="accueil">
+  <h1>Bouche-Trou<small>des phrases à trous, la réponse la plus drôle de sa main, et un juge qui choisit</small></h1>
+  <div class="vitrine"><div class="vq">Le pire costume d’Halloween : <i>______</i>.</div><div class="vr">Un hérisson en colère</div><div class="vr">Une crêpe ratée</div></div>
+  <div class="actions">
+    <button class="pri" id="b-nouvelle" autofocus>Nouvelle partie</button>
+    <button id="b-reprendre" hidden></button>
+    <button id="b-afficher">Afficher une partie en cours</button>
+    <button id="b-autres">Les autres jeux à la télé</button>
+  </div>
+  <p class="err" id="err-accueil" role="alert"></p>
+  <p class="aide">Chacun rejoint avec son téléphone, où il voit ses 7 cartes Réponse. À chaque manche, la télé affiche une question à trous : les joueurs la complètent en secret, puis le juge de la manche choisit sa phrase préférée sur son téléphone, sans savoir qui l’a écrite. De 3 à 10 joueurs, dès 14 ans.</p>
+</section>
+<section class="ecran" id="saisie" hidden>
+  <h1 style="font-size:6vh">Code de la partie</h1>
+  <p class="mut">Le code de 4 lettres est affiché en haut de l’écran des téléphones.</p>
+  <div class="cases" id="cases"></div>
+  <div class="clavier" id="clavier"></div>
+  <div class="actions" style="margin-top:2vh"><button id="b-efface">Effacer</button><button class="pri" id="b-valide">Afficher la partie</button><button id="b-retour">Retour</button></div>
+  <p class="err" id="err-saisie" role="alert"></p>
+</section>
+<section class="ecran" id="salle" hidden>
+  <div class="haut"><h1>Bouche-Trou</h1><span class="etat" id="etat"></span><div class="code" id="code-haut"></div></div>
+  <div class="salon" id="vue-salon"></div>
+  <div class="partie" id="vue-partie" hidden></div>
+</section>
+<script src="bouchetrou-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const B=window.BoucheTrouRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='bouchetrou',PAGE_MANETTE='bouchetrou-manette.html',ICI='bouchetrou-tv.html';
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ';
+let lien=null,S=null,prevu=false,qrSalon='',urlSalon='';
+const R=Object.assign({cible:7,sur:true},Salon.store.get('bouchetrou-reglages')||{});
+Salon.telecommande();
+function montrer(id){for(const s of ['accueil','saisie','salle'])$(s).hidden=s!==id;const f=$(id).querySelector('[autofocus],button.pri,button');if(f&&id!=='salle')f.focus();}
+/* ---------- accueil ---------- */
+const derniere=Salon.store.get('tv-bouchetrou-salle');
+if(derniere&&derniere.code){$('b-reprendre').hidden=false;$('b-reprendre').textContent='Reprendre la partie '+derniere.code;}
+$('b-nouvelle').onclick=async()=>{
+  $('err-accueil').textContent='Création de la partie…';
+  try{entrer(await Salon.creer(JEU,'Télé'));}
+  catch(e){$('err-accueil').textContent=e.reseau?'Pas de serveur de parties : ouvrez le site publié, ou lancez serveur-local.py sur un ordinateur du réseau.':e.message;}
+};
+$('b-reprendre').onclick=()=>ouvrir(derniere.code,'err-accueil');
+$('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
+$('b-autres').onclick=()=>{location.href='tv.html';};
+/* ---------- saisie du code ---------- */
+let saisie='';
+$('clavier').innerHTML=[...LETTRES].map(l=>`<button data-l="${l}">${l}</button>`).join('');
+function majSaisie(){$('cases').innerHTML=[0,1,2,3].map(i=>`<span class="${i===saisie.length?'ici':''}">${saisie[i]||''}</span>`).join('');$('err-saisie').textContent='';}
+$('clavier').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||saisie.length>=4)return;saisie+=b.dataset.l;majSaisie();if(saisie.length===4)$('b-valide').focus();};
+$('b-efface').onclick=()=>{saisie=saisie.slice(0,-1);majSaisie();};
+$('b-retour').onclick=()=>montrer('accueil');
+$('b-valide').onclick=()=>ouvrir(saisie,'err-saisie');
+document.addEventListener('keydown',e=>{
+  if($('saisie').hidden)return;
+  const l=e.key.toUpperCase();
+  if(/^[A-Z]$/.test(l)&&LETTRES.includes(l)&&saisie.length<4){saisie+=l;majSaisie();e.preventDefault();if(saisie.length===4)$('b-valide').focus();}
+  else if(e.key==='Backspace'){saisie=saisie.slice(0,-1);majSaisie();e.preventDefault();}
+});
+majSaisie();
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html',cliches:'cliches-tv.html',bouchetrou:'bouchetrou-tv.html'};
+async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
+async function ouvrir(code,err){
+  $(err).textContent='Recherche de la partie…';
+  const pg=await pageTele(code);
+  if(pg&&pg!==ICI){location.href=pg+'#'+String(code).toUpperCase();return;}
+  try{entrer(await Salon.rejoindre(code,'Télé',JEU));}catch(e){$(err).textContent=e.message;}
+}
+/* ---------- la salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=B.salonVide();
+  Salon.store.set('tv-bouchetrou-salle',{code:info.code});
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){B.appliquer(S,d,p);if(p===info.place&&d.t==='ecran')annonce=true;plus();},
+    etat(ok,msg){
+      $('etat').textContent=msg;
+      if(ok&&!annonce&&info.place>=0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)setTimeout(()=>envoyer({t:'ecran'}),0);}
+      plus();
+    }
+  });
+  montrer('salle');Salon.eveil(true);
+  urlSalon=Salon.adresse(PAGE_MANETTE,info.code);qrSalon=Salon.qr(urlSalon);
+  $('code-haut').innerHTML=`Partie<b>${info.code}</b>`;
+  plus();
+  setTimeout(()=>{const b=document.querySelector('#salle button.pri,#salle button');if(b)b.focus();},300);
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const peutJouer=()=>lien&&lien.place>=0;
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+function garderFocus(f){
+  const a=document.activeElement,id=a&&a.id;f();
+  if(id&&$(id)&&!$(id).disabled&&!$(id).closest('[hidden]'))return $(id).focus();
+  const ici=document.activeElement;
+  if(!ici||ici===document.body||ici.closest('[hidden]')){const b=document.querySelector('#salle button.pri:not([disabled]),#salle button:not([disabled])');if(b)b.focus();}
+}
+function dessiner(){
+  if(!S||!lien)return;
+  garderFocus(()=>{
+    const jeu=S.phase==='jeu'&&S.G;
+    $('vue-salon').hidden=!!jeu;$('vue-partie').hidden=!jeu;
+    const autre=$(jeu?'vue-salon':'vue-partie');if(autre.innerHTML){autre.innerHTML='';autre.dataset.h='';}
+    const v=$(jeu?'vue-partie':'vue-salon'),html=jeu?partie(S.G):salon();
+    if(v.dataset.h!==html){v.innerHTML=html;v.dataset.h=html;}
+  });
+  /* résultats de la manche : la télécommande se place sur « Manche suivante » (ou « Rejouer ») */
+  const etape=S.G?S.G.r+S.G.phase:'';
+  if(etape!==vuEtape){vuEtape=etape;const b=$('b-suite')||$('b-rejouer');if(b)b.focus();}
+}
+let vuEtape='';
+function salon(){
+  const ins=B.inscrits(S),m=B.manque(S);
+  const noms=S.joueurs.map((j,p)=>({j,p})).filter(x=>x.j&&x.j.nom&&!x.j.ecran).map(x=>`<li class="${x.j.regarde?'regarde':''}">${esc(x.j.nom)}${x.j.regarde?' <small>(regarde)</small>':''}</li>`).join('');
+  return `<div class="rejoindre">
+      <h2 style="font-size:3.6vh">Rejoignez avec votre téléphone</h2>
+      ${qrSalon}
+      <div class="url">Chaque joueur scanne le code (ou ouvre l’adresse) et entre son prénom.<br>${esc(urlSalon)}</div>
+      <div class="gros">${lien.code}</div>
+    </div>
+    <div class="droite">
+      <div class="joueurs"><h2>${ins.length?ins.length+' joueur'+(ins.length>1?'s':''):'Les joueurs'}</h2><ul>${noms||'<li class="regarde">personne pour l’instant</li>'}</ul></div>
+      <p class="mut">Chacun reçoit 7 cartes Réponse sur son téléphone. Le juge change à chaque manche. De ${B.MIN} à ${B.MAX} joueurs.</p>
+      ${peutJouer()?`<div class="reglages"><button id="b-cible">Gagné à ${R.cible} points</button><button id="b-sur">Réponse surprise de la pioche : ${R.sur?'oui':'non'}</button></div>`:''}
+      <div class="bas">
+        <span class="msg">${m||'Tout le monde est là ? Lancez la partie !'}</span>
+        ${peutJouer()?`<button class="pri" id="b-lancer"${m?' disabled':''}>Lancer la partie</button>`:''}
+        <button id="b-quitter">Quitter</button>
+      </div>
+    </div>`;
+}
+function props(G,res){
+  const n=G.ordre.length,c=n>6?2:1,t=n>6?'2.7vh':n>4?'3vh':'3.5vh';
+  return `<div class="props" style="--c:${c};--t:${t}">${G.ordre.map((p,i)=>`<div class="prop${res&&p===G.gagnant?' gagne':''}"><span class="no">${i+1}</span><div>${B.phrase(G.q,B.rep(G,p))}${res?`<small>${p===G.gagnant?'★ ':''}${p<0?'La pioche':esc(G.names[p])}</small>`:''}</div></div>`).join('')}</div>`;
+}
+function partie(G){
+  const juge=esc(G.names[G.juge]);
+  const lab=`<div class="lab">Manche ${G.r} · juge : <b>${juge}</b> · premier à ${G.cible} points</div>`;
+  let centre='',outils='';
+  if(G.phase==='jouer'){
+    const r=B.reste(G);
+    centre=`${lab}<div class="qc">${B.phrase(G.q)}</div>
+      <div class="attente"><div class="gros">${juge} lit la question. Les autres bouchent le trou sur leur téléphone${G.k>1?' (deux cartes, dans l’ordre)':''}.</div>
+      <ul>${B.joueurs(G).map(p=>`<li class="${G.jeu[p]?'ok':''}">${esc(G.names[p])}</li>`).join('')}</ul>
+      <p class="mut">${r.length?'Encore '+r.length+' réponse'+(r.length>1?'s':'')+' attendue'+(r.length>1?'s':'')+'.':''}</p></div>`;
+  }else if(G.phase==='juger'){
+    centre=`${lab}<div class="titre">${juge}, lisez les phrases à voix haute et choisissez sur votre téléphone</div>${props(G,false)}`;
+  }else{
+    const g=G.gagnant,fin=G.phase==='fin';
+    centre=`${lab}<div class="titre">${fin?`${esc(G.names[g])} gagne la partie avec ${G.score[g]} points !`:g<0?'La pioche gagne la manche ! Personne ne marque.':`${esc(G.names[g])} marque un point !`}</div>${props(G,true)}`;
+    if(peutJouer())outils=fin?'<button class="pri" id="b-rejouer">Rejouer</button><button id="b-salon2">Changer les joueurs</button>':'<button class="pri" id="b-suite">Manche suivante</button>';
+  }
+  const o=[...Array(G.n).keys()].sort((a,z)=>G.score[z]-G.score[a]);
+  return `<div class="centre">${centre}</div>
+    <div class="cote">
+      <h3>Points</h3>
+      <ul class="scores">${o.map(p=>`<li class="${p===G.juge?'juge':''}${G.phase==='jouer'&&G.jeu[p]?' ok':''}"><span>${esc(G.names[p])}</span><b>${G.score[p]}</b></li>`).join('')}</ul>
+      ${G.sur?'<div class="mut" style="font-size:1.8vh">Une réponse surprise de la pioche se glisse parmi les phrases. Si le juge la choisit, personne ne marque.</div>':''}
+      <div class="outils">${outils}${peutJouer()&&G.phase!=='fin'?'<button id="b-salon">Changer les joueurs</button>':''}</div>
+      <div class="mini">${qrSalon}<div>Rejoindre :<b>${lien.code}</b></div></div>
+    </div>`;
+}
+const g=()=>Math.random().toString(36).slice(2,10);
+const lancer=()=>envoyer({t:'lancer',g:g(),cible:R.cible,sur:R.sur});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!lien||!S)return;
+  switch(b.id){
+    case 'b-lancer':case 'b-rejouer':lancer();break;
+    case 'b-cible':R.cible=R.cible===5?7:R.cible===7?10:5;Salon.store.set('bouchetrou-reglages',R);plus();break;
+    case 'b-sur':R.sur=!R.sur;Salon.store.set('bouchetrou-reglages',R);plus();break;
+    case 'b-suite':if(S.G)envoyer({t:'suite',r:S.G.r});break;
+    case 'b-salon':if(!S.G||S.G.fini||confirm('Arrêter la partie et revenir au choix des joueurs ?'))envoyer({t:'salon'});break;
+    case 'b-salon2':envoyer({t:'salon'});break;
+    case 'b-quitter':
+      lien.fermer();lien=null;S=null;Salon.eveil(false);
+      try{history.replaceState(null,'',location.pathname);}catch(x){}
+      {const d=Salon.store.get('tv-bouchetrou-salle');if(d){$('b-reprendre').hidden=false;$('b-reprendre').textContent='Reprendre la partie '+d.code;}}
+      $('err-accueil').textContent='';montrer('accueil');break;
+  }
+});
+/* lien direct bouchetrou-tv.html#ABCD : afficher cette partie */
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(h))ouvrir(h,'err-accueil');
+else if(h==='NOUVELLE'){try{history.replaceState(null,'',location.pathname);}catch(e){}$('b-nouvelle').click();}
+}
+</script>
+</body>
+</html>
