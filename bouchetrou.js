@@ -23,6 +23,8 @@ root.innerHTML=`<style>
 .bo-c.on{border-color:#e9a400;background:#fff3c4}
 .bo-c .bo-n{position:absolute;top:-10px;right:-8px;width:28px;height:28px;border-radius:50%;background:#e9a400;color:#1f1a24;font:800 16px/28px "Baloo 2",sans-serif;text-align:center}
 .bo-props{display:grid;gap:10px;margin:12px 0}
+.bo-libre{margin:0 0 12px}.bo-libre label{display:block;font-weight:700;color:var(--mut);margin-bottom:6px}
+.bo-libre span{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bo-libre .d-in{flex:1;width:auto;min-width:200px;margin:0}
 .bo-p{display:block;width:100%;text-align:left;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:700 18px/1.35 Nunito,sans-serif;padding:12px 14px}
 button.bo-p{cursor:pointer}
 .bo-p .bo-mot{color:light-dark(#9a5b00,#ffd23f)}
@@ -99,6 +101,7 @@ function main(z,p,titre){
   z.innerHTML=`<h3>${titre}</h3><div class="bo-q" id="bo-qc">${phrase(G.q,sel)}</div>
     <p class="d-lab">${G.k>1?`Choisissez ${G.k} cartes, dans l’ordre des trous.`:'Choisissez la carte qui bouche le trou.'}</p>
     <div class="bo-main">${G.hands[p].map(c=>{const i=sel.indexOf(c);return `<button class="bo-c${i>=0?' on':''}" data-c="${c}">${esc(maj(REPONSES[c]))}${i>=0&&G.k>1?`<span class="bo-n">${i+1}</span>`:''}</button>`;}).join('')}</div>
+    <form class="bo-libre" id="bo-libre"><label for="bo-txt">Ou écrivez votre propre réponse${G.k>1?` (trou ${Math.min(sel.length+1,G.k)})`:''} :</label><span><input id="bo-txt" class="d-in" maxlength="${B.LIBRE}" autocomplete="off" placeholder="Par exemple : le chat de la voisine"${sel.length>=G.k&&G.k>1?' disabled':''}><button class="btn alt" id="bo-ecrire"${sel.length>=G.k&&G.k>1?' disabled':''}>Utiliser</button></span></form>
     <div class="bo-act"><button class="btn" id="bo-ok"${sel.length===G.k?'':' disabled'}>Valider ma réponse</button>${sel.length?'<button class="btn alt" id="bo-eff">Effacer</button>':''}</div>`;
   z.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
     const c=+b.dataset.c,i=sel.indexOf(c);
@@ -106,6 +109,11 @@ function main(z,p,titre){
     main(z,p,titre);
   });
   const e=$('bo-eff');if(e)e.onclick=()=>{sel=[];main(z,p,titre);};
+  $('bo-libre').onsubmit=ev=>{
+    ev.preventDefault();const t=B.propre($('bo-txt').value);if(!t)return $('bo-txt').focus();
+    if(G.k===1)sel=[t];else if(sel.length<G.k)sel.push(t);
+    main(z,p,titre);
+  };
   $('bo-ok').onclick=()=>{
     const c=sel.slice();sel=[];
     const s=salle();
