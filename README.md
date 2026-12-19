@@ -19,6 +19,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `reveries.js` : « Rêveries », jeu original de cartes illustrées dans l'esprit de Dixit (60 illustrations générées par le code)
 - `bobard.js` : « Vrai ou Bobard », jeu original de bluff dans l'esprit de Pigeon Pigeon
 - `memeidee.js` : « Même idée », jeu coopératif original dans l'esprit de 13 mots
+- `cliches.js` : « Clichés », jeu d'ambiance original avec ses propres photos (une question par joueur, votes meilleure / pire), sur un appareil ou chacun son téléphone ; à distance, les photos passent par le relais en morceaux de 15 Ko
 - `pente.js` : « Galets », version originale sur les règles de Pente (alignement de 5 ou capture de 5 paires)
 - `transhumance.js` : « Transhumance », jeu original de troupeaux à diviser sur un pâturage de tuiles hexagonales, dans l'esprit de Battle Sheep (2 à 4 joueurs, contre l'ordinateur ou sur le même écran)
 - `sudoku.js` : sudoku avec grilles générées à la demande (solution unique, niveaux facile, moyen, difficile, expert), notes, indices, partie gardée sur l'appareil
