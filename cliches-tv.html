@@ -123,7 +123,7 @@ button:disabled{opacity:.4;cursor:default}
     <button id="b-autres">Les autres jeux à la télé</button>
   </div>
   <p class="err" id="err-accueil" role="alert"></p>
-  <p class="aide">Chaque joueur choisit sur son téléphone autant de photos qu’il y a de joueurs, et écrit une question. À chaque manche, la télé affiche une question : chacun y répond avec une de ses photos, puis vote en secret pour la meilleure et la pire. De 3 à 10 joueurs.</p>
+  <p class="aide">Chaque joueur choisit sur son téléphone autant de photos qu’il y a de joueurs, et écrit une question. À chaque manche, la télé affiche une question : chacun y répond avec une de ses photos, puis vote en secret pour la meilleure et la pire. De 2 à 10 joueurs.</p>
 </section>
 <section class="ecran" id="saisie" hidden>
   <h1 style="font-size:6vh">Code de la partie</h1>
@@ -193,7 +193,7 @@ function entrer(info){
     coup(d,p){C.appliquer(S,d,p);if(p===info.place&&d.t==='ecran')annonce=true;plus();},
     etat(ok,msg){
       $('etat').textContent=msg;
-      if(ok&&!annonce&&info.place>=0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)lien.envoyer({t:'ecran'});}
+      if(ok&&!annonce&&info.place>=0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)setTimeout(()=>envoyer({t:'ecran'}),0);}
       plus();
     }
   });

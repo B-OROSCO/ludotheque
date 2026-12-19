@@ -144,7 +144,7 @@ function entrer(info){
   let annonce=false;
   lien=Salon.suivre(info,{
     coup(d,p){C.appliquer(S,d,p);if(p===place&&d.t==='entrer')annonce=true;plus();},
-    etat(ok,msg){$('s-etat').textContent=msg;if(ok&&!annonce&&place>=0){annonce=true;if(!(S.joueurs[place]||{}).nom)envoyer({t:'entrer',nom:Salon.store.get('nom')||''});}plus();}
+    etat(ok,msg){$('s-etat').textContent=msg;if(ok&&!annonce&&place>=0){annonce=true;if(!(S.joueurs[place]||{}).nom)setTimeout(()=>envoyer({t:'entrer',nom:Salon.store.get('nom')||''}),0);}plus();}
   });
   Salon.eveil(true);plus();
 }
@@ -152,7 +152,7 @@ function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=fals
 const envoyer=d=>{if(lien)lien.envoyer(d);};
 const g=()=>1000+Math.floor(Math.random()*99000);
 const ici=()=>S&&S.G?C.indice(S,place):-1;
-const cleIDB=()=>lien.code+'-'+place+'-'+S.G.g;
+const cleIDB=()=>(lien?lien.code:'')+'-'+place+'-'+(S&&S.G?S.G.g:0);
 const usage=()=>S.usage[place]||new Set();
 /* photos de ce téléphone : chargées depuis IndexedDB après un rechargement */
 function mesPhotos(){
@@ -297,7 +297,7 @@ function galerie(r,mode){
   const mb=c?Math.max(...c.b):0,mw=c?Math.max(...c.w):0;
   return `<div class="grille gr">${ls.map(({p,k})=>{
     let cls='ph',cap='';
-    if(mode==='vote'){if(p===i){cls+=' mine';cap='<span class="mut">Votre photo</span>';}else cap=`<button class="vb b" data-b="${p}" aria-pressed="false">★ Meilleure</button><button class="vb w" data-w="${p}" aria-pressed="false">✗ Pire</button>`;}
+    if(mode==='vote'){if(p===i){cls+=' mine';cap='<span class="mut">Votre photo</span>';}else cap=G.n===2?`<button class="vb b" data-b="${p}" aria-pressed="false">★ Réussie</button><button class="vb w" data-w="${p}" aria-pressed="false">✗ Ratée</button>`:`<button class="vb b" data-b="${p}" aria-pressed="false">★ Meilleure</button><button class="vb w" data-w="${p}" aria-pressed="false">✗ Pire</button>`;}
     else if(c){if(c.b[p]===mb&&mb>0)cls+=' best';else if(c.w[p]===mw&&mw>0)cls+=' worst';cap=`<b>${esc(G.noms[p])}${p===i?' (vous)':''}</b><span class="tag b">★ ${c.b[p]}</span><span class="tag w">✗ ${c.w[p]}</span>`;}
     return `<figure class="${cls}"><img src="${R.prop[p]}" alt="" data-z="1"><span class="no">${k+1}</span>${cap?`<div class="cap">${cap}</div>`:''}</figure>`;
   }).join('')}</div>`;
@@ -305,7 +305,8 @@ function galerie(r,mode){
 function voter(r){
   const G=S.G,o=C.ordre(G,r),no=p=>o.indexOf(p)+1;let b=-1,w=-1;
   const v=$('s-vue');
-  v.innerHTML=`${tete(r,`<div class="bilan"><span class="b" id="v-b">★ Meilleure : ?</span><span class="w" id="v-w">✗ Pire : ?</span><button class="pri" id="v-ok" disabled>Valider</button></div>`)}${galerie(r,'vote')}`;
+  const deux=G.n===2,LB=deux?'★ Réussie':'★ Meilleure',LW=deux?'✗ Ratée':'✗ Pire';
+  v.innerHTML=`${tete(r,`<div class="bilan"><span class="b" id="v-b">${LB} : ?</span><span class="w" id="v-w">${LW} : ?</span><button class="pri" id="v-ok" disabled>Valider</button></div>`)}${deux?'<p class="mut">La photo de l’autre joueur est-elle réussie (+1 point pour lui) ou ratée (−1) ?</p>':''}${galerie(r,'vote')}`;
   v.onclick=e=>{
     const x=e.target.closest('[data-b],[data-w]');
     if(x){
@@ -313,11 +314,11 @@ function voter(r){
       for(const y of v.querySelectorAll('[data-b]'))y.setAttribute('aria-pressed',+y.dataset.b===b);
       for(const y of v.querySelectorAll('[data-w]'))y.setAttribute('aria-pressed',+y.dataset.w===w);
       for(const f of v.querySelectorAll('.grille .ph')){const q=f.querySelector('[data-b]');const p=q?+q.dataset.b:-2;f.classList.toggle('best',p===b);f.classList.toggle('worst',p===w);}
-      $('v-b').textContent='★ Meilleure : '+(b<0?'?':'photo '+no(b));$('v-b').classList.toggle('on',b>=0);
-      $('v-w').textContent='✗ Pire : '+(w<0?'?':'photo '+no(w));$('v-w').classList.toggle('on',w>=0);
-      $('v-ok').disabled=b<0||w<0;return;
+      $('v-b').textContent=LB+' : '+(b<0?'?':deux?'oui':'photo '+no(b));$('v-b').classList.toggle('on',b>=0);
+      $('v-w').textContent=LW+' : '+(w<0?'?':deux?'oui':'photo '+no(w));$('v-w').classList.toggle('on',w>=0);
+      $('v-ok').disabled=G.n===2?b<0&&w<0:b<0||w<0;return;
     }
-    if(e.target.id==='v-ok'&&b>=0&&w>=0){v.onclick=null;envoyer({t:'v',r,b,w});cle='';plus();}
+    if(e.target.id==='v-ok'&&!$('v-ok').disabled){v.onclick=null;envoyer({t:'v',r,b,w});cle='';plus();}
   };
 }
 function resume(r){
@@ -341,7 +342,7 @@ document.addEventListener('click',e=>{
     case 'suite':if(S.G)envoyer({t:'suite',r:S.G.r});break;
     case 'salon':envoyer({t:'salon'});break;
   }
-  if(b.id==='s-quitter'){lien.fermer();lien=null;S=null;gen++;Salon.eveil(false);$('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}}
+  if(b.id==='s-quitter'){if(lien)lien.fermer();lien=null;S=null;gen++;Salon.eveil(false);$('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}}
 });
 }
 </script>
