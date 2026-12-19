@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2a1e">
+<title>Pétarade · à la télé</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Pétarade (jeu d'arène à pétards, genre Bomberman) à la télé (Android TV, Google TV, ou un ordinateur branché dessus).
+   La télé montre l'arène et fait tourner la manche ; chaque joueur dirige son personnage avec son téléphone
+   (petarade-manette.html : croix + bouton Pétard). Un joueur peut aussi jouer à la télécommande,
+   et l'ordinateur complète l'arène jusqu'à quatre. Les tailles suivent la hauteur de l'écran (vh). */
+:root{--fond:#0f2a1e;--fond2:#173d2c;--ink:#f1efe9;--mut:#b8d4c2;--or:#ffb400}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--ink);font:700 2.4vh/1.3 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+.ecran{position:fixed;inset:0;padding:4vh 4vw;display:flex;flex-direction:column;gap:2.2vh}
+button{font:800 2.5vh/1.1 Nunito,sans-serif;border:0;border-radius:1.4vh;padding:1.5vh 2.4vh;background:#24543e;color:var(--ink);cursor:pointer;outline:none;transition:transform .12s,box-shadow .12s}
+button.pri{background:var(--or);color:#2a1d00}
+button:focus{box-shadow:0 0 0 .5vh var(--fond),0 0 0 1vh #fff;transform:scale(1.05);position:relative;z-index:2}
+button:disabled{opacity:.35;cursor:default}
+.mut{color:var(--mut)}
+.err{color:#ff8f7d;min-height:3vh;margin:0}
+.actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
+/* ----- accueil ----- */
+#accueil{align-items:center;justify-content:center;text-align:center}
+#accueil h1{font-size:9vh;letter-spacing:-.02em}
+#accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;letter-spacing:0;margin-top:1vh}
+.affiche{display:flex;gap:3vh;justify-content:center;margin:1vh 0}
+.aide{max-width:120vh;color:var(--mut);font-size:2.1vh;margin:0 auto}
+/* ----- saisie du code ----- */
+#saisie{align-items:center;justify-content:center;text-align:center}
+.cases{display:flex;gap:1.6vh;justify-content:center;margin:2vh 0}
+.cases span{width:9vh;height:11vh;border-radius:1.4vh;background:#1c4a35;display:grid;place-items:center;font:800 7vh/1 "Baloo 2",sans-serif;box-shadow:inset 0 0 0 .4vh #ffffff22}
+.cases span.ici{box-shadow:inset 0 0 0 .5vh var(--or)}
+.clavier{display:grid;grid-template-columns:repeat(8,8.4vh);gap:1.2vh;justify-content:center}
+.clavier button{padding:0;height:7.4vh;font-size:3.6vh}
+/* ----- salon ----- */
+.haut{display:flex;align-items:center;gap:2vh;flex:none}
+.haut h1{font-size:4.4vh}
+.haut .type{font-size:2.3vh;color:var(--mut)}
+.haut .code{margin-left:auto;display:flex;align-items:center;gap:1.4vh;font-size:2.2vh;color:var(--mut)}
+.haut .code b{font:800 4.2vh/1 "Baloo 2",sans-serif;letter-spacing:.4vh;color:var(--ink)}
+.etat{font-size:2vh;color:#ff8f7d}
+.salon{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5vh;min-height:0}
+.rejoindre{display:flex;flex-direction:column;align-items:center;gap:1.4vh;text-align:center;width:46vh}
+.rejoindre .qr{width:38vh;height:38vh;border-radius:1.6vh}
+.rejoindre .url{font-size:1.9vh;color:var(--mut);word-break:break-all}
+.rejoindre .gros{font:800 9vh/1 "Baloo 2",sans-serif;letter-spacing:1.4vh}
+.droite{display:flex;flex-direction:column;gap:2vh;min-height:0}
+.places{display:grid;grid-template-columns:repeat(4,1fr);gap:2vh}
+.places>div{border-radius:2vh;padding:1.6vh 1.8vh;background:#ffffff0a;box-shadow:inset 0 .8vh 0 var(--c);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6vh}
+.places h2{font-size:3vh;color:var(--c)}
+.places p{margin:0;font-size:2.6vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.places p.libre{color:var(--mut);font-size:2vh;white-space:normal}
+.places button{font-size:1.8vh;padding:.9vh 1.4vh}
+.opt{display:grid;grid-template-columns:26vh 1fr;align-items:center;gap:2vh}
+.opt>span{font-size:2.1vh;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:flex;gap:1.4vh}
+.seg button{flex:1;padding:1.1vh .8vh;font-size:2.2vh}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--fond)}
+.regles{font-size:2vh;color:var(--mut);margin:0}
+.bas{display:flex;gap:2vh;align-items:center;flex-wrap:wrap;margin-top:auto}
+.bas .msg{font-size:2.4vh;margin-right:auto}
+/* ----- la manche ----- */
+#jeu{padding-top:2.5vh;padding-bottom:2.5vh;gap:1.4vh}
+.arene{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:3vh;align-items:center}
+.cote{display:flex;flex-direction:column;gap:2vh;align-self:stretch;justify-content:center;max-width:40vh}
+.carte{display:flex;align-items:center;gap:1.6vh;border-radius:1.8vh;padding:1.4vh 1.8vh;background:var(--fond2);box-shadow:inset .7vh 0 0 var(--c)}
+.carte.mort{opacity:.45}
+.carte canvas{flex:none}
+.carte b{display:block;font:800 2.8vh/1.05 "Baloo 2",sans-serif;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carte span{display:block;font-size:1.7vh;color:var(--mut)}
+.carte .v{margin-left:auto;font:800 4.4vh/1 "Baloo 2",sans-serif}
+#cv{display:block;border-radius:1vh;box-shadow:0 0 0 .6vh #0b2016,0 1vh 4vh #0008}
+.centre{display:flex;flex-direction:column;align-items:center;gap:1.4vh}
+.chrono{font:800 4vh/1 "Baloo 2",sans-serif}
+.pied{display:flex;gap:2vh;align-items:center;justify-content:center;flex:none;font-size:1.9vh;color:var(--mut)}
+.pied button{font-size:1.8vh;padding:.9vh 1.4vh;background:#1c4a35}
+.mini{display:flex;flex-direction:column;align-items:center;gap:.6vh;font-size:1.8vh;color:var(--mut);text-align:center}
+.mini .qr{width:14vh;height:14vh;border-radius:.8vh}
+.mini b{display:block;font:800 3.2vh/1 "Baloo 2",sans-serif;color:var(--ink);letter-spacing:.3vh}
+.decompte{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:800 30vh/1 "Baloo 2",sans-serif;color:var(--or);text-shadow:0 1vh 4vh #000}
+.loin{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#0f2a1ecc;font-size:3vh;padding:4vh}
+.voile{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:5}
+.fin{background:var(--fond2);border-radius:3vh;padding:5vh 6vh;text-align:center;max-width:130vh;box-shadow:0 2vh 6vh #000a}
+.fin h2{font-size:7vh;margin-bottom:1vh}
+.fin p{font-size:3vh;margin:0 0 3vh}
+.fin .score{display:flex;gap:3vh;justify-content:center;margin:0 0 3vh}
+.fin .score div{display:flex;flex-direction:column;align-items:center;font-size:2.2vh;color:var(--c)}
+.fin .score b{font:800 5vh/1 "Baloo 2",sans-serif}
+</style>
+</head>
+<body>
+
+<section class="ecran" id="accueil">
+  <h1>Pétarade à la télé<small>l’arène sur la télé · chaque joueur dirige son personnage avec son téléphone</small></h1>
+  <div class="affiche" id="affiche"></div>
+  <div class="actions">
+    <button class="pri" id="b-nouveau" autofocus>Nouvelle partie</button>
+    <button id="b-reprendre" hidden></button>
+    <button id="b-afficher">Rejoindre avec un code</button>
+    <button id="b-autres">Autres jeux à la télé</button>
+  </div>
+  <p class="err" id="err-accueil" role="alert"></p>
+  <p class="aide">De 2 à 4 dans l’arène : les joueurs sur leur téléphone (croix et bouton Pétard), un joueur à la télécommande si vous voulez, et l’ordinateur pour compléter. Faites sauter les caisses, ramassez les bonus et soyez le dernier debout. Flèches de la télécommande pour choisir, bouton central pour valider.</p>
+</section>
+
+<section class="ecran" id="saisie" hidden>
+  <h1 style="font-size:6vh">Code de la partie</h1>
+  <p class="mut">Le code de 4 lettres est affiché sur la télé qui a créé la partie.</p>
+  <div class="cases" id="cases"></div>
+  <div class="clavier" id="clavier"></div>
+  <div class="actions" style="margin-top:2vh"><button id="s-efface">Effacer</button><button class="pri" id="s-valide">Ouvrir la partie</button><button id="s-retour">Retour</button></div>
+  <p class="err" id="err-saisie" role="alert"></p>
+</section>
+
+<section class="ecran" id="salon" hidden>
+  <div class="haut"><h1>Pétarade</h1><span class="type">arène avec les téléphones</span><span class="etat" id="etat-salon"></span><div class="code" id="code-salon"></div></div>
+  <div class="salon" id="vue-salon"></div>
+</section>
+
+<section class="ecran" id="jeu" hidden>
+  <div class="haut"><h1>Pétarade</h1><span class="type" id="j-type"></span><span class="etat" id="etat-jeu"></span><div class="code" id="code-jeu"></div></div>
+  <div class="arene">
+    <div class="cote" id="cote0"></div>
+    <div class="centre" style="position:relative"><canvas id="cv" aria-label="Arène de Pétarade"></canvas><div class="loin" id="loin" hidden></div></div>
+    <div class="cote" id="cote1"></div>
+  </div>
+  <div class="pied" id="pied"></div>
+</section>
+<div class="decompte" id="decompte" hidden></div>
+<div class="voile" id="voile" hidden><div class="fin" id="fin"></div></div>
+
+<script src="petarade-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const R=window.PetaradeRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='petarade',PAGE_MANETTE='petarade-manette.html';
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html'};
+Salon.telecommande();
+
+let lien=null,S=null,synchro=false,prevu=false,qrSalon='',urlSalon='',finVue=0;
+let A=null,Ab=0,raf=0,dernierT=0,decompte=0,finEnvoyee=0,resumeT=0;
+const entrees=new Map(); // place → {h, k (pétards comptés), t (dernier message direct)}
+const ECRANS=['accueil','saisie','salon','jeu'];
+function montrer(id){
+  for(const s of ECRANS)$(s).hidden=s!==id;
+  const f=$(id).querySelector('[autofocus],button.pri,button');
+  if(f&&(!document.activeElement||document.activeElement===document.body||!$(id).contains(document.activeElement)))setTimeout(()=>f.focus(),0);
+}
+const plus=()=>{if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});};
+const hub=()=>lien&&lien.place===0; // la télé qui a créé la partie fait tourner l'arène
+const peutJouer=()=>lien&&lien.place>=0;
+const moiCote=()=>S&&lien?S.cote.indexOf(lien.place):-1;
+
+/* ---------- sons ---------- */
+let AC=null,sonOn=Salon.store.get('petarade-tv-son')!==false;
+function snd(f1,f2,dur,type='square',vol=.06,noise){
+  if(!sonOn)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    if(noise){const n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t);return;}
+    const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);}catch(e){}
+}
+const SONS={pose:()=>snd(300,200,.08,'triangle',.06),boum:()=>snd(1800,90,.55,'',.22,1),item:()=>{snd(660,1320,.1,'triangle',.07);setTimeout(()=>snd(990,1980,.12,'triangle',.06),70);},mort:()=>snd(500,60,.7,'sawtooth',.07),
+  gagne:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,f*1.01,.15,'triangle',.07),i*110))};
+
+/* ---------- accueil ---------- */
+(()=>{
+  const t=Math.floor(window.innerHeight*.13),dpr=window.devicePixelRatio||1;
+  $('affiche').innerHTML=[0,1,2,3].map(s=>`<canvas id="dm${s}" width="${t*dpr}" height="${t*dpr}" style="width:${t}px;height:${t}px"></canvas>`).join('');
+  for(let s=0;s<4;s++){const x=$('dm'+s).getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);R.portrait(x,t,s);}
+})();
+function majReprendre(){const d=Salon.store.get('petarade-tv-salle');$('b-reprendre').hidden=!(d&&d.code);if(d&&d.code)$('b-reprendre').textContent='Reprendre la partie '+d.code;}
+majReprendre();
+$('b-nouveau').onclick=async()=>{
+  $('err-accueil').textContent='Création de la partie…';
+  try{entrer(await Salon.creer(JEU,'Télé'));$('err-accueil').textContent='';}
+  catch(e){$('err-accueil').textContent=e.reseau?'Pas de serveur de parties : ouvrez le site publié, ou lancez serveur-local.py sur un ordinateur du réseau.':e.message;}
+};
+$('b-reprendre').onclick=()=>ouvrir(Salon.store.get('petarade-tv-salle').code,'err-accueil');
+$('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');setTimeout(()=>$('clavier').querySelector('button').focus(),0);};
+$('b-autres').onclick=()=>{location.href='tv.html';};
+
+/* ---------- la partie ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  arreter();S=R.salonVide();synchro=false;finVue=0;entrees.clear();
+  if(info.place===0)Salon.store.set('petarade-tv-salle',{code:info.code});
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  urlSalon=Salon.adresse(PAGE_MANETTE,info.code);qrSalon=Salon.qr(urlSalon);
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){
+      if(!S)return;
+      if(d.t==='in'){if(synchro)commande(p,d,false);return;}
+      const b=S.b;
+      R.appliquer(S,d,p);
+      if(p===info.place&&d.t==='ecran')annonce=true;
+      if(synchro&&d.t==='fin'&&S.P&&S.P.fin)SONS.gagne();
+      if(S.b!==b)entrees.clear();
+      plus();
+    },
+    etat(ok,msg){
+      for(const id of['etat-salon','etat-jeu'])$(id).textContent=msg;
+      if(ok&&!synchro){synchro=true;plus();}
+      if(ok&&!annonce&&info.place>=0&&S.n>0){annonce=true;if(!(S.joueurs[info.place]||{}).ecran)lien.envoyer({t:'ecran'});}
+    },
+    eclair(d,p){if(S&&d&&d.t==='in')commande(p,d,true);}
+  });
+  for(const id of['code-salon','code-jeu'])$(id).innerHTML=`Partie <b>${info.code}</b>`;
+  Salon.eveil(true);
+  montrer('salon');plus();
+}
+async function ouvrir(code,err){
+  $(err).textContent='Recherche de la partie…';
+  try{
+    const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999').catch(()=>null);
+    if(r&&r.jeu&&r.jeu!==JEU&&PAGES_TELE[r.jeu]){location.href=PAGES_TELE[r.jeu]+'#'+String(code).toUpperCase();return;}
+    entrer(await Salon.rejoindre(code,'Télé',JEU));$(err).textContent='';
+  }catch(e){$(err).textContent=e.message;}
+}
+/* commandes d'un téléphone : direction tenue + compteur de pétards (qui ne fait que monter pendant une manche) */
+function commande(p,d,direct){
+  if(!A||!S.P||d.b!==Ab)return;
+  const s=S.cote.indexOf(p);if(s<0)return;
+  const e=entrees.get(p)||{h:'',k:0,t:0};
+  const k=d.k|0,n=Math.max(0,k-e.k);
+  e.k=Math.max(e.k,k);e.h=R.DIRS[d.h]?d.h:'';if(direct)e.t=performance.now();else e.t=0;
+  entrees.set(p,e);
+  if(decompte>performance.now())return; // pendant le décompte, on ne garde que le compteur
+  A.commande(s,e.h,n);
+}
+
+/* le moteur de l'arène, sur la télé qui a créé la partie */
+function arreter(){if(raf)cancelAnimationFrame(raf);raf=0;A=null;Ab=0;}
+function verifierArene(){
+  if(!hub()||!synchro||S.phase!=='jeu'||!S.P){if(A&&!(S.P&&S.P.b===Ab))arreter();return;}
+  if(A&&Ab===S.P.b)return;
+  A=R.arene({places:S.P.places,diff:S.P.diff,son:n=>SONS[n]&&SONS[n]()});Ab=S.P.b;finEnvoyee=0;
+  for(const e of entrees.values())e.h='';
+  decompte=performance.now()+3000;dernierT=0;tele.h='';
+  if(!raf)raf=requestAnimationFrame(boucle);
+}
+function boucle(t){
+  raf=0;if(!A)return;
+  const dt=Math.min(60,t-(dernierT||t));dernierT=t;
+  if(decompte<=t&&!S.P.fin&&$('voile').hidden){
+    // un téléphone relié en direct qui ne donne plus signe de vie : il lâche sa direction
+    for(const [p,e] of entrees)if(e.t&&e.h&&t-e.t>1500){e.h='';const s=S.cote.indexOf(p);if(s>=0)A.commande(s,'',0);}
+    A.update(dt);
+    if(A.S.fini&&finEnvoyee!==Ab){finEnvoyee=Ab;lien.envoyer({t:'fin',b:Ab,g:A.S.fini.g});}
+  }
+  if(t-resumeT>300){resumeT=t;lien.eclair({t:'st',b:Ab,a:A.resume(),tm:Math.max(0,Math.ceil(A.S.time/1000)),go:decompte<=t});}
+  dessinerJeu(t);
+  raf=requestAnimationFrame(boucle);
+}
+
+function dessiner(){
+  if(!S)return;
+  verifierArene();
+  if(S.phase==='jeu'&&S.P){
+    if($('jeu').hidden){montrer('jeu');CS=0;}
+    if(!A)dessinerJeu(performance.now());
+  }else{
+    if($('salon').hidden){$('voile').hidden=true;for(const s of ECRANS)$(s).inert=false;$('decompte').hidden=true;montrer('salon');}
+    dessinerSalon();
+  }
+}
+let lancerPret=false;
+function dessinerSalon(){
+  const ia=R.ordis(S),tc=moiCote();
+  const place=s=>{
+    const p=S.cote[s],o=ia.includes(s);
+    return `<div style="--c:${R.COUL[s].c}"><canvas data-portrait="${s}"></canvas><h2>${R.NOMS[s]}</h2>${p>=0?`<p>${esc(R.nomCote(S,s))}</p>${peutJouer()?`<button id="lib-${s}">${p===lien.place?'Lâcher la télécommande':'Libérer'}</button>`:''}`:o?'<p>Ordinateur</p>':'<p class="libre">Place libre</p>'}</div>`;
+  };
+  const seg=(o,vals)=>`<div class="seg" data-o="${o}">${vals.map(([v,t])=>`<button data-v="${v}" aria-pressed="${S.R[o]===v}">${t}</button>`).join('')}</div>`;
+  const tot=S.vic.reduce((a,b)=>a+b,0);
+  const vic=tot?`<p class="regles">Manches gagnées : ${[0,1,2,3].filter(s=>S.vic[s]||S.cote[s]>=0).map(s=>`${esc(R.nomCote(S,s))} <b>${S.vic[s]}</b>`).join(' · ')}</p>`:'';
+  const nb=R.humains(S),pret=R.peutLancer(S);
+  const html=`<div class="rejoindre">
+      <h2 style="font-size:3.4vh">Joueurs, rejoignez l’arène</h2>
+      ${qrSalon}
+      <div class="url">Scannez le code avec votre téléphone, ou ouvrez<br>${esc(urlSalon)}</div>
+      <div class="gros">${lien.code}</div>
+    </div>
+    <div class="droite">
+      <div class="places">${[0,1,2,3].map(place).join('')}</div>
+      <div class="opt"><span>Ordinateurs</span>${seg('ia',[[0,'Aucun'],[1,'1'],[2,'2'],[3,'3']])}</div>
+      <div class="opt"><span>Leur niveau</span>${seg('diff',[[0,'Tranquilles'],[1,'Malins']])}</div>
+      <div class="opt"><span>Manches pour gagner</span>${seg('man',R.MANCHES.map(v=>[v,String(v)]))}</div>
+      <p class="regles">Chaque joueur choisit sa couleur sur son téléphone. Les ordinateurs prennent les couleurs restées libres. Pétards : ils explosent en croix au bout de deux secondes et demie et font sauter les caisses, qui cachent des bonus (pétard en plus, flamme plus longue, chaussure plus rapide). Le dernier debout gagne la manche ; dans les 40 dernières secondes, l’arène se referme depuis les bords.</p>
+      ${vic}
+      <div class="bas">
+        <span class="msg">${!nb?'En attente des joueurs…':pret?`${nb+ia.length} dans l’arène${ia.length?' dont '+ia.length+' ordinateur'+(ia.length>1?'s':''):''}.`:'Il faut au moins deux personnages : un autre joueur ou un ordinateur.'}</span>
+        ${peutJouer()?`<button id="b-tc">${tc>=0?'Lâcher la télécommande':'Jouer à la télécommande'}</button><button class="pri" id="b-lancer"${pret?'':' disabled'}>Lancer la manche</button>`:''}
+        <button id="b-son">Son : ${sonOn?'oui':'non'}</button>
+        <button id="b-quitter">Quitter</button>
+      </div>
+    </div>`;
+  const v=$('vue-salon');
+  if(v.dataset.h!==html){
+    const a=document.activeElement,id=a&&a.id,o=a&&a.parentElement&&a.parentElement.dataset.o,key=a&&a.dataset&&a.dataset.v;
+    v.innerHTML=html;v.dataset.h=html;
+    const t=Math.floor(window.innerHeight*.08),dpr=window.devicePixelRatio||1;
+    for(const c of v.querySelectorAll('[data-portrait]')){c.width=t*dpr;c.height=t*dpr;c.style.width=c.style.height=t+'px';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);R.portrait(x,t,+c.dataset.portrait);}
+    let f=id&&$(id)&&!$(id).disabled?$(id):o?v.querySelector(`[data-o="${o}"] [data-v="${key}"]`):null;
+    if(!f&&pret&&$('b-lancer'))f=$('b-lancer');
+    if(!f)f=v.querySelector('.seg button');
+    if(f&&(!document.activeElement||document.activeElement===document.body||!v.contains(document.activeElement)))f.focus();
+  }
+  if(pret&&peutJouer()&&!lancerPret&&$('b-lancer'))$('b-lancer').focus();
+  lancerPret=pret;
+}
+$('vue-salon').addEventListener('click',e=>{
+  const b=e.target.closest('[data-o]>button');if(!b||!peutJouer())return;
+  lien.envoyer({t:'regl',o:b.parentElement.dataset.o,v:+b.dataset.v});
+});
+
+/* l'arène et les quatre personnages */
+let CS=0,carteH='';
+const cv=$('cv'),ctx=cv.getContext('2d');
+function tailles(){
+  const ar=document.querySelector('.arene').getBoundingClientRect();
+  const cs=Math.max(12,Math.floor(Math.min(ar.height/R.H,(ar.width-window.innerHeight*.06-2*window.innerHeight*.36)/R.W)));
+  if(cs===CS)return;CS=cs;
+  const dpr=window.devicePixelRatio||1;
+  cv.width=R.W*cs*dpr;cv.height=R.H*cs*dpr;cv.style.width=R.W*cs+'px';cv.style.height=R.H*cs+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  carteH='';
+}
+window.addEventListener('resize',()=>{CS=0;plus();});
+function dessinerJeu(t){
+  tailles();
+  const P=S.P;if(!P)return;
+  const manche=S.vic.reduce((a,b)=>a+b,0)+(P.fin?0:1);
+  $('j-type').textContent=`manche ${manche} · ${S.R.man>1?S.R.man+' manches pour gagner':'manche unique'}`;
+  if(A)A.dessiner(ctx,CS,t);
+  else{ctx.fillStyle='#173d2c';ctx.fillRect(0,0,R.W*CS,R.H*CS);}
+  $('loin').hidden=!!A||hub();
+  if(!A&&!hub())$('loin').innerHTML='La partie se joue sur la télé qui l’a créée.<br><span class="mut">Ouvrez-la sur cette télé-là pour voir l’arène.</span>';
+  // fiches des joueurs, deux de chaque côté
+  const res=A?A.resume():P.places.map(p=>({s:p.s,v:1,m:1,r:1,p:0}));
+  const carte=x=>{const pl=P.places.find(p=>p.s===x.s);return `<div class="carte${x.v?'':' mort'}" style="--c:${R.COUL[x.s].c}"><canvas data-portrait="${x.s}"></canvas><div><b>${esc(pl&&pl.ia?'Ordinateur':R.nomCote(S,x.s))}</b><span>${x.v?`pétards ${x.m} · flamme ${x.r}${x.p?' · vitesse +'+x.p:''}`:'hors jeu'}</span></div><span class="v">${S.vic[x.s]}</span></div>`;};
+  const h0=res.slice(0,2).map(carte).join(''),h1=res.slice(2).map(carte).join('');
+  if(carteH!==h0+'|'+h1){
+    carteH=h0+'|'+h1;$('cote0').innerHTML=h0;$('cote1').innerHTML=h1;
+    const tp=Math.floor(window.innerHeight*.08),dpr=window.devicePixelRatio||1;
+    for(const c of document.querySelectorAll('.cote [data-portrait]')){c.width=tp*dpr;c.height=tp*dpr;c.style.width=c.style.height=tp+'px';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);R.portrait(x,tp,+c.dataset.portrait);}
+  }
+  const s=A?Math.max(0,Math.ceil(A.S.time/1000)):0;
+  const pied=`<span class="chrono"${A&&s<=40?' style="color:#ff8f7d"':''}>${A?`${(s/60)|0}:${String(s%60).padStart(2,'0')}`:''}${A&&s<=40&&!A.S.fini?' · l’arène se referme !':''}</span>
+    <span>${moiCote()>=0?'Télécommande : flèches pour avancer, bouton central pour poser un pétard. ':''}Pour rejoindre la prochaine manche : code <b style="color:var(--ink)">${lien.code}</b></span>
+    ${peutJouer()?'<button id="o-salon">Réglages et joueurs</button>':''}<button id="b-quitter">Quitter</button>`;
+  if($('pied').dataset.h!==pied){$('pied').innerHTML=pied;$('pied').dataset.h=pied;}
+  const dc=decompte>t?Math.ceil((decompte-t)/1000):0;
+  $('decompte').hidden=!dc;if(dc)$('decompte').textContent=dc;
+  if(P.fin&&$('voile').hidden&&finVue!==P.b){
+    finVue=P.b;
+    const g=P.fin.g,champ=P.champ!=null;
+    const nomG=g>=0?(P.places.find(p=>p.s===g)||{}).ia?'l’ordinateur '+R.NOMS[g].toLowerCase():R.nomCote(S,g):'';
+    ouvrirVoile(`<h2 style="color:${g>=0?R.COUL[g].c:'var(--ink)'}">${g<0?'Manche nulle':champ?esc(nomG.charAt(0).toUpperCase()+nomG.slice(1))+' gagne la partie !':'Manche pour '+esc(nomG)}</h2>
+      <p>${g<0?(A&&A.S.time<=0?'Le temps est écoulé.':'Personne n’est resté debout.'):champ?'Bravo !':`${S.R.man} manche${S.R.man>1?'s':''} pour gagner.`}</p>
+      <div class="score">${P.places.map(p=>`<div style="--c:${R.COUL[p.s].c}"><b>${S.vic[p.s]}</b>${esc(p.ia?'Ordinateur':R.nomCote(S,p.s))}</div>`).join('')}</div>
+      <div class="actions">${peutJouer()?`<button class="pri" id="f-rejouer">${champ?'Nouvelle partie':'Manche suivante'}</button><button id="f-regl">Réglages et joueurs</button>`:''}<button id="f-accueil">Accueil</button></div>`);
+  }
+  if(!P.fin&&!$('voile').hidden&&!aConfirmer)fermerVoile();
+  if($('voile').hidden&&(!document.activeElement||document.activeElement===document.body)){const b=$('pied').querySelector('button');b&&b.focus();}
+}
+
+/* ---------- joueur à la télécommande ---------- */
+const tele={h:'',k:0};
+const FLECHES={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+window.addEventListener('keydown',e=>{
+  if(!A||$('jeu').hidden||!$('voile').hidden)return;
+  const s=moiCote();if(s<0)return;
+  const h=FLECHES[e.key];
+  if(h){e.preventDefault();e.stopPropagation();if(tele.h!==h){tele.h=h;if(decompte<=performance.now())A.commande(s,h,0);}return;}
+  if(e.key==='Enter'||e.key===' '||e.key==='NumpadEnter'){e.preventDefault();e.stopPropagation();if(!e.repeat&&decompte<=performance.now())A.commande(s,tele.h,1);}
+},true);
+window.addEventListener('keyup',e=>{
+  const h=FLECHES[e.key];if(!h||tele.h!==h)return;
+  tele.h='';const s=moiCote();if(A&&s>=0)A.commande(s,'',0);
+},true);
+
+/* ---------- fin, confirmations, commandes ---------- */
+function ouvrirVoile(h){
+  $('fin').innerHTML=h;$('voile').hidden=false;
+  for(const s of ECRANS)$(s).inert=true;
+  setTimeout(()=>{const b=$('fin').querySelector('button');b&&b.focus();},30);
+}
+function fermerVoile(){
+  $('voile').hidden=true;for(const s of ECRANS)$(s).inert=false;
+  if(A){dernierT=0;}
+}
+let aConfirmer=null;
+function confirmer(question,action){
+  ouvrirVoile(`<h2 style="font-size:5vh">${question}</h2><p>La manche en cours sera abandonnée.</p><div class="actions"><button id="c-non">Non, continuer</button><button class="pri" id="c-oui">Oui</button></div>`);
+  aConfirmer=action;
+}
+function versAccueil(){
+  if(lien){lien.fermer();lien=null;}
+  arreter();S=null;Salon.eveil(false);$('voile').hidden=true;$('decompte').hidden=true;for(const s of ECRANS)$(s).inert=false;
+  $('vue-salon').dataset.h='';$('pied').dataset.h='';
+  try{history.replaceState(null,'',location.pathname);}catch(x){}
+  majReprendre();$('err-accueil').textContent='';montrer('accueil');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const enCours=()=>S&&R.enJeu(S);
+  switch(b.id){
+    case 'f-rejouer':fermerVoile();lien.envoyer({t:'lancer'});break;
+    case 'f-regl':fermerVoile();lien.envoyer({t:'salon'});break;
+    case 'f-accueil':versAccueil();break;
+    case 'o-salon':if(enCours())confirmer('Revenir aux réglages et aux joueurs ?',()=>lien.envoyer({t:'salon'}));else lien.envoyer({t:'salon'});break;
+    case 'b-lancer':lien.envoyer({t:'lancer'});break;
+    case 'b-tc':{const s=moiCote();if(s>=0)lien.envoyer({t:'cote',s:-1});else{const l=[0,1,2,3].find(k=>S.cote[k]<0);if(l!=null)lien.envoyer({t:'cote',s:l});}break;}
+    case 'b-son':sonOn=!sonOn;Salon.store.set('petarade-tv-son',sonOn);$('vue-salon').dataset.h='';dessinerSalon();$('b-son').focus();break;
+    case 'lib-0':case 'lib-1':case 'lib-2':case 'lib-3':lien.envoyer({t:'liberer',s:+b.id.slice(4)});break;
+    case 'b-quitter':if(enCours())confirmer('Quitter la partie ?',versAccueil);else versAccueil();break;
+    case 'c-oui':{const a=aConfirmer;aConfirmer=null;fermerVoile();if(a)a();break;}
+    case 'c-non':aConfirmer=null;fermerVoile();break;
+  }
+});
+/* bouton Retour de la télécommande */
+document.addEventListener('keydown',e=>{
+  if(!(e.key==='Escape'||e.key==='GoBack'||e.key==='BrowserBack'||e.key==='Backspace'&&$('saisie').hidden))return;
+  if(!$('voile').hidden){if(aConfirmer){aConfirmer=null;fermerVoile();}e.preventDefault();return;}
+  if(!$('saisie').hidden){montrer('accueil');e.preventDefault();return;}
+  if(!$('jeu').hidden&&S&&R.enJeu(S)){e.preventDefault();confirmer('Quitter la partie ?',versAccueil);}
+});
+
+/* ---------- saisie du code ---------- */
+let saisie='';
+$('clavier').innerHTML=[...LETTRES].map(l=>`<button data-l="${l}">${l}</button>`).join('');
+function majSaisie(){$('cases').innerHTML=[0,1,2,3].map(i=>`<span class="${i===saisie.length?'ici':''}">${saisie[i]||''}</span>`).join('');$('err-saisie').textContent='';}
+$('clavier').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||saisie.length>=4)return;saisie+=b.dataset.l;majSaisie();if(saisie.length===4)$('s-valide').focus();};
+$('s-efface').onclick=()=>{saisie=saisie.slice(0,-1);majSaisie();};
+$('s-retour').onclick=()=>montrer('accueil');
+$('s-valide').onclick=()=>ouvrir(saisie,'err-saisie');
+document.addEventListener('keydown',e=>{
+  if($('saisie').hidden)return;
+  const l=e.key.toUpperCase();
+  if(/^[A-Z]$/.test(l)&&LETTRES.includes(l)&&saisie.length<4){saisie+=l;majSaisie();e.preventDefault();if(saisie.length===4)$('s-valide').focus();}
+  else if(e.key==='Backspace'){saisie=saisie.slice(0,-1);majSaisie();e.preventDefault();}
+});
+majSaisie();
+
+/* lien direct petarade-tv.html#ABCD : ouvrir cette partie */
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(h))ouvrir(h,'err-accueil');
+window.__petaradeTV={get S(){return S;},get A(){return A;},get lien(){return lien;}};
+}
+</script>
+</body>
+</html>

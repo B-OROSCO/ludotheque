@@ -26,11 +26,12 @@ button:disabled{opacity:.4;cursor:default}
 .mut{color:var(--mut)}
 /* ----- accueil ----- */
 #accueil{align-items:center;justify-content:center;text-align:center}
-#accueil h1{font-size:8vh;letter-spacing:-.02em}
+#accueil h1{font-size:7vh;letter-spacing:-.02em}
 #accueil h1 small{display:block;font-size:3.2vh;color:var(--mut);font-family:Nunito,sans-serif;font-weight:700;letter-spacing:0;margin-top:1vh}
 .jeux{display:flex;gap:3vh;margin:3vh 0}
-.jeu{width:min(42vh,calc((92vw - 12vh)/5));border-radius:2.4vh;padding:2.6vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#2d2540,#1d1829);text-align:left;box-shadow:0 0 0 .4vh #ffffff14}
+.jeu{width:min(42vh,calc((92vw - 15vh)/6));border-radius:2.4vh;padding:2.6vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#2d2540,#1d1829);text-align:left;box-shadow:0 0 0 .4vh #ffffff14}
 .jeu h2{font-size:4.4vh}
+.jeux>.jeu:nth-last-child(n+6),.jeux>.jeu:nth-last-child(n+6)~.jeu{padding:2.2vh}.jeux>.jeu:nth-last-child(n+6) h2,.jeux>.jeu:nth-last-child(n+6)~.jeu h2{font-size:3.6vh}.jeux>.jeu:nth-last-child(n+6) p,.jeux>.jeu:nth-last-child(n+6)~.jeu p{font-size:1.8vh}
 .jeu p{margin:1vh 0 0;color:var(--mut);font-size:2vh}
 .jeu .taupes{display:flex;gap:1vh;margin-bottom:1.6vh}
 .jeu>button{margin-top:auto;align-self:flex-start}
@@ -41,6 +42,7 @@ button:disabled{opacity:.4;cursor:default}
 .jeu .croise{display:flex;gap:.8vh;margin-bottom:1.6vh}
 .jeu .croise i{width:4.4vh;height:4.4vh;border-radius:.7vh;background:#fbeec9;color:#3a2a12;display:grid;place-items:center;font:800 3vh/1 "Baloo 2",sans-serif;font-style:normal}
 .jeu .empile{display:grid;grid-template-columns:repeat(4,2.4vh);gap:.3vh;margin-bottom:1.6vh}.jeu .empile i{height:2.4vh;border-radius:.4vh;background:#2ec4b6}.jeu .empile i:nth-child(2),.jeu .empile i:nth-child(3){background:#ff8c42}.jeu .empile i:nth-child(4){background:#6b7089}
+.jeu .petards{display:flex;gap:1vh;margin-bottom:1.6vh}.jeu .petards i{width:3.4vh;height:4.6vh;border-radius:.6vh;background:#d62828;box-shadow:inset 0 1.2vh 0 #f77f00,inset 0 -1.6vh 0 #d62828,inset 0 -2.2vh 0 #fff}.jeu .petards i:nth-child(2){background:#3a86ff;box-shadow:none;border-radius:50%;width:4.6vh}.jeu .petards i:nth-child(3){background:#2ec4b6;box-shadow:none;border-radius:50%;width:4.6vh}.jeu .petards i:nth-child(4){background:#ffb400;box-shadow:none;border-radius:50%;width:4.6vh}
 .jeu .lames{display:flex;gap:1vh;margin-bottom:1.6vh}.jeu .lames i{width:8vh;height:.8vh;margin:1.3vh 0;border-radius:99px;background:#e63946;transform:rotate(-14deg)}.jeu .lames i+i{background:#2bb673;transform:rotate(14deg)}
 .actions{display:flex;gap:2vh;justify-content:center;flex-wrap:wrap}
 .aide{max-width:120vh;color:var(--mut);font-size:2.2vh;margin:1vh auto 0}
@@ -170,6 +172,13 @@ button.c:disabled{opacity:1;cursor:default}
       <p>2 joueurs · 5 min la manche</p>
       <button id="b-empilo">Nouveau duel</button>
     </div>
+    <div class="jeu">
+      <div class="petards"><i></i><i></i><i></i><i></i></div>
+      <h2>Pétarade</h2>
+      <p>L’arène à pétards (genre Bomberman) sur la télé : chacun dirige son personnage avec son téléphone ; la télécommande et l’ordinateur peuvent compléter.</p>
+      <p>1 à 4 joueurs · 3 min la manche</p>
+      <button id="b-petarade">Nouvelle partie</button>
+    </div>
   </div>
   <div class="actions">
     <button id="b-reprendre" hidden></button>
@@ -220,6 +229,7 @@ $('b-croisemots').onclick=()=>{location.href='tv-croisemots.html';};
 $('b-piments').onclick=()=>{location.href='tv-piments.html#nouvelle';};
 $('b-estoc').onclick=()=>{location.href='estoc-tv.html';};
 $('b-empilo').onclick=()=>{location.href='empilo-tv.html';};
+$('b-petarade').onclick=()=>{location.href='petarade-tv.html';};
 $('b-afficher').onclick=()=>{saisie='';majSaisie();montrer('saisie');$('clavier').querySelector('button').focus();};
 
 /* ---------- saisie du code ---------- */
@@ -238,7 +248,7 @@ document.addEventListener('keydown',e=>{
 });
 majSaisie();
 
-const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html'};
+const PAGES_TELE={codenames:'tv.html',pimentstv:'tv-piments.html',scrabble:'tv-croisemots.html',escrime:'estoc-tv.html',empilo:'empilo-tv.html',petarade:'petarade-tv.html'};
 async function pageTele(code){try{const r=await Salon.req('suivre',null,'&code='+String(code).toUpperCase()+'&depuis=999999');return PAGES_TELE[r.jeu];}catch(e){return null;}}
 async function ouvrir(code,err){
   $(err).textContent='Recherche de la partie…';

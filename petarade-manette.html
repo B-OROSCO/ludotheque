@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f2a1e">
+<title>Pétarade · manette</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone d'un joueur de Pétarade à la télé : on choisit sa couleur, puis le téléphone devient une manette
+   (croix à gauche, bouton Pétard à droite). L'arène est sur la télé (petarade-tv.html). */
+:root{--fond:#0f2a1e;--fond2:#173d2c;--ink:#f1efe9;--mut:#b8d4c2;--or:#ffb400;--moi:#3d6b55}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+body.joue{height:100svh;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 14px;background:#24543e;color:var(--ink);font-weight:800;cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--or);color:#2a1d00}
+button:disabled{opacity:.35}
+input{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#10241a;font-weight:800;width:100%}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ff8f7d;min-height:1.3em;margin:8px 0}
+.boite{max-width:640px;margin:0 auto;height:100%}
+body.joue .boite{max-width:none}
+#entree h1{font-size:36px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:12px}.ligne>*{flex:1}
+.astuce{font-size:13px;color:var(--mut);margin:10px 0 0}
+#salle{height:100%;display:flex;flex-direction:column}
+.tete{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--mut);flex:none}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:var(--moi);color:#10241a}
+.tete .etat{color:#ff8f7d;font-size:12px}
+.statut{background:var(--fond2);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.choix button{padding:14px 8px;line-height:1.2;color:#10241a;display:flex;flex-direction:column;align-items:center;gap:4px}
+.choix button small{display:block;font-weight:600;opacity:.85;font-size:13px}
+.choix button.on{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--ink)}
+.opt{margin:10px 0}
+.opt>span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--fond)}
+/* ----- la manette ----- */
+#jeu{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.info{flex:none;display:flex;align-items:center;gap:10px;background:var(--fond2);border-radius:14px;padding:8px 12px;box-shadow:inset 6px 0 0 var(--moi)}
+.info canvas{flex:none}
+.info .gros{font:800 20px/1.1 "Baloo 2",sans-serif}
+.info .droite{margin-left:auto;text-align:right;font-size:13px;color:var(--mut)}
+.info .droite b{display:block;font:800 20px/1 "Baloo 2",sans-serif;color:var(--ink)}
+.manette{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-around;gap:16px;position:relative}
+.croix{position:relative;width:min(62vw,56svh,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#24543e 0 30%,#1c4a35 31%);touch-action:none}
+.croix i{position:absolute;width:34%;height:34%;display:grid;place-items:center;font-style:normal;font-size:34px;color:#ffffffb0;border-radius:16px;background:#2f6b50;border-bottom:5px solid #0006;pointer-events:none}
+.croix i.on{background:var(--moi);color:#10241a;transform:translateY(2px)}
+.croix .u{left:33%;top:2%}.croix .d{left:33%;bottom:2%}.croix .l{left:2%;top:33%}.croix .r{right:2%;top:33%}
+.bombe{width:min(40vw,44svh,210px);aspect-ratio:1;border-radius:50%;background:#d62828;color:#fff;font:800 22px/1.1 "Baloo 2",sans-serif;border-bottom:8px solid #7a1010;box-shadow:0 6px 20px #0008;touch-action:none}
+.bombe.on{transform:translateY(4px);border-bottom-width:4px;background:#f04848}
+.voile{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#0f2a1ee6;padding:10px;border-radius:14px}
+.voile .gros{font:800 56px/1 "Baloo 2",sans-serif;color:var(--or)}
+.voile h2{font-size:28px;margin-bottom:6px}
+.voile p{margin:0 0 12px;font-size:14px}
+.lent{flex:none;font-size:12px;color:#ffcf8a;text-align:center}
+.pied{display:flex;gap:8px;margin-top:8px;flex:none}
+.pied button{flex:1;font-size:13px;padding:8px}
+/* téléphone debout : croix en haut, pétard en bas */
+@media (orientation:portrait){.manette{flex-direction:column;justify-content:space-evenly}.croix{width:min(78vw,40svh,320px)}.bombe{width:min(44vw,22svh,180px)}}
+</style>
+</head>
+<body>
+<div class="boite">
+<section id="entree">
+  <h1>Pétarade</h1>
+  <p class="mut">L’arène est sur la télé ; votre téléphone devient la manette de votre personnage. Ouvrez « Pétarade » dans la Ludothèque à la télé (page tv.html) pour créer la partie et afficher son code.</p>
+  <label for="e-code">Code de la partie (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="astuce">Conseil : tournez le téléphone à l’horizontale, la croix sous le pouce gauche et le pétard sous le pouce droit.</p>
+</section>
+<section id="salle" hidden>
+  <div class="tete"><span>Partie</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-salon"></div>
+  <div id="jeu" hidden>
+    <div class="info" id="info"></div>
+    <div class="manette">
+      <div class="croix" id="croix" aria-label="Croix de direction"><i class="u">▲</i><i class="l">◀</i><i class="r">▶</i><i class="d">▼</i></div>
+      <button class="bombe" id="bombe" aria-label="Poser un pétard">Pétard</button>
+      <div class="voile" id="voile" hidden></div>
+    </div>
+    <div class="lent" id="lent" hidden>Pas de liaison directe avec la télé : les commandes passent par internet et arrivent avec du retard. Mettez le téléphone sur le même Wi-Fi que la télé.</div>
+  </div>
+  <div class="pied" id="s-pied"></div>
+</section>
+</div>
+<script src="petarade-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const R=window.PetaradeRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='petarade';
+let lien=null,S=null,moi=-1,prevu=false,synchro=false;
+let st=null,stT=0,cmd={h:'',k:0,b:0},envoiT=0,vivant=true,finVue=0;
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+const PAGES={codenames:'manette.html',pimentstv:'manette-piments.html',scrabble:'manette-croisemots.html',escrime:'estoc-manette.html',empilo:'empilo-manette.html',petarade:'petarade-manette.html'};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  const code=$('e-code').value.toUpperCase();
+  try{const r=await Salon.req('suivre',null,'&code='+code+'&depuis=999999'),pg=PAGES[r.jeu];
+    if(pg&&pg!=='petarade-manette.html'){sessionStorage.setItem('ludo-rejoindre',code);location.href=pg+'#'+code;return;}}catch(e){}
+  try{entrer(await Salon.rejoindre(code,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+let auto=null;try{auto=sessionStorage.getItem('ludo-rejoindre');sessionStorage.removeItem('ludo-rejoindre');}catch(e){}
+if(codeLien&&(Salon.store.get('salle-'+codeLien)||auto===codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=R.salonVide();moi=info.place;synchro=false;st=null;
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  lien=Salon.suivre(info,{
+    coup(d,p){
+      if(!S||d.t==='in')return;
+      const b=S.b;R.appliquer(S,d,p);
+      if(S.b!==b){cmd={h:'',k:0,b:S.b};st=null;vivant=true;}
+      if(synchro&&d.t==='fin'&&S.P&&S.P.fin&&navigator.vibrate)navigator.vibrate(S.P.fin.g===monCote()?[60,40,60,40,120]:80);
+      plus();
+    },
+    etat(ok,msg){$('s-etat').textContent=msg;if(ok&&!synchro)synchro=true;plus();},
+    eclair(d,p){ // état de l'arène envoyé par la télé
+      if(!S||p!==0||!d||d.t!=='st'||!S.P||d.b!==S.P.b)return;
+      st=d;stT=performance.now();
+      const m=(d.a||[]).find(x=>x.s===monCote());
+      if(m&&vivant&&!m.v){vivant=false;if(navigator.vibrate)navigator.vibrate([80,60,200]);}
+      plus();
+    }
+  });
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const monCote=()=>S?S.cote.indexOf(moi):-1;
+const enManche=()=>S&&S.phase==='jeu'&&S.P&&!S.P.fin&&monCote()>=0;
+
+/* ---------- commandes vers la télé ---------- */
+function transmettre(change){
+  if(!lien||!enManche())return;
+  const d={t:'in',b:S.P.b,h:cmd.h,k:cmd.k};
+  envoiT=performance.now();
+  if(lien.eclair(d))return;
+  /* pas de liaison directe : par le relais, seulement quand ça change, au plus ~3 fois par seconde
+     (le relais garde chaque envoi dans le journal de la partie, limité à 3 000 coups) */
+  if(change&&!relaisT){
+    const attente=Math.max(0,relaisDernier+300-performance.now());
+    relaisT=setTimeout(()=>{relaisT=0;relaisDernier=performance.now();if(enManche())envoyer({t:'in',b:S.P.b,h:cmd.h,k:cmd.k});},attente);
+  }
+}
+let relaisT=0,relaisDernier=0;
+setInterval(()=>{if(enManche()&&performance.now()-envoiT>350)transmettre(false);$('lent').hidden=!(enManche()&&lien&&!lien.relie&&synchro);},400);
+function direction(h){if(cmd.h===h)return;cmd.h=h;majCroix();transmettre(true);}
+function petard(){if(!enManche())return;cmd.k++;transmettre(true);if(navigator.vibrate)navigator.vibrate(15);}
+function majCroix(){for(const [c,k] of [['u','up'],['d','down'],['l','left'],['r','right']])$('croix').querySelector('.'+c).classList.toggle('on',cmd.h===k);}
+
+/* croix : la direction suit le pouce (on peut glisser d'une flèche à l'autre sans lever le doigt) */
+const croix=$('croix');let doigt=null;
+function lire(e){
+  const r=croix.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  if(Math.hypot(dx,dy)<r.width*.1)return '';
+  return Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+}
+croix.addEventListener('pointerdown',e=>{e.preventDefault();doigt=e.pointerId;try{croix.setPointerCapture(e.pointerId);}catch(x){}direction(lire(e));});
+croix.addEventListener('pointermove',e=>{if(e.pointerId===doigt)direction(lire(e));});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])croix.addEventListener(ev,e=>{if(e.pointerId===doigt){doigt=null;direction('');}});
+$('bombe').addEventListener('pointerdown',e=>{e.preventDefault();$('bombe').classList.add('on');petard();});
+for(const ev of ['pointerup','pointercancel','pointerleave'])$('bombe').addEventListener(ev,()=>$('bombe').classList.remove('on'));
+for(const el of [croix,$('bombe')])el.addEventListener('contextmenu',e=>e.preventDefault());
+/* clavier (tablette, ordinateur) */
+const FL={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+document.addEventListener('keydown',e=>{
+  if(!enManche()||(e.target.closest&&e.target.closest('input')))return;
+  if(FL[e.key]){e.preventDefault();direction(FL[e.key]);}
+  else if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();petard();}
+});
+document.addEventListener('keyup',e=>{if(FL[e.key]&&cmd.h===FL[e.key])direction('');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)direction('');});
+
+/* ---------- dessin ---------- */
+function portrait(s,t){const dpr=window.devicePixelRatio||1;return `<canvas data-portrait="${s}" width="${t*dpr}" height="${t*dpr}" style="width:${t}px;height:${t}px"></canvas>`;}
+function portraits(el){const dpr=window.devicePixelRatio||1;for(const c of el.querySelectorAll('[data-portrait]')){const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);R.portrait(x,c.width/dpr,+c.dataset.portrait);}}
+function dessiner(){
+  if(!S)return;
+  const c=monCote(),jeu=S.phase==='jeu'&&S.P;
+  document.documentElement.style.setProperty('--moi',c>=0?R.COUL[c].c:'#3d6b55');
+  $('s-moi').textContent=moi<0?'spectateur':c>=0?R.NOMS[c]:(S.joueurs[moi]||{}).nom||'';
+  const joue=!!jeu&&c>=0;
+  $('s-salon').hidden=joue;$('jeu').hidden=!joue;
+  document.body.classList.toggle('joue',joue);
+  if(joue)dessinerManette();else{if(cmd.h)direction('');dessinerSalon();}
+  const pied=joue?'<button data-a="salon">Réglages et joueurs</button><button data-a="quitter">Quitter</button>':'<button data-a="quitter">Quitter</button>';
+  if($('s-pied').innerHTML!==pied)$('s-pied').innerHTML=pied;
+}
+function dessinerSalon(){
+  const c=monCote(),ia=R.ordis(S),jeu=S.phase==='jeu'&&S.P;
+  const seg=(o,vals)=>`<div class="seg" data-o="${o}">${vals.map(([v,t])=>`<button data-v="${v}" aria-pressed="${S.R[o]===v}">${t}</button>`).join('')}</div>`;
+  const bouton=s=>{const qui=S.cote[s];return `<button style="background:${R.COUL[s].c}" class="${qui===moi?'on':''}" data-s="${s}"${qui>=0&&qui!==moi||jeu&&c>=0?' disabled':''}>${portrait(s,40)}${R.NOMS[s]}<small>${qui>=0?(qui===moi?'c’est vous':esc(R.nomCote(S,s))):ia.includes(s)?'ordinateur (libre)':'place libre'}</small></button>`;};
+  const tot=S.vic.reduce((a,b)=>a+b,0);
+  const vic=tot?`<p class="astuce">Manches gagnées : ${[0,1,2,3].filter(s=>S.vic[s]||S.cote[s]>=0).map(s=>`${esc(R.nomCote(S,s))} ${S.vic[s]}`).join(' · ')}</p>`:'';
+  const h=moi<0?'<div class="statut">La partie est complète : ce téléphone la suit sans jouer.</div>':
+    `<div class="statut">${jeu?'Une manche est en cours sur la télé. Choisissez votre couleur pour la prochaine.':c<0?'<b>Choisissez votre couleur.</b> Votre personnage aura cette couleur sur la télé.':R.peutLancer(S)?'<b>Prêt !</b> Lancez la manche quand tout le monde est là.':'En attente d’un autre joueur (ou ajoutez un ordinateur).'}</div>
+    <div class="choix">${[0,1,2,3].map(bouton).join('')}</div>
+    ${c>=0&&!jeu?'<div class="ligne" style="margin-top:0"><button data-s="-1">Je regarde seulement</button></div>':''}
+    ${jeu?'':`<div class="opt"><span>Ordinateurs</span>${seg('ia',[[0,'Aucun'],[1,'1'],[2,'2'],[3,'3']])}</div>
+    <div class="opt"><span>Leur niveau</span>${seg('diff',[[0,'Tranquilles'],[1,'Malins']])}</div>
+    <div class="opt"><span>Manches pour gagner</span>${seg('man',R.MANCHES.map(v=>[v,String(v)]))}</div>
+    <div class="ligne"><button class="pri" data-a="lancer"${R.peutLancer(S)&&c>=0?'':' disabled'}>Lancer la manche</button></div>`}
+    ${vic}
+    <p class="astuce">Pendant la manche : la croix pour avancer (le pouce peut glisser d’une flèche à l’autre), le gros bouton pour poser un pétard. Regardez la télé !</p>`;
+  if($('s-salon').dataset.h!==h){$('s-salon').innerHTML=h;$('s-salon').dataset.h=h;portraits($('s-salon'));}
+}
+function dessinerManette(){
+  const c=monCote(),P=S.P,m=st&&(st.a||[]).find(x=>x.s===c);
+  const tm=st?st.tm:0;
+  const info=`${portrait(c,44)}<div><div class="gros">${esc(R.nomCote(S,c))}</div><div class="mut">${m?(m.v?`pétards ${m.m} · flamme ${m.r}${m.p?' · vitesse +'+m.p:''}`:'hors jeu pour cette manche'):'—'}</div></div>
+    <div class="droite">manches<b>${S.vic[c]} / ${S.R.man}</b></div><div class="droite">temps<b>${st?`${(tm/60)|0}:${String(tm%60).padStart(2,'0')}`:'–'}</b></div>`;
+  if($('info').dataset.h!==info){$('info').innerHTML=info;$('info').dataset.h=info;portraits($('info'));}
+  let v='';
+  if(P.fin){
+    const g=P.fin.g,champ=P.champ!=null;
+    v=`<div><h2 style="color:${g===c?'var(--or)':'var(--ink)'}">${g<0?'Manche nulle':g===c?(champ?'Vous gagnez la partie !':'Manche gagnée !'):champ?esc(R.nomCote(S,g))+' gagne la partie':'Manche pour '+esc((P.places.find(p=>p.s===g)||{}).ia?'l’ordinateur '+R.NOMS[g].toLowerCase():R.nomCote(S,g))}</h2>
+      <p>Manches : ${P.places.map(p=>`${esc(p.ia?R.NOMS[p.s]:R.nomCote(S,p.s))} ${S.vic[p.s]}`).join(' · ')}</p>
+      <div class="ligne"><button class="pri" data-a="lancer">${champ?'Nouvelle partie':'Manche suivante'}</button><button data-a="salon">Réglages</button></div></div>`;
+  }else if(!st||!st.go)v='<div><div class="gros">Prêt ?</div><p>La manche démarre sur la télé.</p></div>';
+  else if(m&&!m.v)v='<div><h2>Boum !</h2><p>Vous êtes hors jeu pour cette manche. Regardez la fin sur la télé.</p></div>';
+  const vo=$('voile');
+  if(vo.dataset.h!==v){vo.innerHTML=v;vo.dataset.h=v;vo.hidden=!v;}
+}
+document.addEventListener('click',e=>{
+  if(!lien||!S)return;
+  const b=e.target.closest('button');if(!b||b.disabled||b.id==='bombe')return;
+  if(b.dataset.s!=null){envoyer({t:'cote',s:+b.dataset.s});return;}
+  if(b.dataset.v!=null&&b.parentElement.dataset.o){envoyer({t:'regl',o:b.parentElement.dataset.o,v:+b.dataset.v});return;}
+  switch(b.dataset.a){
+    case 'lancer':envoyer({t:'lancer'});break;
+    case 'salon':
+      if(enManche()&&!confirm('Revenir aux réglages ? La manche en cours sera abandonnée.'))return;
+      envoyer({t:'salon'});break;
+    case 'quitter':
+      if(enManche()&&!confirm('Quitter la partie ? Votre personnage restera immobile jusqu’à la fin de la manche.'))return;
+      {const l=lien,c=monCote();direction('');if(c>=0){l.envoyer({t:'liberer',s:c});setTimeout(()=>l.fermer(),2000);}else l.fermer();}
+      lien=null;S=null;Salon.eveil(false);document.body.className='';
+      $('salle').hidden=true;$('entree').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(x){}break;
+  }
+});
+}
+</script>
+</body>
+</html>
