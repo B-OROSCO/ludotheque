@@ -3,7 +3,7 @@
    Enchères (Petite, Garde, Garde sans, Garde contre), chien et écart, appel au roi à 5, poignées, petit au bout, chelem.
    Chaque place est tenue par un humain ou par l'ordinateur ; à plusieurs humains, la main est cachée entre deux joueurs. */
 const css=`
-#tt-app{--cw:52px}
+#tt-app{--cw:70px;--tw:var(--cw)}
 .btr,.ltr{background:#4a1d57}
 .tt-zone{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tt-zone[hidden],.tt-cover[hidden],#tt-app [hidden]{display:none!important}
@@ -20,10 +20,12 @@ const css=`
 .tt-chien .tt-back{width:calc(var(--cw)*.6);height:calc(var(--cw)*.86)}
 .tt-back{width:var(--cw);height:calc(var(--cw)*1.44);border-radius:calc(var(--cw)*.12);background:repeating-linear-gradient(45deg,#7b2d8b 0 4px,#5f2170 4px 8px);box-shadow:inset 0 0 0 2px #fff,0 2px 4px #0005;flex:none}
 .card.tt-at{background:#fff4d6;color:#3b2a10}
-.card.tt-at .tt-big{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 calc(var(--cw)*.46)/1 "Baloo 2",sans-serif;color:#7b2d8b}
-.card.tt-bout{box-shadow:0 2px 4px #0005,inset 0 0 0 2px #7b2d8b}
-.card.tt-exc .tt-big{top:30%;color:#c8102e}
-.card.tt-exc .tt-ex{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:calc(var(--cw)*.17);color:#3b2a10}
+.card.tt-at{box-shadow:0 2px 4px #0005,inset 0 0 0 calc(var(--cw)*.035) #e0b85a}
+.card.tt-at .r{color:#7b2d8b}
+.card.tt-at .tt-art{position:absolute;left:12%;right:8%;top:27%;bottom:15%;width:80%;height:58%;margin:auto}
+.card.tt-at .tt-nom{position:absolute;left:2px;right:2px;bottom:4%;text-align:center;font:800 calc(var(--cw)*.115)/1.1 Nunito,sans-serif;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;color:#3b2a10}
+.card.tt-bout{box-shadow:0 2px 4px #0005,inset 0 0 0 calc(var(--cw)*.05) #7b2d8b}
+.card.tt-exc .r{color:#c8102e}
 .tt-me .card.tt-new{box-shadow:0 0 0 3px #7bdff2,0 4px 8px #0005}
 .tt-me .card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px #ffd23f,0 8px 12px #0006}
 .tt-me{display:flex;flex-direction:column;gap:4px;min-height:calc(var(--cw)*1.6)}
@@ -44,8 +46,11 @@ const css=`
 .tt-res{width:100%;font-size:14px}
 .tt-res td{padding:2px 4px}
 .tt-res td.n{text-align:right;font-variant-numeric:tabular-nums}
-.view.jeu #tt-app{--cw:60px}
-@media(max-width:700px){.tt-table{aspect-ratio:1.35/1;border-radius:60px}#tt-app,.view.jeu #tt-app{--cw:42px}.tt-seat{font-size:11px}.tt-seat .nm{padding:1px 7px}}`;
+.view.jeu #tt-app{--cw:92px}
+.view.jeu .tt-table{aspect-ratio:2.2/1}
+.tt-table>.card{--cw:calc(var(--tw,70px)*1.1)}
+.tt-chien .card{--cw:calc(var(--tw,70px)*.8)}
+@media(max-width:700px){.tt-table,.view.jeu .tt-table{aspect-ratio:1.35/1;border-radius:60px}#tt-app{--cw:54px}.view.jeu #tt-app{--cw:62px}.card.tt-at .tt-nom{display:none}.card.tt-at .tt-art{bottom:6%;height:64%}.tt-seat{font-size:11px}.tt-seat .nm{padding:1px 7px}.tt-seat .tt-sub{white-space:normal;max-width:6.5em}}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 
 /* ================= Moteur ================= */
@@ -420,14 +425,65 @@ function step(){
 function done(p){G.last=p;if(nHum()>1&&G.phase!=='ecart'&&!(G.phase==='play'&&G.turn===p))G.viewer=-1;step();}
 
 /* ---- affichage ---- */
+/* ---- arcanes : un dessin par atout (1 à 21) et pour l'Excuse (0, le Mat), dans un carré 40×40 ---- */
+const NOMS=['L’Excuse','Le Bateleur','La Papesse','L’Impératrice','L’Empereur','Le Pape','L’Amoureux','Le Chariot','La Justice','L’Ermite','La Roue','La Force','Le Pendu','La Mort','Tempérance','Le Diable','Maison Dieu','L’Étoile','La Lune','Le Soleil','Le Jugement','Le Monde'];
+const etoile=(cx,cy,R,r,n,f,rot=0)=>{let d='';for(let i=0;i<2*n;i++){const a=(rot+i*180/n-90)*Math.PI/180,q=i%2?r:R;d+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1);}return `<path d="${d}z" fill="${f}"/>`;};
+const OR='#e0a100',OR2='#a87400',VI='#7b2d8b',RO='#c8102e',BL='#2f6db5',VE='#2a7d6b',BR='#3b2a10',BO='#8a5a2b',PE='#f2c79b',GR='#9aa3ad',CI='#fff4d6';
+const ART=[
+/* 0 le Mat : bonnet de fou à grelots */
+`<path d="M8 30C8 22 10 14 3 9c8-1 13 5 17 13v8z" fill="${RO}"/><path d="M32 30c0-8-2-16 5-21-8-1-13 5-17 13v8z" fill="${OR}"/><path d="M14 25c2-8 4-14 6-21 2 7 4 13 6 21z" fill="${BL}"/><rect x="7" y="28" width="26" height="6" rx="2" fill="${VI}"/><g fill="#ffd23f" stroke="${OR2}"><circle cx="3" cy="9" r="2.4"/><circle cx="37" cy="9" r="2.4"/><circle cx="20" cy="4" r="2.4"/></g>${etoile(20,31,2.2,1,5,'#ffd23f')}`,
+/* 1 le Bateleur : infini, baguette, gobelet et dé sur la table */
+`<path d="M7 10c2.5-3.5 5.5-3.5 7 0s4.5 3.5 7 0c-2.5-3.5-5.5-3.5-7 0s-4.5 3.5-7 0z" fill="none" stroke="${VI}" stroke-width="1.8"/><path d="M30 6l-6 14" stroke="${BR}" stroke-width="2" stroke-linecap="round"/>${etoile(30.5,5,4.5,1.4,4,'#ffd23f')}<path d="M10 17h8l-1.5 6h-5z" fill="${OR}"/><rect x="13" y="23" width="2" height="3" fill="${OR}"/><rect x="21" y="20" width="6" height="6" rx="1" fill="#fff" stroke="${BR}"/><circle cx="24" cy="23" r="1" fill="${RO}"/><rect x="5" y="26" width="30" height="4" rx="1" fill="${BO}"/><path d="M9 30v9M31 30v9" stroke="${BO}" stroke-width="2.4"/>`,
+/* 2 la Papesse : tiare et livre ouvert */
+`<path d="M13.5 21c0-9 3-14 6.5-17 3.5 3 6.5 8 6.5 17z" fill="#fff" stroke="${OR}" stroke-width="1.4"/><path d="M14 18h12M15 13h10M16.6 8.5h6.8" stroke="${OR}" stroke-width="2"/><path d="M20 0.5v4M18.3 2.2h3.4" stroke="${OR}" stroke-width="1.3"/><path d="M5 25l15 3 15-3v11l-15 3-15-3z" fill="#fff" stroke="${BL}" stroke-width="1.5"/><path d="M20 28v11M8 28.5l9 1.8M8 32l9 1.8M32 28.5l-9 1.8M32 32l-9 1.8" stroke="${BL}" stroke-width="1"/>`,
+/* 3 l'Impératrice : couronne et écu à l'aigle */
+`<path d="M7 20l3-12 5 7 5-11 5 11 5-7 3 12z" fill="${OR}" stroke="${OR2}"/><rect x="7" y="19" width="26" height="4" rx="1" fill="${RO}"/><g fill="${RO}"><circle cx="10" cy="8" r="1.6"/><circle cx="20" cy="4" r="1.6"/><circle cx="30" cy="8" r="1.6"/></g><path d="M12 25h16v6c0 4-4 7-8 8-4-1-8-4-8-8z" fill="${BL}"/><path d="M14 28l6 3 6-3-2 4-4 4-4-4z" fill="${OR}"/>`,
+/* 4 l'Empereur : globe crucifère et sceptre */
+`<circle cx="15" cy="27" r="9" fill="${OR}"/><path d="M6 27h18M15 18v18" stroke="${OR2}" stroke-width="1.4"/><path d="M15 18v-7M11.5 13.5h7" stroke="${OR}" stroke-width="2.4" stroke-linecap="round"/><path d="M31 39V11" stroke="${VI}" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="8" r="4" fill="${RO}"/>${etoile(31,8,2.4,1,4,'#ffd23f')}`,
+/* 5 le Pape : croix à trois traverses et clés croisées */
+`<g stroke="${OR2}" stroke-width="2" fill="none"><path d="M9 35L29 21M31 35L11 21"/><circle cx="7" cy="36.5" r="2.6"/><circle cx="33" cy="36.5" r="2.6"/><path d="M27.5 22.2l2 2.6M9 21.6l-2 2.6"/></g><path d="M20 39V3M16 6h8M14 11h12M12 16h16" stroke="${OR}" stroke-width="2.6" stroke-linecap="round"/>`,
+/* 6 l'Amoureux : deux cœurs et la flèche */
+`<path d="M13 32C-1 23 5 12 13 18c8-6 14 5 0 14z" fill="${RO}"/><path d="M27 26C15 18 20 8 27 13c7-5 12 5 0 13z" fill="#f07a9a"/><path d="M4 36L34 7" stroke="${BR}" stroke-width="1.6"/><path d="M36 5l-7 1.5 5.5 5.5z" fill="${BR}"/><path d="M4 36l-1-4M4 36l4 1M6.5 33.5l-1-4M6.5 33.5l4 1" stroke="${VI}" stroke-width="1.4"/>`,
+/* 7 le Chariot : dais étoilé et deux roues */
+`<path d="M7 12h26l-3-7H10z" fill="${BL}"/>${etoile(15,8.5,2,.8,5,'#ffd23f')}${etoile(25,8.5,2,.8,5,'#ffd23f')}<path d="M10 12v10M30 12v10" stroke="${OR}" stroke-width="2.2"/><rect x="5" y="21" width="30" height="9" rx="2" fill="${VI}"/><path d="M8 25.5h24" stroke="${OR}" stroke-width="1.4"/><g fill="#fff" stroke="${BR}" stroke-width="2"><circle cx="12" cy="33" r="5"/><circle cx="28" cy="33" r="5"/></g><g fill="${BR}"><circle cx="12" cy="33" r="1.4"/><circle cx="28" cy="33" r="1.4"/></g>`,
+/* 8 la Justice : glaive et balance */
+`<path d="M20 3v28" stroke="${GR}" stroke-width="2.6"/><path d="M20 1l1.3 3h-2.6z" fill="${GR}"/><path d="M15 30h10" stroke="${OR}" stroke-width="2.6" stroke-linecap="round"/><path d="M20 31v6" stroke="${BO}" stroke-width="2.6"/><circle cx="20" cy="38" r="1.6" fill="${OR}"/><path d="M6 12h28" stroke="${OR}" stroke-width="2" stroke-linecap="round"/><path d="M6 12L2 23M6 12l4 11M34 12l-4 11M34 12l4 11" stroke="${OR}" stroke-width=".9"/><path d="M1 23h10a5 3.5 0 0 1-10 0zM29 23h10a5 3.5 0 0 1-10 0z" fill="${OR}"/>`,
+/* 9 l'Ermite : bâton et lanterne */
+`<circle cx="25" cy="24" r="12" fill="#ffd23f" opacity=".35"/><path d="M8 39L14 4" stroke="${BO}" stroke-width="2.4" stroke-linecap="round"/><path d="M13.6 7q7-3 11.4 4.5" stroke="${BR}" stroke-width="1.2" fill="none"/><path d="M22 15l3-4 3 4z" fill="${BR}"/><path d="M21 15h8l2 4v10l-2 3h-8l-2-3V19z" fill="#ffd23f" stroke="${BR}" stroke-width="1.4"/><path d="M25 19c2.4 3 2.4 6 0 8.5-2.4-2.5-2.4-5.5 0-8.5z" fill="${RO}"/>`,
+/* 10 la Roue de Fortune */
+`<path d="M14 9l1-6 2.5 3 2.5-4 2.5 4 2.5-3 1 6z" fill="${OR}"/><circle cx="20" cy="24" r="13" fill="#fde7b0" stroke="${BO}" stroke-width="3"/><path d="M7 24h26M20 11v26M10.8 14.8l18.4 18.4M29.2 14.8L10.8 33.2" stroke="${BO}" stroke-width="1.6"/><circle cx="20" cy="24" r="3.4" fill="${OR}" stroke="${BO}"/><path d="M33 24h5v6" stroke="${BR}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+/* 11 la Force : tête de lion */
+`${etoile(20,21,18,13,14,'#c8641e')}<circle cx="11.5" cy="12" r="3.4" fill="#f2b04a"/><circle cx="28.5" cy="12" r="3.4" fill="#f2b04a"/><circle cx="20" cy="22" r="10.5" fill="#f2b04a"/><g fill="${BR}"><circle cx="16" cy="19" r="1.5"/><circle cx="24" cy="19" r="1.5"/><path d="M17.5 23.5h5L20 26.5z"/></g><path d="M20 26.5v1.5M16.5 28.5q3.5 2.6 7 0" stroke="${BR}" stroke-width="1.2" fill="none"/>`,
+/* 12 le Pendu : pendu par un pied, jambes en 4 */
+`<path d="M3 4h34" stroke="${BO}" stroke-width="3" stroke-linecap="round"/><path d="M6 4v35M34 4v35" stroke="${BO}" stroke-width="2.6"/><path d="M20 4v5" stroke="${BR}" stroke-width="1.2"/><path d="M20 9v12M20 21l6-5.5-5.4-3.5" stroke="${RO}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 20h10l-1 11h-8z" fill="${BL}"/><path d="M15.5 22l-2 7M24.5 22l2 7" stroke="${PE}" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="34.5" r="3.6" fill="${PE}"/><path d="M16.4 35q3.6 4 7.2 0" stroke="#ffd23f" stroke-width="1.6" fill="none"/>`,
+/* 13 la Mort : faux et crâne */
+`<path d="M9 39L28 5" stroke="${BO}" stroke-width="2.4" stroke-linecap="round"/><path d="M28 5C20 0 9 2 3 9c9-3 17-3 23 1z" fill="${GR}"/><path d="M27 20a7.5 7.5 0 0 1 7.5 7.5V31h-3v4h-9v-4h-3v-3.5A7.5 7.5 0 0 1 27 20z" fill="#fff" stroke="${BR}" stroke-width="1.2"/><g fill="${BR}"><circle cx="24.3" cy="27.5" r="1.8"/><circle cx="29.7" cy="27.5" r="1.8"/><path d="M27 30l1 2h-2z"/></g><path d="M25 35v-2.5M27 35v-2.5M29 35v-2.5" stroke="${BR}" stroke-width=".8"/>`,
+/* 14 Tempérance : l'eau versée d'un vase dans l'autre */
+`<path d="M13 11C23 11 28 17 29 27" stroke="#7bdff2" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M5 5h9l-1 3c3 2 3 8 0 10H6c-3-2-3-8 0-10z" fill="${BL}"/><path d="M24 24h10l-1 3c3 2 3 8 0 10h-8c-3-2-3-8 0-10z" fill="${RO}"/><path d="M6 12h7M25 31h8" stroke="${OR}" stroke-width="1.4"/>`,
+/* 15 le Diable : tête cornue */
+`<path d="M12.5 13C9 9 8 5 9 1c3.5 3 5.5 6.5 6.5 10zM27.5 13c3.5-4 4.5-8 3.5-12-3.5 3-5.5 6.5-6.5 10z" fill="${BR}"/><path d="M9 18c0-6 5-10 11-10s11 4 11 10-3 14-11 19C12 32 9 24 9 18z" fill="${RO}"/><path d="M13 17l6 2.5-6 1.3zM27 17l-6 2.5 6 1.3z" fill="#ffd23f"/><path d="M14.5 27q5.5 4.5 11 0" stroke="${BR}" stroke-width="1.6" fill="none"/><path d="M16.5 28.3l1 2 1-1.4M23.5 28.3l-1 2-1-1.4" fill="#fff"/>`,
+/* 16 la Maison Dieu : tour frappée par la foudre */
+`<path d="M37 1l-8 9h5l-7 9" stroke="#ffd23f" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M11 39V15h18v24z" fill="#d8b98a" stroke="${BO}"/><path d="M10 15V10h4v2h3v-2h4v2h3v-2h4v5z" fill="#d8b98a" stroke="${BO}"/><path d="M17 39v-6a3 3 0 0 1 6 0v6z" fill="${BR}"/><rect x="14" y="19" width="3" height="4" fill="${BR}"/><rect x="23" y="19" width="3" height="4" fill="${BR}"/><g transform="rotate(28 30 6)"><path d="M24 9l1-6 3 3 2-4 2 4 3-3 1 6z" fill="${OR}"/></g><g fill="${RO}"><circle cx="6" cy="20" r="1.2"/><circle cx="4" cy="28" r="1.2"/><circle cx="34" cy="25" r="1.2"/><circle cx="36" cy="32" r="1.2"/></g>`,
+/* 17 l'Étoile : grande étoile, petites étoiles, eau */
+`${etoile(20,15,12,5,8,OR)}${etoile(20,15,6,2.6,8,'#ffd23f',22.5)}${etoile(5,5,3,1.2,8,'#ffd23f')}${etoile(35,5,3,1.2,8,'#ffd23f')}${etoile(4,20,3,1.2,8,'#ffd23f')}${etoile(36,20,3,1.2,8,'#ffd23f')}${etoile(9,30,2.5,1,8,'#ffd23f')}${etoile(31,30,2.5,1,8,'#ffd23f')}<path d="M0 34q5-3 10 0t10 0 10 0 10 0v6H0z" fill="${BL}"/>`,
+/* 18 la Lune : croissant, gouttes, deux tours */
+`<circle cx="20" cy="12" r="10" fill="#ffd23f"/><circle cx="25" cy="10" r="9" fill="${CI}"/><g fill="${RO}"><path d="M14 25q1.5 2.2 0 3.4-1.5-1.2 0-3.4z"/><path d="M20 27q1.5 2.2 0 3.4-1.5-1.2 0-3.4z"/><path d="M26 25q1.5 2.2 0 3.4-1.5-1.2 0-3.4z"/></g><path d="M2 39V24h2v2h2v-2h2v2h2v-2h2v15zM28 39V24h2v2h2v-2h2v2h2v-2h2v15z" fill="#d8b98a" stroke="${BO}"/><path d="M12 39q8-5 16 0" fill="${BL}"/>`,
+/* 19 le Soleil : visage et rayons */
+`${etoile(20,20,19,11,16,OR)}${etoile(20,20,16,11,16,'#ffd23f',11.25)}<circle cx="20" cy="20" r="10.5" fill="#ffd23f" stroke="${OR}"/><g fill="${BR}"><circle cx="16.5" cy="18" r="1.3"/><circle cx="23.5" cy="18" r="1.3"/></g><path d="M15.5 23q4.5 3.5 9 0" stroke="${BR}" stroke-width="1.3" fill="none"/><g fill="#f5a06a" opacity=".7"><circle cx="14" cy="22" r="1.6"/><circle cx="26" cy="22" r="1.6"/></g>`,
+/* 20 le Jugement : nuée, trompette à bannière, ressuscité */
+`<g fill="#cfe3f5"><circle cx="9" cy="8" r="6"/><circle cx="20" cy="6" r="7"/><circle cx="31" cy="8" r="6"/><rect x="5" y="8" width="30" height="5"/></g><path d="M16 12l11 13" stroke="${OR}" stroke-width="2.2"/><path d="M24.5 24.5l6-5 2 10z" fill="${OR}"/><path d="M18 14.5h7v7l-3.5-2-3.5 2z" fill="#fff" stroke="${RO}"/><path d="M21.5 15.5v4.5M19.5 17.5h4" stroke="${RO}" stroke-width="1.2"/><circle cx="10" cy="28" r="3" fill="${PE}"/><path d="M6.5 31l-2-5M13.5 31l2-5" stroke="${PE}" stroke-width="2" stroke-linecap="round"/><rect x="2" y="32" width="16" height="7" rx="1" fill="${GR}"/>`,
+/* 21 le Monde : couronne de laurier autour d'une étoile */
+`<ellipse cx="20" cy="21" rx="11" ry="15" fill="none" stroke="${VE}" stroke-width="2"/>${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,x=20+11*Math.sin(a),y=21-15*Math.cos(a),t=Math.atan2(15*Math.sin(a),11*Math.cos(a))*180/Math.PI;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="1.5" transform="rotate(${(t+(i%2?35:-35)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i%2?VE:'#4fa25a'}"/>`;}).join('')}<path d="M18 6h4M18 36h4" stroke="${RO}" stroke-width="3"/>${etoile(20,21,7,3,5,VI)}<g fill="${OR}"><circle cx="4" cy="4" r="2.4"/><circle cx="36" cy="4" r="2.4"/><circle cx="4" cy="37" r="2.4"/><circle cx="36" cy="37" r="2.4"/></g>`];
+const artSVG=r=>`<svg class="tt-art" viewBox="0 0 40 40" aria-hidden="true">${ART[r]}</svg>`;
 function cardHTML(c,cls='',attr=''){
   const tag=/data-k=/.test(attr)?'button':'div';
   let inner,k='card';
-  if(c.s===5){k+=' tt-at tt-exc tt-bout';inner='<span class="r">★</span><span class="tt-big">★</span><span class="tt-ex">Excuse</span>';}
-  else if(c.s===4){k+=' tt-at'+(isBout(c)?' tt-bout':'');inner=`<span class="r">${c.r}</span><span class="tt-big">${c.r}</span>`;}
+  if(c.s===5){k+=' tt-at tt-exc tt-bout';inner=`<span class="r">★</span>${artSVG(0)}<span class="tt-nom">${NOMS[0]}</span>`;}
+  else if(c.s===4){k+=' tt-at'+(isBout(c)?' tt-bout':'');inner=`<span class="r">${c.r}</span>${artSVG(c.r)}<span class="tt-nom">${NOMS[c.r]}</span>`;}
   else{if(c.s===1||c.s===2)k+=' red';const r=RL[c.r]||c.r;inner=`<span class="r">${r}</span><span class="s1">${SU[c.s]}</span><span class="s2">${SU[c.s]}</span>`;}
   const lab=nomCarte(c).replace(/^(le |la |l’)/,'').replace(/^./,m=>m.toUpperCase());
-  return `<${tag} class="${k} ${cls}" ${attr} aria-label="${lab}">${inner}</${tag}>`;
+  const lab2=c.s===4?`${lab}, ${NOMS[c.r]}`:lab;
+  return `<${tag} class="${k} ${cls}" ${attr} aria-label="${lab2}" title="${lab2}">${inner}</${tag}>`;
 }
 function sortHand(h){
   const o=c=>c.s===5?-1:c.s===4?0:[0,1,3,2].indexOf(c.s)+1;
@@ -586,7 +642,7 @@ $('tt-cancel').addEventListener('click',()=>showSetup(false));
 $('tt-new').addEventListener('click',()=>showSetup(true));
 
 /* ---- essais : parties jouées par l'ordinateur seul, sans affichage ---- */
-window.__tarot={legal,trickWin,evalHand,botEcart,ecartOK,appelables,demi,newDeck,
+window.__tarot={cardHTML,legal,trickWin,evalHand,botEcart,ecartOK,appelables,demi,newDeck,
   sim(n,donnes){
     const sv={R,M,G};
     R={n,seats:Array.from({length:n},(_,i)=>({nom:'J'+i,h:false}))};
