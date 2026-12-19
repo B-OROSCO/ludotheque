@@ -52,6 +52,7 @@ st.textContent=`
 #ar-app .btn.ar-roll{font-size:19px;padding:10px 20px;background:#e63946;color:#fff;box-shadow:0 4px 0 #a3222d;border:0}
 #ar-app .btn.ar-roll:active{transform:translateY(3px);box-shadow:0 1px 0 #a3222d}
 #ar-app .ar-mvn{display:inline-flex;align-items:center;gap:6px}
+#ar-app .ar-nd{font-weight:700;font-size:14px}
 #ar-app .ar-mvn .btn{min-width:44px;padding:6px 10px;font-size:20px;line-height:1}
 #ar-app .ar-cible{animation:ar-cli 1s ease-in-out infinite}
 @keyframes ar-cli{50%{stroke-opacity:.35}}
@@ -357,7 +358,7 @@ function brelan(c){
 }
 function debutTour(){
   const p=G.cur;
-  G.phase='renfort';G.pool=renforts(p);G.conquis=false;G.sel=-1;G.cible=-1;G.dep=null;G.nmv=0;
+  ndA=3;G.phase='renfort';G.pool=renforts(p);G.conquis=false;G.sel=-1;G.cible=-1;G.dep=null;G.nmv=0;
 }
 /* connectés par des territoires du même joueur (pour la manœuvre) */
 function relies(a,b){
@@ -394,7 +395,7 @@ function appliquer(d){
     case 'at':{ // une attaque : dés tirés par l'attaquant
       const{a,b}=d;
       if(G.phase!=='attaque'||G.own[a]!==p||G.own[b]===p||!ADJ[a].has(b)||G.arm[a]<2)return false;
-      const na=Math.min(3,G.arm[a]-1),nd=Math.min(2,G.arm[b]);
+      const na=Math.max(1,Math.min(3,G.arm[a]-1,d.n||3)),nd=Math.min(2,G.arm[b]); // d.n : dés choisis par l'attaquant
       const ra=d.ra.slice(0,na).sort((x,y)=>y-x),rd=d.rd.slice(0,nd).sort((x,y)=>y-x);
       let pa=0,pd=0;
       for(let k=0;k<Math.min(na,nd);k++){if(ra[k]>rd[k])pd++;else pa++;}
@@ -673,7 +674,9 @@ function rendu(){
   }else if(G.phase==='attaque'){
     if(G.sel>=0&&G.cible>=0&&G.arm[G.sel]>1&&G.own[G.cible]!==G.cur){
       st.textContent=`${nomT(G.sel)} (${G.arm[G.sel]}) attaque ${nomT(G.cible)} (${G.arm[G.cible]}) : lancez les dés (ou touchez encore la cible).`;
-      act.innerHTML=B('at1','🎲 Lancer les dés',0,0,'ar-roll')+B('atx','Jusqu’au bout',1)+B('ann','Annuler',1)+B('fa','Fin des attaques',1);
+      const mx=Math.min(3,G.arm[G.sel]-1),nv=Math.min(ndA,mx);
+      if(mx>1)act.innerHTML=`<span class="ar-mvn ar-nd" title="Moins de dés : moins d’armées obligées d’entrer dans le territoire conquis">Dés :${[1,2,3].filter(k=>k<=mx).map(k=>`<button class="btn${k===nv?'':' alt'}" data-a="nd${k}" aria-pressed="${k===nv}">${k}</button>`).join('')}</span>`;
+      act.innerHTML+=B('at1','🎲 Lancer '+(nv>1?nv+' dés':'1 dé'),0,0,'ar-roll')+B('atx','Jusqu’au bout',1)+B('ann','Annuler',1)+B('fa','Fin des attaques',1);
     }else if(G.sel>=0&&G.arm[G.sel]>1){
       const k=attaquables().length;
       st.textContent=`Depuis ${nomT(G.sel)} (${G.arm[G.sel]}) : ${k} territoire${k>1?'s':''} attaquable${k>1?'s':''}, en rouge. Touchez celui à attaquer.`;
@@ -770,7 +773,8 @@ function auTerritoire(t){
     rendu();
   }
 }
-function attaque(){return{t:'at',a:G.sel,b:G.cible,ra:[de(),de(),de()],rd:[de(),de()]};}
+let ndA=3; // dés d'attaque choisis (moins de dés = moins d'armées obligées d'avancer)
+function attaque(){return{t:'at',a:G.sel,b:G.cible,n:ndA,ra:[de(),de(),de()],rd:[de(),de()]};}
 const maxNb=()=>G.phase==='deplacer'?G.dep.max:G.arm[G.sel]-1,minNb=()=>G.phase==='deplacer'?G.dep.min:1;
 $('ar-act').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!G||!aMoi())return;
@@ -782,6 +786,7 @@ $('ar-act').addEventListener('click',e=>{
     const l=new Map();for(let k=0;k<G.pool;k++){const t=front[rnd(front.length)];l.set(t,(l.get(t)||0)+1);}
     jouer({t:'pl',l:[...l]});
   }
+  else if(/^nd[123]$/.test(a)){ndA=+a[2];rendu();}
   else if(a==='at1')jouer(attaque());
   else if(a==='atx'){
     /* on relance tant que l'attaquant a plus d'une armée et que le territoire résiste */
