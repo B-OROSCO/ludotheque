@@ -34,7 +34,7 @@
     chouette:{kw:'cul de chouette dés kaamelott velute sirop grelottine civet cris ambiance à plusieurs contre l’ordinateur'},
     yams:{kw:'dés hasard combinaisons feuille de score yahtzee contre l’ordinateur'},
     backgammon:{kw:'dés plateau course stratégie jacquet trictrac contre l’ordinateur'},
-    bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur'},
+    bomberman:{alias:'Pétarade',kw:'bombes pétards arène labyrinthe duel à deux arcade contre l’ordinateur télé télévision manette téléphone à quatre'},
     lemmings:{alias:'Pioupious',kw:'réflexion casse-tête poussins niveaux solo creuser construire'},
     awale:{kw:'awélé oware wari mancala semailles graines afrique calcul réflexion contre l’ordinateur'},
     echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur en ligne différé compte'},
