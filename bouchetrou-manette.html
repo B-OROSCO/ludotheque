@@ -65,6 +65,7 @@ textarea{min-height:70px;resize:vertical;font-size:16px}
 .score li{background:#ffffff14;border-radius:99px;padding:3px 10px}
 .score li.juge{box-shadow:inset 0 0 0 2px var(--or)}
 .pied{margin-top:16px}
+.libre label{display:block;color:var(--mut);font-size:14px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -184,6 +185,7 @@ function main(){
   const G=S.G,i=ici();
   $('s-vue').innerHTML=`${tete()}<p class="mut" style="margin:4px 0">${G.k>1?`Choisissez ${G.k} cartes, dans l’ordre des trous.`:'Touchez la carte qui bouche le trou.'}</p>
     <div class="main">${G.hands[i].map(c=>{const x=sel.indexOf(c);return `<button class="c${x>=0?' on':''}" data-c="${c}">${esc(B.maj(B.REPONSES[c]))}${x>=0&&G.k>1?`<span class="n">${x+1}</span>`:''}</button>`;}).join('')}</div>
+    <form class="libre" id="libre"><label for="m-txt">Ou écrivez votre propre réponse${G.k>1?` (trou ${Math.min(sel.length+1,G.k)})`:''} :</label><div class="ligne" style="margin-top:4px"><input id="m-txt" maxlength="${B.LIBRE}" autocomplete="off" placeholder="Votre réponse"${sel.length>=G.k&&G.k>1?' disabled':''} style="flex:3"><button${sel.length>=G.k&&G.k>1?' disabled':''}>Utiliser</button></div></form>
     <div class="bas ligne"><button class="pri" data-a="jouer"${sel.length===G.k?'':' disabled'}>Valider ma réponse</button>${sel.length?'<button data-a="effacer">Effacer</button>':''}</div>${scores()}`;
 }
 function majAttente(){
@@ -227,6 +229,12 @@ $('s-vue').addEventListener('click',e=>{
     case 'lancer':lancer();break;
     case 'regarder':envoyer({t:'regarder',v:!(S.joueurs[place]||{}).regarde});cle='';break;
   }
+});
+$('s-vue').addEventListener('submit',e=>{
+  if(e.target.id!=='libre')return;e.preventDefault();
+  const G=S&&S.G,t=B.propre($('m-txt').value);if(!G)return;if(!t)return $('m-txt').focus();
+  if(G.k===1)sel=[t];else if(sel.length<G.k)sel.push(t);
+  main();
 });
 $('s-quitter').onclick=()=>{
   if(lien)lien.fermer();lien=null;S=null;Salon.eveil(false);

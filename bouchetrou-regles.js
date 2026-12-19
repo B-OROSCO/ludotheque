@@ -110,12 +110,16 @@ const graine=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charC
 const melanger=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const trous=q=>QUESTIONS[q].split('___').length-1;
 const maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
-/* phrase complétée en HTML : rep = indices de réponses (null = trou encore vide) */
+/* une réponse : indice d'une carte, ou texte écrit par le joueur */
+const LIBRE=80;
+const texte=x=>typeof x==='string'?x:REPONSES[x];
+const propre=t=>String(t||'').replace(/\s+/g,' ').trim().replace(/\.+$/,'').slice(0,LIBRE);
+/* phrase complétée en HTML : rep = réponses (indices ou textes ; null = trou encore vide) */
 function phrase(q,rep){
   const parts=QUESTIONS[q].split('___');let h='';
   parts.forEach((p,i)=>{
     h+=esc(p);if(i===parts.length-1)return;
-    const a=rep&&rep[i]!=null?REPONSES[rep[i]]:null;
+    const a=rep&&rep[i]!=null?texte(rep[i]):null;
     if(a==null){h+='<span class="bo-trou">______</span>';return;}
     const debut=!h.trim()||/[.!?«]\s*$/.test(p);
     h+=`<b class="bo-mot">${esc(debut?maj(a):a)}</b>`;
@@ -146,8 +150,11 @@ const reste=G=>joueurs(G).filter(p=>!G.jeu[p]);
 const rep=(G,p)=>p<0?G.pioche:G.jeu[p];
 function jouer(G,p,c){
   if(!G||G.phase!=='jouer'||p===G.juge||!(p>=0&&p<G.n)||G.jeu[p]||!Array.isArray(c)||c.length!==G.k)return false;
-  if(new Set(c).size!==c.length||!c.every(x=>G.hands[p].includes(x)))return false;
-  G.jeu[p]=c.slice();G.hands[p]=G.hands[p].filter(x=>!c.includes(x));
+  /* une carte de sa main, ou une réponse écrite (elle ne coûte pas de carte) */
+  const ok=x=>typeof x==='string'?!!propre(x):G.hands[p].includes(x);
+  const cartes=c.filter(x=>typeof x!=='string');
+  if(new Set(cartes).size!==cartes.length||!c.every(ok))return false;
+  G.jeu[p]=c.map(x=>typeof x==='string'?propre(x):x);G.hands[p]=G.hands[p].filter(x=>!cartes.includes(x));
   if(!reste(G).length)G.phase='juger';
   return true;
 }
@@ -161,7 +168,7 @@ function juger(G,p){
 }
 function suite(G){
   if(!G||G.phase!=='bilan')return false;
-  for(const p of joueurs(G)){for(const c of G.jeu[p])G.def.push(c);while(G.hands[p].length<MAIN)G.hands[p].push(tirer(G));}
+  for(const p of joueurs(G)){for(const c of G.jeu[p])if(typeof c!=='string')G.def.push(c);while(G.hands[p].length<MAIN)G.hands[p].push(tirer(G));}
   if(G.pioche)G.def.push(...G.pioche);
   G.juge=(G.juge+1)%G.n;manche(G);return true;
 }
@@ -202,6 +209,6 @@ function appliquer(S,d,p){
     }
   }
 }
-return {QUESTIONS,REPONSES,MAIN,MIN,MAX,esc,graine,trous,maj,phrase,
+return {QUESTIONS,REPONSES,MAIN,MIN,MAX,LIBRE,esc,graine,trous,maj,phrase,texte,propre,
   nouvelle,joueurs,reste,rep,jouer,juger,suite,salonVide,inscrits,manque,indice,appliquer};
 })();
