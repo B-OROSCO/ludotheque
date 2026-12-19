@@ -1,6 +1,18 @@
 {
 /* Galets : version originale sur les règles d'alignement et de capture de Pente.
-   Joueur 1 = galets terre cuite (commence), joueur 2 = galets ivoire. */
+   Joueur 1 = premier galet de la paire de couleurs choisie (commence), joueur 2 = second. */
+/* Paires de couleurs : [nom, clair, moyen, foncé, point du dernier coup] pour chaque joueur */
+const PAIRES=[
+  {id:'terre',nom:'Terre cuite et ivoire',g:[['terre cuite','#ee8a6c','#d0573a','#9c3a22','#fff'],['ivoire','#ffffff','#f1e9da','#c9bb9f','#d0573a']]},
+  {id:'nb',nom:'Noir et blanc',g:[['noirs','#6b6f78','#2b2e35','#0c0d10','#fff'],['blancs','#ffffff','#eceef2','#b8bcc6','#2b2e35']]},
+  {id:'br',nom:'Bleu et rouge',g:[['bleus','#7fb2f0','#2f6fd0','#1b3f86','#fff'],['rouges','#f58a8a','#d23535','#861b1b','#fff']]},
+  {id:'vo',nom:'Vert et orange',g:[['verts','#8fdc8f','#2f9d4a','#17602b','#fff'],['orange','#ffc27a','#f08a1c','#a55508','#fff']]},
+  {id:'vj',nom:'Violet et jaune',g:[['violets','#c39cf0','#7b45c9','#46207f','#fff'],['jaunes','#fff3a0','#f2cf2a','#a88a0a','#46207f']]},
+  {id:'ts',nom:'Turquoise et rose',g:[['turquoise','#8fe6e0','#1fa8a0','#0d625d','#fff'],['roses','#ffc0dc','#ec5c9c','#9c2560','#fff']]}
+];
+const CLE_COUL='ludo-galets-couleurs';
+let paire=PAIRES.find(x=>x.id===(()=>{try{return localStorage.getItem(CLE_COUL)}catch(e){return null}})())||PAIRES[0];
+const coul=p=>paire.g[p-1][0];
 const DIRS=[[1,0],[0,1],[1,1],[1,-1]];
 const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
 const root=document.getElementById('p-app');
@@ -18,6 +30,7 @@ root.innerHTML=`<div class="p-wrap">
       <select id="p-size" aria-label="Taille du plateau"><option value="19">Plateau 19 × 19</option><option value="13">Plateau 13 × 13</option></select>
       <label class="chk"><input type="checkbox" id="p-tour" checked> Règle du tournoi</label>
     </div>
+    <div class="ctl p-pal" role="radiogroup" aria-label="Couleurs des galets">${PAIRES.map(x=>`<button type="button" class="p-pal-b" role="radio" data-pal="${x.id}" title="${x.nom}" aria-label="${x.nom}"><i style="--a:${x.g[0][1]};--b:${x.g[0][2]};--c:${x.g[0][3]}"></i><i style="--a:${x.g[1][1]};--b:${x.g[1][2]};--c:${x.g[1][3]}"></i></button>`).join('')}</div>
     <div class="ctl" style="margin-top:10px">
       <button class="btn alt" id="p-undo">Annuler un coup</button>
       <button class="btn" id="p-new">Nouvelle partie</button>
@@ -30,7 +43,7 @@ const salle=()=>S&&S.mode==='net'&&net&&net.salle;
 const placeDe=p=>p===1?premier:1-premier;
 const bloque=()=>{if(S.mode!=='net')return false;const s=salle();return !s||!s.pret||placeDe(S.turn)!==s.place;};
 const at=(x,y)=>x<0||y<0||x>=S.n||y>=S.n?-1:S.g[y*S.n+x];
-const names=()=>{const s=salle();if(s)return ['',...[1,2].map(p=>placeDe(p)===s.place?'Vous':s.nom(placeDe(p)))];return S.mode==='ia'?['','Vous','L’ordinateur']:['','Terre cuite','Ivoire'];};
+const names=()=>{const s=salle();if(s)return ['',...[1,2].map(p=>placeDe(p)===s.place?'Vous':s.nom(placeDe(p)))];return S.mode==='ia'?['','Vous','L’ordinateur']:['','Galets '+coul(1),'Galets '+coul(2)];};
 const isAI=()=>S.mode==='ia'&&S.turn===2&&!S.over;
 function fresh(o){o=o||{};const n=o.n||+$('p-size').value;S={n,g:new Int8Array(n*n),turn:1,caps:[0,0,0],moves:0,p1moves:0,over:false,win:null,last:-1,lastCap:[],mode:$('p-mode').value,tour:'tour' in o?!!o.tour:$('p-tour').checked};hist=[];}
 const c=()=>(S.n-1)/2;
@@ -122,7 +135,7 @@ const STEP=30,M=26;
 function render(){
   const n=S.n,size=M*2+STEP*(n-1),nm=names();
   const svg=$('p-svg');svg.setAttribute('viewBox',`0 0 ${size} ${size}`);
-  let h=`<defs><radialGradient id="pg1" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ee8a6c"/><stop offset=".6" stop-color="#d0573a"/><stop offset="1" stop-color="#9c3a22"/></radialGradient><radialGradient id="pg2" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f1e9da"/><stop offset="1" stop-color="#c9bb9f"/></radialGradient></defs>`;
+  let h='<defs>'+[1,2].map(p=>{const q=paire.g[p-1];return `<radialGradient id="pg${p}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${q[1]}"/><stop offset=".6" stop-color="${q[2]}"/><stop offset="1" stop-color="${q[3]}"/></radialGradient>`;}).join('')+'</defs>';
   h+=`<rect width="${size}" height="${size}" rx="14" fill="#2f3b48"/>`;
   h+='<g stroke="#5b6b7c" stroke-width="1.2">';
   for(let i=0;i<n;i++){const p=M+i*STEP;h+=`<line x1="${M}" y1="${p}" x2="${M+STEP*(n-1)}" y2="${p}"/><line x1="${p}" y1="${M}" x2="${p}" y2="${M+STEP*(n-1)}"/>`;}
@@ -130,11 +143,11 @@ function render(){
   const stars=n===19?[3,9,15]:[3,6,9];
   for(const a of stars)for(const b of stars)h+=`<circle cx="${M+a*STEP}" cy="${M+b*STEP}" r="3" fill="#7d8ea0"/>`;
   if(S.tour&&S.turn===1&&S.p1moves===1&&!S.over){const r=2.5*STEP;h+=`<rect x="${M+c()*STEP-r}" y="${M+c()*STEP-r}" width="${2*r}" height="${2*r}" rx="8" fill="#ffb4001f" stroke="#ffb400" stroke-dasharray="5 5"/>`;}
-  if(S.moves===0)h+=`<circle cx="${M+c()*STEP}" cy="${M+c()*STEP}" r="11" fill="none" stroke="#ffb400" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+  if(S.moves===0)h+=`<circle cx="${M+c()*STEP}" cy="${M+c()*STEP}" r="13" fill="none" stroke="#ffb400" stroke-width="2.5" stroke-dasharray="4 4"/>`;
   for(const [x,y] of S.lastCap)h+=`<circle cx="${M+x*STEP}" cy="${M+y*STEP}" r="6" fill="none" stroke="#ffb400" stroke-width="2"/>`;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=S.g[y*n+x];if(!v)continue;const cx=M+x*STEP,cy=M+y*STEP;
-    h+=`<ellipse cx="${cx+2}" cy="${cy+3}" rx="12.5" ry="11.5" fill="#0005"/><ellipse cx="${cx}" cy="${cy}" rx="12.8" ry="12" fill="url(#pg${v})"/>`;
-    if(S.last===y*n+x)h+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="${v===1?'#fff':'#d0573a'}"/>`;}
+    h+=`<ellipse cx="${cx+1.6}" cy="${cy+2.6}" rx="14.2" ry="13.4" fill="#0005"/><ellipse cx="${cx}" cy="${cy}" rx="14.6" ry="14" fill="url(#pg${v})"/>`;
+    if(S.last===y*n+x)h+=`<circle cx="${cx}" cy="${cy}" r="4" fill="${paire.g[v-1][4]}"/>`;}
   if(S.win&&S.win.line){const L=S.win.line.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const a=L[0],b=L[L.length-1];h+=`<line x1="${M+a[0]*STEP}" y1="${M+a[1]*STEP}" x2="${M+b[0]*STEP}" y2="${M+b[1]*STEP}" stroke="#ffb400" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;}
   svg.innerHTML=h;
   $('p-n1').textContent=nm[1];$('p-n2').textContent=nm[2];
@@ -146,10 +159,10 @@ function render(){
   else if(S.moves===0)msg=`${nm[1]} : posez le premier galet au centre.`;
   else if(S.tour&&S.turn===1&&S.p1moves===1)msg=`${nm[1]} : règle du tournoi, jouez hors du carré central.`;
   else msg=`${nm[S.turn]} : à ${S.mode==='ia'?'vous':'vous de jouer'}.`;
-  if(S.mode==='ia'&&!S.over&&!isAI()&&S.moves>0&&!(S.tour&&S.p1moves===1))msg='À vous : posez un galet terre cuite.';
-  if(S.mode==='duo'&&!S.over&&S.moves>0&&!(S.tour&&S.turn===1&&S.p1moves===1))msg=`Au tour des galets ${S.turn===1?'terre cuite':'ivoire'}.`;
+  if(S.mode==='ia'&&!S.over&&!isAI()&&S.moves>0&&!(S.tour&&S.p1moves===1))msg=`À vous : posez un galet ${coul(1).replace(/s$/,'')}.`;
+  if(S.mode==='duo'&&!S.over&&S.moves>0&&!(S.tour&&S.turn===1&&S.p1moves===1))msg=`Au tour des galets ${coul(S.turn)}.`;
   if(S.mode==='net'){
-    const s=salle(),coul=p=>p===1?'terre cuite':'ivoire';
+    const s=salle();
     if(!s)msg='Créez une partie ou rejoignez-en une avec son code.';
     else if(!s.pret)msg='En attente de votre adversaire…';
     else if(!S.over){
@@ -157,12 +170,20 @@ function render(){
       if(bloque())msg=`Au tour de ${nm[S.turn]} (galets ${coul(S.turn)})…`;
       else if(S.moves===0)msg='À vous : posez le premier galet au centre.';
       else if(S.tour&&S.turn===1&&S.p1moves===1)msg='À vous : règle du tournoi, jouez hors du carré central.';
-      else msg=`À vous : posez un galet ${coul(moi)}.`;
+      else msg=`À vous : galets ${coul(moi)}.`;
     }
   }
   $('p-status').textContent=msg;
   $('p-undo').disabled=!hist.length||S.mode==='net';
+  const st=root.style;[1,2].forEach(p=>{const q=paire.g[p-1];st.setProperty('--pa'+p,q[1]);st.setProperty('--pb'+p,q[2]);st.setProperty('--pc'+p,q[3]);});
+  for(const b of root.querySelectorAll('.p-pal-b'))b.setAttribute('aria-checked',b.dataset.pal===paire.id);
 }
+root.querySelector('.p-pal').addEventListener('click',e=>{
+  const b=e.target.closest('.p-pal-b');if(!b)return;
+  paire=PAIRES.find(x=>x.id===b.dataset.pal)||PAIRES[0];
+  try{localStorage.setItem(CLE_COUL,paire.id)}catch(e){}
+  render();
+});
 /* La ligne de chaque joueur montre les paires qu'il a capturées : couleur des galets pris */
 $('p-svg').addEventListener('click',e=>{
   if(isAI()||S.over||bloque())return;
