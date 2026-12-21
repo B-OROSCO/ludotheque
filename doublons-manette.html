@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a2e">
+<title>Doublons · téléphone</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Téléphone de Doublons : le mot mystère et la saisie de son indice, la vérification des doublons,
+   et, pour le devin, la saisie de sa réponse. La télé (doublons-tv.html) montre la partie à tout le salon. */
+:root{--fond:#0f2a2e;--fond2:#173c41;--ink:#eefaf7;--mut:#a9cfc8;--or:#ffd166;--vert:#3fbf7f;--rouge:#ef6f6c;--carte:#fffdf6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+body{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.1}
+h3{font-size:20px;margin:12px 0 6px}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:#24545a;color:var(--ink);font-weight:800;cursor:pointer}
+button.pri{background:var(--or);color:#1d2a2c}
+button:disabled{opacity:.4}
+input{border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#14262a;font-weight:800;width:100%}
+.mut{color:var(--mut);font-weight:400}
+.err{color:#ffb3a7;min-height:1.3em;margin:8px 0}
+.boite{max-width:640px;margin:0 auto}
+#entree h1{font-size:40px;margin:10px 0 2px}
+#entree label{display:block;margin:14px 0 6px;color:var(--mut)}
+#e-code{text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center}
+.ligne{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.ligne>*{flex:1}
+.ou{text-align:center;color:var(--mut);margin:18px 0 6px}
+.astuce{font-size:13px;color:var(--mut);margin:8px 0 0}
+.tete{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px;color:var(--mut)}
+.tete b{color:var(--ink);font:800 20px/1 "Baloo 2",sans-serif;letter-spacing:2px}
+.tete .moi{margin-left:auto;padding:4px 10px;border-radius:99px;background:#24545a;color:#fff;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tete .etat{color:#ffb3a7}
+.statut{background:var(--fond2);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.statut .gros{font:800 22px/1.15 "Baloo 2",sans-serif}
+.lab{font-size:13px;color:var(--mut);margin-bottom:6px}
+.liste{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.liste li{background:#ffffff14;border-radius:99px;padding:4px 12px}
+.liste li.ok{background:#3fbf7f88}.liste li.ok::after{content:" ✓"}
+.liste li.regarde{opacity:.55}
+.mystere{background:var(--carte);color:#173c41;border-radius:16px;padding:12px 14px 16px;text-align:center;margin:0 0 10px;box-shadow:0 6px 14px #0006}
+.mystere small{display:block;font-size:13px;color:#5b7f7a}
+.mystere b{display:block;font:800 40px/1.05 "Baloo 2",sans-serif;word-break:break-word}
+.oeil{background:#24545a;border-radius:16px;padding:22px 14px;text-align:center;margin:0 0 10px}
+.oeil b{display:block;font:800 26px/1.1 "Baloo 2",sans-serif;color:var(--or)}
+.champ label{display:block;color:var(--mut);font-size:14px;margin:8px 0 4px}
+.champ input{font-size:22px;text-align:center}
+.regle{font-size:13px;color:var(--mut);margin:6px 0 0}
+.tri{display:grid;gap:8px;margin:8px 0}
+.tri button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--carte);color:#173c41;border:3px solid transparent;padding:10px 12px}
+.tri button b{font:800 22px/1.1 "Baloo 2",sans-serif;flex:1;word-break:break-word}
+.tri button small{color:#6f8c88;font-size:12px;text-align:right}
+.tri button.x{background:#3a2a2a;color:#e8c9c7;border-color:var(--rouge)}
+.tri button.x b{text-decoration:line-through;text-decoration-color:var(--rouge);text-decoration-thickness:3px}
+.tri button.x small{color:#e8c9c7}
+.ind{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ind span{background:var(--carte);color:#173c41;border-radius:10px;padding:6px 12px;font:800 20px/1.1 "Baloo 2",sans-serif}
+.ind span.x{background:#24545a;color:var(--mut);text-decoration:line-through}
+.res-ok{color:var(--vert)}.res-faux{color:var(--rouge)}
+.bas{position:sticky;bottom:0;background:var(--fond);padding:8px 0 4px}
+.pied{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="boite">
+
+<section id="entree">
+  <h1>Doublons</h1>
+  <p class="mut">Le jeu coopératif où chacun donne un indice d’un mot pour faire deviner le mot mystère… mais les indices en double s’annulent. Ce téléphone vous montre le mot (sauf quand c’est à vous de deviner) et sert à écrire vos indices et votre réponse. La télé montre la partie au salon.</p>
+  <label for="e-code">Code de la partie (affiché sur la télé)</label>
+  <input id="e-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD">
+  <label for="e-nom">Votre prénom</label>
+  <input id="e-nom" maxlength="20" autocomplete="given-name" placeholder="Prénom">
+  <div class="ligne"><button class="pri" id="e-ok">Rejoindre</button></div>
+  <p class="err" id="e-err" role="alert"></p>
+  <p class="ou">Pas encore de partie ?</p>
+  <div class="ligne"><button id="e-creer">Créer une partie depuis ce téléphone</button></div>
+  <p class="astuce">La télé pourra ensuite l’afficher : « à la télé », Doublons, puis « Afficher une partie en cours » avec son code. Sans télé, les indices s’affichent aussi sur le téléphone du devin.</p>
+</section>
+
+<section id="salle" hidden>
+  <div class="tete"><span>Partie</span><b id="s-code"></b><span class="etat" id="s-etat"></span><span class="moi" id="s-moi"></span></div>
+  <div id="s-vue"></div>
+  <div class="pied"><button id="s-quitter">Quitter</button></div>
+</section>
+
+</div>
+<script src="doublons-regles.js"></script>
+<script src="salon.js"></script>
+<script>
+{
+const D=window.DoublonsRegles,{esc}=Salon,$=id=>document.getElementById(id);
+const JEU='doublons',ICI='doublons-manette.html';
+let lien=null,S=null,place=-1,prevu=false,cle='',modif=false;
+
+/* ---------- entrée ---------- */
+const codeLien=location.hash.slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(codeLien))$('e-code').value=codeLien;
+$('e-nom').value=Salon.store.get('nom')||'';
+$('e-code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');};
+const nom=()=>{const v=$('e-nom').value.trim();Salon.store.set('nom',v);return v;};
+const PG={codenames:'manette.html',pimentstv:'manette-piments.html',scrabble:'manette-croisemots.html',escrime:'estoc-manette.html',empilo:'empilo-manette.html',petarade:'petarade-manette.html',cliches:'cliches-manette.html',bouchetrou:'bouchetrou-manette.html',doublons:'doublons-manette.html'};
+$('e-ok').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom s’affichera sur la télé.';return;}
+  $('e-err').textContent='Connexion…';
+  const code=$('e-code').value.toUpperCase();
+  try{const r=await Salon.req('suivre',null,'&code='+code+'&depuis=999999'),pg=PG[r.jeu];
+    if(pg&&pg!==ICI){sessionStorage.setItem('ludo-rejoindre',code);location.href=pg+'#'+code;return;}}catch(e){}
+  try{entrer(await Salon.rejoindre(code,nom(),JEU));}catch(e){$('e-err').textContent=e.message;}
+};
+$('e-creer').onclick=async()=>{
+  if(!nom()){$('e-nom').focus();$('e-err').textContent='Votre prénom d’abord.';return;}
+  $('e-err').textContent='Création…';
+  try{entrer(await Salon.creer(JEU,nom()));}catch(e){$('e-err').textContent=e.reseau?'Pas de serveur de parties joignable : ouvrez le site publié, ou celui de serveur-local.py.':e.message;}
+};
+['e-code','e-nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('e-ok').click();}));
+let auto=null;try{auto=sessionStorage.getItem('ludo-rejoindre');sessionStorage.removeItem('ludo-rejoindre');}catch(e){}
+if(codeLien&&(Salon.store.get('salle-'+codeLien)||auto===codeLien)&&Salon.store.get('nom'))$('e-ok').click();
+
+/* ---------- salle ---------- */
+function entrer(info){
+  if(lien)lien.fermer();
+  S=D.salonVide();place=info.place;cle='';modif=false;
+  try{history.replaceState(null,'','#'+info.code);}catch(e){}
+  $('entree').hidden=true;$('salle').hidden=false;$('s-code').textContent=info.code;$('e-err').textContent='';
+  let annonce=false;
+  lien=Salon.suivre(info,{
+    coup(d,p){D.appliquer(S,d,p);if(p===place&&d.t==='entrer')annonce=true;plus();},
+    etat(ok,msg){$('s-etat').textContent=msg;if(ok&&!annonce&&place>=0){annonce=true;if(!(S.joueurs[place]||{}).nom)setTimeout(()=>envoyer({t:'entrer',nom:Salon.store.get('nom')||''}),0);}plus();}
+  });
+  Salon.eveil(true);plus();
+}
+function plus(){if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;dessiner();});}
+const envoyer=d=>{if(lien)lien.envoyer(d);};
+const ici=()=>S&&S.G?D.place(S,place):-1;
+/* l'écran à montrer ; la page n'est reconstruite que s'il change (le champ de saisie garde son texte) */
+function cleEcran(){
+  if(place<0)return 'spect';
+  if(S.phase!=='jeu'||!S.G)return 'salon';
+  const G=S.G,i=ici();
+  if(i<0)return 'spect'+G.r+G.phase+G.w;
+  const dev=i===G.devin;
+  if(G.phase==='indices')return dev?'dev'+G.r:(G.ind[i]&&!modif?'att':'ecrire')+G.r+'.'+G.w;
+  if(G.phase==='tri')return dev?'devtri'+G.r:'tri'+G.r;
+  if(G.phase==='devine')return dev?'devine'+G.r:'regarde'+G.r;
+  return 'bilan'+G.r+G.phase+G.res;
+}
+function dessiner(){
+  if(!S||!lien)return;
+  const j=S.joueurs[place]||{},i=ici();
+  $('s-moi').textContent=place<0?'spectateur':S.G?(i>=0?S.G.names[i]:'spectateur'):(j.nom||'');
+  const k=cleEcran();
+  if(k!==cle){cle=k;ecran(k);}
+  else maj();
+}
+const lab=G=>`<div class="lab">Mot ${G.faites+(G.phase==='bilan'||G.phase==='fin'?0:1)} sur ${G.total} · ${G.score} trouvé${G.score>1?'s':''} · devin : ${esc(G.names[G.devin])}${G.devin===ici()?' (vous)':''}</div>`;
+const leMot=G=>`<div class="mystere"><small>le mot mystère</small><b>${esc(D.maj(D.mot(G)))}</b></div>`;
+const qui=G=>`<ul class="liste" id="qui">${D.donneurs(G).map(p=>`<li class="${G.ind[p]?'ok':''}">${esc(G.names[p])}</li>`).join('')}</ul>`;
+function triListe(G,choisir){
+  return `<div class="tri" id="tri">${D.tous(G).map(x=>{const a=G.ann[x.k];return `<button class="${a?'x':''}" data-k="${x.k}"${choisir?'':' disabled'}><b>${esc(x.m)}</b><small>${esc(G.names[x.p])}${a?'<br>'+(a==='mot'?'trop proche du mot':a==='double'?'en double':'annulé à la main'):''}</small></button>`;}).join('')}</div>`;
+}
+const indices=(G,tout)=>`<div class="ind">${D.tous(G).filter(x=>tout||!G.ann[x.k]).map(x=>`<span class="${G.ann[x.k]?'x':''}">${esc(x.m)}</span>`).join('')}</div>`;
+function ecran(k){
+  const v=$('s-vue'),G=S.G;
+  if(k==='salon'){v.innerHTML=salon();return;}
+  if(k.startsWith('spect')){
+    v.innerHTML=place<0?'<div class="statut">La partie est complète : ce téléphone la suit sans jouer.</div>':
+      `<div class="statut">Une partie est en cours sans vous : vous la suivez sur la télé.</div>${G&&G.phase!=='bilan'&&G.phase!=='fin'?leMot(G):''}`;
+    return;
+  }
+  const i=ici();
+  if(k.startsWith('dev')&&!k.startsWith('devine')){
+    v.innerHTML=`${lab(G)}<div class="oeil"><b>C’est vous qui devinez !</b>Ne regardez pas les téléphones des autres.</div>
+      <div class="statut" id="att">${k.startsWith('devtri')?'Les autres vérifient les indices…':''}</div>${k.startsWith('devtri')?'':qui(G)}`;
+    maj();return;
+  }
+  if(k.startsWith('ecrire')){
+    const deja=G.ind[i]||[];
+    v.innerHTML=`${lab(G)}${leMot(G)}
+      <form class="champ" id="f-ind">${Array.from({length:G.k},(_,n)=>`<label for="m-i${n}">${G.k>1?`Indice ${n+1}`:'Votre indice'} (un seul mot)</label><input id="m-i${n}" maxlength="${D.LONG}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(deja[n]||'')}">`).join('')}
+        <p class="err" id="m-err"></p>
+        <div class="ligne"><button class="pri">Envoyer</button></div></form>
+      <p class="regle">Les indices identiques seront annulés : cherchez une idée que les autres n’auront pas. Pas le mot lui-même, ni un mot de la même famille, ni une traduction.</p>
+      <h3>Mot inconnu ou impossible ?</h3><div class="ligne"><button data-a="chg">Changer de mot (pour tout le monde)</button></div>`;
+    const f=$('m-i0');if(f&&!deja.length)setTimeout(()=>f.focus(),50);
+    return;
+  }
+  if(k.startsWith('att')){
+    v.innerHTML=`${lab(G)}${leMot(G)}<div class="statut">Indice envoyé : <b>${(G.ind[i]||[]).map(esc).join(', ')}</b><div class="mut" id="att"></div></div>${qui(G)}
+      <div class="ligne"><button data-a="modif">Modifier mon indice</button></div>`;
+    maj();return;
+  }
+  if(k.startsWith('tri')){
+    v.innerHTML=`${lab(G)}${leMot(G)}<h3>Annulez les indices trop proches</h3>
+      <p class="mut" style="margin:0">Les doublons exacts sont déjà barrés. Touchez un indice pour l’annuler (ou le rétablir) : même famille, même mot au pluriel ou au féminin, ou qui donne le mot. Tous les joueurs voient les mêmes choix.</p>
+      ${triListe(G,true)}
+      <div class="bas"><button class="pri" data-a="vu" style="width:100%">Montrer les indices au devin</button></div>`;
+    return;
+  }
+  if(k.startsWith('devine')){
+    v.innerHTML=`${lab(G)}<div class="oeil"><b>À vous de deviner !</b>Les indices sont sur la télé :</div>${indices(G,false)}
+      <form class="champ" id="f-dv"><label for="m-dv">Votre réponse (une seule tentative)</label><input id="m-dv" maxlength="${D.LONG*2}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="ligne"><button class="pri">Proposer</button><button type="button" data-a="ps">Je passe</button></div></form>
+      <p class="regle">Passer ne coûte que ce mot ; une mauvaise réponse fait perdre aussi la carte suivante.</p>`;
+    return;
+  }
+  if(k.startsWith('regarde')){
+    v.innerHTML=`${lab(G)}${leMot(G)}<div class="statut">${esc(G.names[G.devin])} réfléchit… Chut !</div>${indices(G,true)}`;
+    return;
+  }
+  /* bilan ou fin */
+  const fin=G.phase==='fin',res=G.res;
+  const titre={ok:'Trouvé !',faux:'Raté…',passe:'Passé',vide:'Tous les indices étaient annulés'}[res];
+  v.innerHTML=`${lab(G)}<div class="statut"><div class="gros ${res==='ok'?'res-ok':'res-faux'}">${titre}</div>
+      ${G.prop!=null?`${esc(G.names[G.devin])} a proposé « ${esc(G.prop)} ».`:''}${res==='faux'&&G.brule==='carte'?' La carte suivante est perdue aussi.':res==='faux'&&G.brule==='point'?' Un mot réussi de moins.':''}</div>
+    ${leMot(G)}${indices(G,true)}
+    ${fin?`<div class="statut"><div class="gros">Partie finie : ${G.score} sur ${G.total}</div>${esc(D.verdict(G.score,G.total))}</div>`:''}
+    <div class="ligne">${res==='faux'?'<button data-a="acc">C’était bon quand même</button>':''}${fin?'<button class="pri" data-a="rejouer">Rejouer</button><button data-a="salon">Changer les joueurs</button>':'<button class="pri" data-a="suite">Mot suivant</button>'}</div>`;
+}
+/* mises à jour sans reconstruire l'écran */
+function maj(){
+  if(cle==='salon'){const box=$('s-liste');if(box)box.innerHTML=listeSalon();const m=$('s-manque');if(m)m.textContent=D.manque(S)||'Tout le monde est là ? Lancez la partie.';const b=document.querySelector('[data-a=lancer]');if(b)b.disabled=!!D.manque(S)||!!(S.joueurs[place]||{}).regarde;return;}
+  const G=S&&S.G;if(!G)return;
+  const q=$('qui');if(q){const h=qui(G).replace(/^<ul[^>]*>|<\/ul>$/g,'');if(q.innerHTML!==h)q.innerHTML=h;}
+  const a=$('att');
+  if(a&&G.phase==='indices'){const r=D.reste(G),t=r.length?'En attente de : '+r.map(p=>esc(G.names[p])).join(', ')+'.':'';if(a.innerHTML!==t)a.innerHTML=t;}
+  const t=$('tri');
+  if(t&&cle.startsWith('tri')){
+    for(const b of t.querySelectorAll('[data-k]')){
+      const a2=G.ann[b.dataset.k];b.classList.toggle('x',!!a2);
+      const s=b.querySelector('small'),x=D.tous(G).find(o=>o.k===b.dataset.k);
+      const h=esc(G.names[x.p])+(a2?'<br>'+(a2==='mot'?'trop proche du mot':a2==='double'?'en double':'annulé à la main'):'');
+      if(s.innerHTML!==h)s.innerHTML=h;
+    }
+  }
+}
+function listeSalon(){return S.joueurs.map((x,p)=>({x,p})).filter(o=>o.x&&o.x.nom&&!o.x.ecran).map(o=>`<li class="${o.x.regarde?'regarde':''}">${esc(o.x.nom)}${o.p===place?' (vous)':''}${o.x.regarde?' (regarde)':''}</li>`).join('');}
+function salon(){
+  const j=S.joueurs[place]||{},m=D.manque(S);
+  return `<div class="statut">${j.regarde?'<b>Vous regardez la partie</b> sans jouer.':'<b>Vous êtes inscrit.</b> Au lancement, le mot mystère s’affichera ici (sauf quand c’est vous qui devinez).'}</div>
+    <ul class="liste" id="s-liste">${listeSalon()}</ul>
+    <p class="mut" id="s-manque">${m||'Tout le monde est là ? Lancez la partie.'}</p>
+    <div class="ligne"><button class="pri" data-a="lancer"${m||j.regarde?' disabled':''}>Lancer la partie</button><button data-a="regarder">${j.regarde?'Je joue finalement':'Je regarde seulement'}</button></div>`;
+}
+const lancer=()=>{const R=Object.assign({cartes:13},Salon.store.get('doublons-reglages')||{});envoyer({t:'lancer',g:Math.random().toString(36).slice(2,10),cartes:R.cartes});};
+$('s-vue').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!S)return;
+  const G=S.G;
+  if(b.dataset.k!=null&&G){envoyer({t:'man',r:G.r,k:b.dataset.k,v:!G.ann[b.dataset.k]});return;}
+  switch(b.dataset.a){
+    case 'chg':if(G&&confirm('Changer le mot mystère pour tout le monde ? Les indices déjà écrits seront effacés.'))envoyer({t:'chg',r:G.r});break;
+    case 'modif':modif=true;cle='';plus();break;
+    case 'vu':if(G)envoyer({t:'vu',r:G.r});break;
+    case 'ps':if(G&&confirm('Passer ce mot ?'))envoyer({t:'ps',r:G.r});break;
+    case 'acc':if(G)envoyer({t:'acc',r:G.r});break;
+    case 'suite':if(G)envoyer({t:'suite',r:G.r});break;
+    case 'rejouer':lancer();break;
+    case 'salon':envoyer({t:'salon'});break;
+    case 'lancer':lancer();break;
+    case 'regarder':envoyer({t:'regarder',v:!(S.joueurs[place]||{}).regarde});cle='';break;
+  }
+});
+$('s-vue').addEventListener('submit',e=>{
+  e.preventDefault();
+  const G=S&&S.G;if(!G)return;
+  if(e.target.id==='f-ind'){
+    const m=Array.from({length:G.k},(_,n)=>D.propre($('m-i'+n).value));
+    const bad=m.findIndex(x=>!D.unMot(x));
+    if(bad>=0){$('m-err').textContent=m[bad]?'Un seul mot, sans espace (les tirets sont permis).':'Écrivez votre indice.';$('m-i'+bad).focus();return;}
+    if(m.some(x=>D.donneLeMot(x,D.mot(G)))){$('m-err').textContent='Cet indice donne le mot mystère : il serait annulé.';return;}
+    if(G.k>1&&D.norme(m[0])===D.norme(m[1])){$('m-err').textContent='Vos deux indices doivent être différents.';return;}
+    modif=false;envoyer({t:'in',r:G.r,m});
+    if(document.activeElement)document.activeElement.blur();
+  }else if(e.target.id==='f-dv'){
+    const t=D.propre($('m-dv').value);if(!t)return $('m-dv').focus();
+    envoyer({t:'dv',r:G.r,m:t});
+    if(document.activeElement)document.activeElement.blur();
+  }
+});
+$('s-quitter').onclick=()=>{
+  if(lien)lien.fermer();lien=null;S=null;Salon.eveil(false);
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  $('salle').hidden=true;$('entree').hidden=false;
+};
+}
+</script>
+</body>
+</html>

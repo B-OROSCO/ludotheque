@@ -122,6 +122,10 @@ python3 serveur-local.py
 
 `cliches-tv.html` affiche la question et les photos en grand ; `cliches-manette.html` sert à chaque joueur à choisir ses photos et sa question, répondre et voter. Salle de jeu « cliches » (salon.js), état = rejeu du journal (`ClichesRegles.appliquer`). Une photo n'est envoyée qu'au moment où elle est jouée, en coups `ph` de 15 Ko ; les photos restantes sont gardées dans IndexedDB (`ludo-cliches`) pour un rechargement.
 
+## À la télé, avec les téléphones (Doublons)
+
+Version jouable de Just One (fiche `#justone`), seulement à la télé : `doublons-tv.html` montre la pile, le devin et les indices restants (jamais le mot mystère avant la fin de la manche) ; `doublons-manette.html` montre le mot aux autres joueurs, prend leurs indices d'un mot, sert à annuler les doublons à la main, et au devin à taper sa réponse. `doublons-regles.js` : liste de mots (`MOTS`), moteur et état du salon (salle « doublons », coups `in`, `chg`, `man`, `vu`, `dv`, `ps`, `acc`, `suite`). Doublons exacts repérés automatiquement (casse, accents, pluriel en s/x) ; 3 à 10 joueurs, deux indices chacun à 3 joueurs ; 13 ou 8 mots.
+
 ## Parties en différé (comptes de joueurs)
 
 Chaque joueur crée un compte (nom + mot de passe, sans e-mail) depuis **Mes parties** dans le bandeau. On lance ensuite une partie contre un joueur inscrit (par son nom) ou une partie **ouverte** (lien à envoyer, ou visible par tous dans « Parties ouvertes »). Chacun joue son coup quand il veut : la partie est gardée sur le serveur, la page « Mes parties » montre à qui c'est le tour, et une pastille rouge sur le bouton du bandeau compte les parties où c'est à vous. Dans le jeu, le mode s'appelle **« En différé, avec mon compte »** ; une partie s'ouvre aussi par son lien `#quarto/d<id>` ou `#echecs/d<id>`.

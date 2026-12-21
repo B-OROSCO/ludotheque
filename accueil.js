@@ -6,10 +6,10 @@
    Nouveau jeu : ajouter son id (le #… de sa boîte) en tête de NOUVEAUTES,
    et dans TELE / DISTANCE s'il se joue à la télé ou à distance. */
 (()=>{
-  const NOUVEAUTES=['quiz','blancmanger','cliches','chouette','tarot','421','scrabble','codenames','anagrammes','invaders','escrime','bubble','mahjong','risk','abalone','demineur','sixquiprend','mastermind','quiestce','navale','poker','awale','echecs','puissance4','bomberman','lemmings'];
+  const NOUVEAUTES=['justone','quiz','blancmanger','cliches','chouette','tarot','421','scrabble','codenames','anagrammes','invaders','escrime','bubble','mahjong','risk','abalone','demineur','sixquiprend','mastermind','quiestce','navale','poker','awale','echecs','puissance4','bomberman','lemmings'];
   const CLE='ludo-recents',NB_RECENTS=4,NB_NOUV=4;
   // jeux qui ont une page télé (tv.html) et jeux jouables à distance (en direct ou en différé)
-  const TELE=['codenames','sixquiprend','scrabble','escrime','blocs','bomberman','cliches','blancmanger'];
+  const TELE=['codenames','sixquiprend','scrabble','escrime','blocs','bomberman','cliches','blancmanger','justone'];
   const DISTANCE=['quarto','pente','abalone','echecs','risk','escrime','scrabble','sixquiprend','blancmanger','cliches'];
 
   const vue=document.getElementById('v-accueil');
