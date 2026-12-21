@@ -26,6 +26,7 @@ Site statique de jeux de société : pour chaque jeu, une présentation, les rè
 - `yams.js` : yams à 5 dés, seul (record), contre 1 à 3 ordinateurs ou à plusieurs sur le même écran
 - `backgammon.js` : backgammon contre l'ordinateur (débutant ou malin) ou à deux sur le même écran, gammon et backgammon comptés
 - `trombines.js` : « Trombines », jeu original de déduction dans l'esprit de Qui est-ce ? (24 visages dessinés par le code), contre l'ordinateur ou à deux sur le même écran
+- `detective.js` : « Détective » (fiche Cluedo, `#cluedo`), jeu original d'enquête par hypothèses : 6 suspects, 6 objets, 9 pièces d'un manoir en plan 3 × 3 avec passages secrets ; 2 à 6 enquêteurs, chacun humain ou ordinateur (facile ou malin), écran caché entre humains ; carnet de notes (base, déductions complètes ou à la main). `window.__detective.sim(n, parties)` fait jouer les ordinateurs entre eux
 - `navale.js` : bataille navale contre l'ordinateur (facile ou malin) ou à deux sur le même écran avec écran caché
 - `poker.js` : poker Texas Hold'em ou poker fermé, jetons fictifs, contre 1 à 5 ordinateurs ou de 2 à 6 joueurs sur le même écran
 - `piments.js` : « Piments », version originale sur la mécanique de 6 qui prend ! (cartes 1 à 104 avec des piments), contre 1 à 9 ordinateurs, à plusieurs sur le même écran (écran caché) ou à distance de 2 à 8 joueurs
