@@ -2,7 +2,7 @@
    - Fichiers du site : réseau d'abord (toujours la dernière version en ligne), copie en cache pour le hors-ligne.
    - Polices Google : cache d'abord.
    - api/ (jeu à distance) et toute requête autre que GET : jamais mises en cache, le navigateur s'en charge seul. */
-const VERSION='ludo-v43';
+const VERSION='ludo-v44';
 const BASE=[
   './','index.html','games.css','manifest.json',
   'favicon.ico','favicon.svg','apple-touch-icon.png','icones/icone-192.png','icones/icone-512.png','icones/icone-masquable-512.png',
@@ -14,7 +14,8 @@ const BASE=[
   'salon.js','tv.html','manette.html','tv-croisemots.html','manette-croisemots.html','piments-regles.js','tv-piments.html','manette-piments.html',
   'estoc-regles.js','estoc-tv.html','estoc-manette.html','empilo-regles.js','empilo-tv.html','empilo-manette.html',
   'petarade-regles.js','petarade-tv.html','petarade-manette.html',
-  'cliches-tv.html','cliches-manette.html','bouchetrou-tv.html','bouchetrou-manette.html'
+  'cliches-tv.html','cliches-manette.html','bouchetrou-tv.html','bouchetrou-manette.html',
+  'doublons-regles.js','doublons-tv.html','doublons-manette.html'
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(BASE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
