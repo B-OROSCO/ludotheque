@@ -44,6 +44,7 @@
     echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur en ligne différé compte'},
     puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'},
     mastermind:{alias:'Sésame',kw:'mastermind code secret déduction couleurs logique coffre bulls and cows taureaux et vaches réflexion contre l’ordinateur à deux'},
+    cluedo:{alias:'Détective',kw:'cluedo clue enquête détective policier meurtre vol saphir manoir suspects armes objets pièces hypothèses accusation déduction carnet contre l’ordinateur à plusieurs famille'},
     quiestce:{alias:'Trombines',kw:'déduction questions visages personnages devinette enfants guess who contre l’ordinateur à deux'},
     navale:{kw:'bataille navale déduction grille navires touché coulé battleship contre l’ordinateur à deux'},
     sixquiprend:{alias:'Piments',max:10,kw:'6 nimmt take 5 six qui prend cartes numérotées têtes de bœuf piments famille simultané contre l’ordinateur à distance en ligne'},
