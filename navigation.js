@@ -44,6 +44,7 @@
     echecs:{kw:'échecs chess roi dame stratégie réflexion abstrait mat contre l’ordinateur en ligne différé compte'},
     puissance4:{alias:'Cascade',kw:'puissance quatre connect four alignement jetons grille réflexion contre l’ordinateur'},
     mastermind:{alias:'Sésame',kw:'mastermind code secret déduction couleurs logique coffre bulls and cows taureaux et vaches réflexion contre l’ordinateur à deux'},
+    regicide:{alias:'Douze Têtes',kw:'régicide regicide coopératif solo seul rois dames valets château combat boss jokers 54 cartes réflexion contre l’ordinateur à plusieurs à distance'},
     cluedo:{alias:'Détective',kw:'cluedo clue enquête détective policier meurtre vol saphir manoir suspects armes objets pièces hypothèses accusation déduction carnet contre l’ordinateur à plusieurs famille'},
     quiestce:{alias:'Trombines',kw:'déduction questions visages personnages devinette enfants guess who contre l’ordinateur à deux'},
     navale:{kw:'bataille navale déduction grille navires touché coulé battleship contre l’ordinateur à deux'},

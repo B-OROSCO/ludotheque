@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
 <script src="app.js" defer></script>
 <script>try{var t=localStorage.getItem('ludo-theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<meta name="claude:search" content="Ludothèque en ligne en français : quarante-cinq jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, le Mastermind, l’Abalone, le Risk, le démineur, le mahjong solitaire, le Bubble Shooter, un duel d’escrime original (Estoc), Qui est-ce ?, le Cluedo (Détective), la bataille navale, le poker, le tarot, 6 qui prend !, le backgammon, le yams, le 421, le Cul de Chouette, le sudoku, la belote, la scopa, le 8 américain, Dixit, Blanc-Manger Coco, 13 mots, Codenames, le Scrabble, un jeu d’anagrammes (Lettres en vrac) et un quiz par thème (Quiz des curieux). L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
+<meta name="claude:search" content="Ludothèque en ligne en français : quarante-six jeux de société, de cartes et jeux vidéo, chacun avec sa présentation, ses règles, ses variantes, son matériel et une version jouable dans le navigateur. On y trouve notamment Quarto, Pente, Battle Sheep, les échecs, l’awalé, le Puissance 4, le Mastermind, l’Abalone, le Risk, le démineur, le mahjong solitaire, le Bubble Shooter, un duel d’escrime original (Estoc), Qui est-ce ?, le Cluedo (Détective), la bataille navale, le poker, Régicide (Douze Têtes, coopératif), le tarot, 6 qui prend !, le backgammon, le yams, le 421, le Cul de Chouette, le sudoku, la belote, la scopa, le 8 américain, Dixit, Blanc-Manger Coco, 13 mots, Codenames, le Scrabble, un jeu d’anagrammes (Lettres en vrac) et un quiz par thème (Quiz des curieux). L’accueil met un jeu à la une, propose de reprendre les dernières parties, montre les nouveautés puis tous les jeux en boîtes colorées, triables de A à Z, par nombre de joueurs ou par durée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -66,7 +66,7 @@ nav.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;paddin
 .box .cap{padding:14px 16px 16px;flex:1}
 .box .cap b{font:800 24px/1 "Baloo 2",sans-serif;display:block}
 .box .cap span{font-size:14px;opacity:.9}
-.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}.bsh{background:#24463a}.bgm{background:#5b3a24}.byz{background:#8c2f39}.bqv{background:#1d5c45}.bsd{background:#264653}.bcd{background:#2b3a55}.bcl{background:#3b2f5c}.bbo{background:#e9a400;color:#1a1a22!important}.bdt{background:#3a2a4a}.bqz{background:#f2a541;color:#1a1a22!important}.bdb{background:#0f2a2e}
+.bq{background:var(--q)}.bb{background:var(--b)}.bt{background:var(--t)}.bp{background:#2f3b48}.bc{background:#1f5f8b}.bf{background:#1e1630}.bh{background:#6a1b4d}.bs{background:#0f5257}.bg{background:#0d2b2a}.bt2{background:#3d2c8d}.bd{background:#f4a261;color:#1a1a22!important}.bpg{background:#4361ee}.bm{background:#2a9d8f}.bsh{background:#24463a}.bgm{background:#5b3a24}.byz{background:#8c2f39}.bqv{background:#1d5c45}.bsd{background:#264653}.bcd{background:#2b3a55}.bcl{background:#3b2f5c}.bbo{background:#e9a400;color:#1a1a22!important}.bdt{background:#3a2a4a}.bqz{background:#f2a541;color:#1a1a22!important}.bdb{background:#0f2a2e}.brg{background:#4a2f5e}
 .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
@@ -82,7 +82,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lid h1{margin:0}
 .lid p{margin:6px 0 0;max-width:60ch;opacity:.95}
 .lid .tags li{background:#ffffff22;border-color:#ffffff44;color:#fff}
-.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}.lsh{background:#2e5d47}.lgm{background:#5b3a24}.lyz{background:#8c2f39}.lqv{background:#1d5c45}.lsd{background:#264653}.lcd{background:#2b3a55}.lcl{background:#3b2f5c}.lbo{background:#2b1d3a}.ldt{background:#3a2a4a}.lqz{background:#9c4f12}.ldb{background:#0f2a2e}
+.lq{background:var(--q)}.lb{background:var(--b)}.lt{background:var(--t)}.lp{background:#2f3b48}.lc{background:#1f5f8b}.lf{background:#1e1630}.lh{background:#6a1b4d}.ls{background:#0f5257}.lg{background:#0d2b2a}.lt2{background:#3d2c8d}.ld{background:#b5541c}.lpg{background:#4361ee}.lm{background:#1f7a70}.lsh{background:#2e5d47}.lgm{background:#5b3a24}.lyz{background:#8c2f39}.lqv{background:#1d5c45}.lsd{background:#264653}.lcd{background:#2b3a55}.lcl{background:#3b2f5c}.lbo{background:#2b1d3a}.ldt{background:#3a2a4a}.lqz{background:#9c4f12}.ldb{background:#0f2a2e}.lrg{background:#4a2f5e}
 .play{background:var(--panel);border-bottom:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
 .cols section{margin-bottom:18px}
@@ -350,6 +350,16 @@ body.x-lock{overflow:hidden}
         <g transform="rotate(12 190 120)"><rect x="160" y="60" width="64" height="92" rx="8" fill="#ffd23f"/><text x="168" y="84" font-size="20" fill="#1a1a22">★</text><text x="168" y="124" font-size="16" fill="#1a1a22">Joker</text></g></g>
         <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">8 américain</text></svg>
       <div class="cap"><b>8 américain</b><span>2 à 6 joueurs · 20 min · dès 7 ans</span></div>
+    </a>
+    <a class="box brg" href="#regicide">
+      <svg viewBox="0 0 300 190" role="img" aria-label="Un roi de pique couronné face à trois cartes"><rect width="300" height="190" fill="#4a2f5e"/><path d="M160 190V92h16v14h14V92h18v14h14V92h18v14h14V92h18v14h14V92h14v98z" fill="#5f4177"/>
+        <g font-family="Nunito,sans-serif" font-weight="800">
+        <g transform="rotate(6 222 112)"><rect x="184" y="58" width="78" height="112" rx="9" fill="#fffaf0"/><path d="M194 170q3-34 29-34t29 34z" fill="#2f3e63"/><ellipse cx="223" cy="114" rx="13" ry="16" fill="#f0c3a0"/><path d="M211 114q2 20 12 20t12-20q-5 6-12 6t-12-6z" fill="#e4e1da"/><path d="M207 102V84l8 7 8-12 8 12 8-7v18z" fill="#ffc62e"/><circle cx="218" cy="111" r="1.800" fill="#1a1a22"/><circle cx="228" cy="111" r="1.800" fill="#1a1a22"/><text x="190" y="78" font-size="17" fill="#1a1a22">R</text><text x="190" y="94" font-size="15" fill="#1a1a22">♠</text></g>
+        <g transform="rotate(-14 50 130)"><rect x="24" y="84" width="54" height="78" rx="7" fill="#fff"/><text x="30" y="103" font-size="16" fill="#1a1a22">8</text><text x="40" y="142" font-size="28" fill="#1a1a22">♣</text></g>
+        <g transform="rotate(-2 88 128)"><rect x="62" y="80" width="54" height="78" rx="7" fill="#fff"/><text x="68" y="99" font-size="16" fill="#c8102e">A</text><text x="78" y="138" font-size="28" fill="#c8102e">♦</text></g>
+        <g transform="rotate(10 126 132)"><rect x="100" y="84" width="54" height="78" rx="7" fill="#fff"/><text x="106" y="103" font-size="16" fill="#c8102e">5</text><text x="116" y="142" font-size="28" fill="#c8102e">♥</text></g></g>
+        <text x="20" y="42" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34">Douze Têtes</text></svg>
+      <div class="cap"><b>Régicide</b><span>1 à 4 joueurs · 10 à 30 min · dès 10 ans</span></div>
     </a>
     <a class="box bpk" href="#poker">
       <svg viewBox="0 0 300 190" role="img" aria-label="Deux as et des jetons sur un tapis vert"><rect width="300" height="190" fill="#14532d"/><ellipse cx="150" cy="190" rx="190" ry="100" fill="#1b6b3a"/>
@@ -638,6 +648,7 @@ body.x-lock{overflow:hidden}
           <tr><td><a href="#crapette">Crapette rapide</a></td><td>Cartes (52), rapidité</td><td class="n">2</td><td class="n">10 min</td></tr>
           <tr><td><a href="#filon">Lode Runner</a></td><td>Jeu vidéo de plateformes</td><td class="n">1</td><td class="n">20 min</td></tr>
           <tr><td><a href="#huit">8 américain</a></td><td>Cartes (52), défausse</td><td class="n">2 à 6</td><td class="n">20 min</td></tr>
+          <tr><td><a href="#regicide">Régicide</a></td><td>Coopératif, cartes (54), combat contre les figures</td><td class="n">1 à 4</td><td class="n">10 à 30 min</td></tr>
           <tr><td><a href="#poker">Poker</a></td><td>Cartes (52), mises et bluff</td><td class="n">2 à 10</td><td class="n">30 à 90 min</td></tr>
           <tr><td><a href="#scopa">Scopa</a></td><td>Cartes italiennes (40)</td><td class="n">2</td><td class="n">25 min</td></tr>
           <tr><td><a href="#trigon">Blokus Trigon</a></td><td>Placement de pièces</td><td class="n">2 à 4</td><td class="n">25 min</td></tr>
@@ -2599,6 +2610,81 @@ body.x-lock{overflow:hidden}
     </div>
   </div></div>
 </div>
+<!-- ============ RÉGICIDE ============ -->
+<div class="view" id="v-regicide" hidden>
+  <header class="band lid lrg"><div class="wrap">
+    <div><h1>Régicide</h1><p>Un jeu coopératif avec un simple jeu de 54 cartes : ensemble, il faut abattre les quatre valets, les quatre dames et les quatre rois du château. Vos cartes sont à la fois vos armes et vos points de vie.</p></div>
+    <ul class="tags"><li>1 à 4 joueurs</li><li>dès 10 ans</li><li>10 à 30 min</li><li>Coopératif, 54 cartes</li></ul>
+  </div></header>
+  <div class="band play"><div class="wrap">
+    <div id="rg-app"></div>
+    <p class="note" style="margin-top:14px">Version jouable « Douze Têtes » : seul, avec des ordinateurs, à plusieurs sur cet écran (les mains se cachent entre les joueurs) ou à distance de 2 à 4 joueurs. Le nom et les portraits sont propres à ce site. Le jeu est difficile : perdre souvent est normal.</p>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <section><h2>Présentation</h2>
+        <p>Régicide (Regicide) est un jeu coopératif édité par Badgers from Mars. Il existe avec un paquet illustré, mais se joue aussi bien avec un jeu de cartes ordinaire. Toute l’équipe gagne si le dernier roi tombe, et perd dès qu’un joueur ne peut plus encaisser une attaque.</p></section>
+      <section><h2>Matériel</h2>
+        <ul>
+          <li>Un jeu de 54 cartes. Les 12 figures forment le château ; les cartes de l’as au 10 forment la pioche.</li>
+          <li>Selon le nombre de joueurs :</li>
+        </ul>
+        <table><tbody>
+          <tr><td>Seul</td><td class="n">8 cartes, 2 jokers à part</td></tr>
+          <tr><td>À deux</td><td class="n">7 cartes, sans joker</td></tr>
+          <tr><td>À trois</td><td class="n">6 cartes, 1 joker</td></tr>
+          <tr><td>À quatre</td><td class="n">5 cartes, 2 jokers</td></tr>
+        </tbody></table>
+        <h3>Les ennemis</h3>
+        <table><thead><tr><th>Figure</th><th class="n">Points de vie</th><th class="n">Attaque</th></tr></thead><tbody>
+          <tr><td>Valet</td><td class="n">20</td><td class="n">10</td></tr>
+          <tr><td>Dame</td><td class="n">30</td><td class="n">15</td></tr>
+          <tr><td>Roi</td><td class="n">40</td><td class="n">20</td></tr>
+        </tbody></table></section>
+      <section><h2>Variantes</h2>
+        <ul>
+          <li><b>En solo</b> : les deux jokers restent à côté. Au début de son attaque ou au moment d’encaisser, on peut en retourner un pour défausser sa main et en reprendre une de 8 cartes. Gagner sans joker vaut l’or, avec un seul l’argent, avec les deux le bronze.</li>
+          <li><b>Pour débuter</b>, avec de vraies cartes : retirez les rois du château, ou jouez cartes sur table.</li>
+        </ul></section>
+    </div>
+    <div>
+      <section><h2>Règles</h2>
+        <h3>Mise en place</h3>
+        <ol>
+          <li>Mélangez les rois entre eux, puis les dames, puis les valets. Empilez-les face cachée : rois dessous, dames au milieu, valets dessus. C’est le château. Retournez la première carte : c’est le premier ennemi.</li>
+          <li>Mélangez les autres cartes, avec les jokers prévus. Chacun reçoit sa main ; on ne pourra jamais en avoir davantage. Le reste forme la pioche.</li>
+        </ol>
+        <h3>Un tour</h3>
+        <ol>
+          <li><b>Attaquer ou passer.</b> On joue une carte devant l’ennemi : sa valeur donne les dégâts.</li>
+          <li><b>Pouvoir de la couleur.</b> Il s’applique avec la valeur jouée (voir plus bas).</li>
+          <li><b>Dégâts.</b> Si l’ennemi n’a plus de points de vie, il est vaincu : on défausse sa carte et celles jouées contre lui, on révèle le suivant, et le même joueur attaque aussitôt.</li>
+          <li><b>Contre-attaque.</b> Sinon, le joueur défausse de sa main des cartes dont le total atteint au moins l’attaque de l’ennemi. S’il ne peut pas, tout le monde a perdu. Puis c’est au suivant.</li>
+        </ol>
+        <h3>Les pouvoirs</h3>
+        <ul>
+          <li><b>♥ Cœur</b> : mélangez la défausse et remettez-en autant de cartes que la valeur jouée sous la pioche.</li>
+          <li><b>♦ Carreau</b> : on pioche une carte chacun son tour, en commençant par celui qui joue, jusqu’à la valeur jouée. Une main pleine est sautée.</li>
+          <li><b>♠ Pique</b> : l’attaque de l’ennemi baisse d’autant, pour tout le monde et jusqu’à sa chute. Les piques s’additionnent.</li>
+          <li><b>♣ Trèfle</b> : les dégâts sont doublés.</li>
+        </ul>
+        <p>Un ennemi <b>bloque le pouvoir de sa propre couleur</b> ; les dégâts comptent quand même.</p>
+        <h3>Jouer plusieurs cartes</h3>
+        <ul>
+          <li><b>Paire, brelan ou carré</b> : des cartes de même valeur, à condition que le total ne dépasse pas 10. On additionne les valeurs, et chaque couleur applique son pouvoir avec ce total.</li>
+          <li><b>As</b> : il vaut 1. Il se joue seul ou avec une autre carte, même une figure ou un autre as. Les valeurs s’additionnent et les deux pouvoirs s’appliquent. Cœur passe toujours avant carreau.</li>
+        </ul>
+        <h3>À savoir</h3>
+        <ul>
+          <li><b>Exécution parfaite</b> : si les dégâts tombent pile sur les points de vie restants, la figure vaincue va sur le dessus de la pioche au lieu de la défausse.</li>
+          <li><b>Figures en main</b> : un valet vaut 10, une dame 15, un roi 20, pour attaquer comme pour encaisser.</li>
+          <li><b>Joker</b> : il se joue seul et vaut 0. Il lève l’immunité de l’ennemi, les piques déjà joués contre lui comptent alors, il n’y a pas de contre-attaque, et on désigne qui joue ensuite.</li>
+          <li><b>Passer</b> : on ne joue pas de carte, mais on subit la contre-attaque. C’est interdit si tous les autres viennent de passer.</li>
+          <li><b>Silence</b> : on ne dit pas aux autres ce qu’on a en main.</li>
+        </ul></section>
+    </div>
+  </div></div>
+</div>
 <!-- ============ POKER ============ -->
 <div class="view" id="v-poker" hidden>
   <header class="band lid lpk"><div class="wrap">
@@ -3380,6 +3466,8 @@ body.x-lock{overflow:hidden}
 <script src="detective.js"></script>
 <script src="navale.js"></script>
 <script src="poker.js"></script>
+<script src="tetes-regles.js"></script>
+<script src="tetes.js"></script>
 <script src="piments.js"></script>
 <script src="rebond.js"></script>
 <script src="petarade.js"></script>
@@ -3419,7 +3507,7 @@ body.x-lock{overflow:hidden}
 <script src="taupes.js"></script>
 <script>
 {
-  const views=['accueil','profil','parties','tournoi','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','cliches','blancmanger','justone','quiz','sheep','sudoku','yams','421','chouette','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','cluedo','navale','poker','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames','tarot'];
+  const views=['accueil','profil','parties','tournoi','quarto','belote','blocs','pente','crapette','filon','huit','scopa','pong','trigon','dixit','pigeon','treize','cliches','blancmanger','justone','quiz','sheep','sudoku','yams','421','chouette','backgammon','bomberman','lemmings','awale','echecs','puissance4','mastermind','quiestce','cluedo','navale','poker','regicide','sixquiprend','demineur','abalone','risk','mahjong','bubble','escrime','invaders','anagrammes','scrabble','codenames','tarot'];
   const show=()=>{
     let h=location.hash.slice(1).split('/')[0];
     if(!views.includes(h))h='accueil';
