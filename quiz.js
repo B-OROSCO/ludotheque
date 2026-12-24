@@ -25,6 +25,7 @@ let PERSO=lire(CLE_P,[]);
 let phase='cfg',G=null,defi=null,importe=null,edition=null,timer=null;
 
 const themes=()=>BASE_TH.concat(PERSO.map(p=>Object.assign({perso:true,c:'#555b6e'},p)));
+const POLITIQUE=['po','av'];  // raccourci « Quiz politique » et lien #quiz/politique
 const theme=id=>themes().find(t=>t.id===id);
 const qid=(t,i)=>t+':'+i;
 
@@ -115,7 +116,7 @@ const CSS=`<style>
 .qz-seg button.on{border-color:#f2a541;background:light-dark(#fff4e0,#33291a)}
 .qz-row{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:flex-start}
 .qz-noms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qz-noms .d-in{width:140px;margin:0}
-.qz-go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.qz-go{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;position:sticky;bottom:0;z-index:2;box-shadow:0 24px 0 var(--panel);padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}
 .qz-dispo{color:var(--mut);font-weight:700;font-size:14px}
 .qz-banner{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:light-dark(#eef6ff,#1b2636);border:2px solid #4a90d9}
 .qz-banner p{margin:0 0 8px}
@@ -180,7 +181,7 @@ function rendreCfg(){
   <div class="qz-h">Préparer le quiz</div>
   <div class="qz-lab">Ambiance</div>
   <div class="qz-modes">${Object.keys(MODES).map(k=>`<button class="qz-mode${R.m===k?' on':''}" data-m="${k}" aria-pressed="${R.m===k}"><b>${MODES[k].ico} ${MODES[k].nom}</b><span>${MODES[k].txt}</span></button>`).join('')}</div>
-  <div class="qz-lab">Thèmes <span class="qz-seg" style="margin-left:8px;vertical-align:middle"><button data-a="tous">Tous</button><button data-a="aucun">Aucun</button></span></div>
+  <div class="qz-lab">Thèmes <span class="qz-seg" style="margin-left:8px;vertical-align:middle"><button data-a="tous">Tous</button><button data-a="aucun">Aucun</button><button data-a="politique">🗳️ Quiz politique</button></span></div>
   <div class="qz-ths">${ths.map(t=>{const m=maitrise(t);return `<button class="qz-th${R.th.includes(t.id)?' on':''}" data-t="${esc(t.id)}" style="--c:${esc(t.c)}" aria-pressed="${R.th.includes(t.id)}" title="${Math.round(m*100)} % de bonnes réponses la dernière fois"><span class="qz-ico">${esc(t.ico||'❓')}</span><span>${esc(t.nom)}</span>${t.perso?`<span class="qz-ed" data-e="${esc(t.id)}" role="button" aria-label="Modifier">✎</span>`:''}<span class="qz-m"><i style="width:${Math.round(m*100)}%"></i></span></button>`;}).join('')}
     <button class="qz-th qz-add" data-a="creer">＋ Créer un thème</button></div>
   <div class="qz-row">
@@ -223,7 +224,12 @@ const etatEdit=(q,err)=>`${q.length} question${q.length>1?'s':''} prête${q.leng
 function lancer(o){
   G={o,qs:pioche(o),k:0,pl:o.noms.map(nom=>({nom,pts:0,bon:0,serie:0,joker:1})),rep:[],fini:false};
   if(!G.qs.length){G=null;rendreCfg();return;}
-  phase='jeu';rendreQ();
+  phase='jeu';rendreQ();enHaut();
+}
+/* nouvel écran : on le montre depuis le haut, même si l'écran d'avant avait défilé */
+function enHaut(){
+  const b=root.closest('.band.play');if(b)b.scrollTop=0;
+  if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'});
 }
 const joueur=()=>G.pl[G.k%G.pl.length];
 function rendreQ(){
@@ -332,6 +338,7 @@ function fin(){
     if(window.Profil)Profil.fin('quiz',G.o.defi?(j.pts>G.o.defi.pts?'g':j.pts===G.o.defi.pts?'n':'p'):null,solo?{score:j.pts}:{});
     if(window.Tournoi&&!solo)Tournoi.signaler('quiz',{places:pl.map(p=>({nom:p.nom,score:p.pts})),gagnant:ex?undefined:classes[0].i});
   }
+  enHaut();
 }
 
 /* ---------- actions ---------- */
@@ -352,6 +359,7 @@ root.addEventListener('click',async e=>{
   if(b.dataset.r!=null){repondre(+b.dataset.r);return;}
   switch(b.dataset.a){
     case 'tous':R.th=themes().map(t=>t.id);garder();rendreCfg();break;
+    case 'politique':R.th=POLITIQUE.slice();garder();rendreCfg();break;
     case 'aucun':R.th=[];garder();rendreCfg();break;
     case 'go':defi=null;lancer(opts());break;
     case 'revoir':{const l=erreurs();defi=null;lancer(opts({th:[...new Set(l.map(k=>k.split(':')[0]))],m:'M',seuls:l,total:Math.min(20,l.length),chrono:0,noms:['Vous']}));break;}
@@ -410,8 +418,13 @@ document.addEventListener('keydown',e=>{
   }else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();suite();}
 });
 
-/* ---------- liens reçus : #quiz/defi=… et #quiz/t=… ---------- */
+/* ---------- liens reçus : #quiz/defi=… et #quiz/t=…, #quiz/politique ---------- */
 async function lireLien(){
+  if(/^#quiz\/politique$/.test(location.hash)){
+    R.th=POLITIQUE.slice();garder();
+    try{history.replaceState(history.state,'','#quiz');}catch(e){}
+    G=null;phase='cfg';rendreCfg();return;
+  }
   const m=location.hash.match(/^#quiz\/(defi|t)=([jz][A-Za-z0-9_-]+)/);if(!m)return;
   try{
     const o=await decoder(m[2]);
