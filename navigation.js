@@ -31,7 +31,7 @@
     risk:{alias:'Archipels',kw:'risk conquête territoires armées dés stratégie carte îles continents monde europe médiéval galaxie espace fantasy légende contre l’ordinateur à plusieurs à distance'},
     sudoku:{kw:'logique chiffres grille casse-tête réflexion solo notes'},
     '421':{kw:'quatre cent vingt et un 421 dés bistrot café jetons charge décharge nénette zanzi contre l’ordinateur à plusieurs'},
-    quiz:{kw:'quiz questions réponses culture générale thèmes savoir apprendre réviser révisions serious game pédagogique école fun facts anecdotes le saviez-vous histoire géographie sciences espace animaux santé premiers secours sport cuisine écologie numérique sécurité en ligne chrono défi à plusieurs'},
+    quiz:{kw:'quiz politique française institutions élections présidentielle programme avenir en commun questions réponses culture générale thèmes savoir apprendre réviser révisions serious game pédagogique école fun facts anecdotes le saviez-vous histoire géographie sciences espace animaux santé premiers secours sport cuisine écologie numérique sécurité en ligne chrono défi à plusieurs'},
     blancmanger:{alias:'Bouche-Trou',kw:'phrases à trous cartes humour rire juge ados soirée ambiance blanc manger coco questions réponses téléphone à distance télé tv'},
     justone:{alias:'Doublons',kw:'just one indices un mot deviner mot mystère coopératif doublons annulés ambiance soirée famille téléphone télé tv'},
     cliches:{kw:'photos images vote meilleure pire question ambiance à plusieurs soirée téléphone à distance'},
